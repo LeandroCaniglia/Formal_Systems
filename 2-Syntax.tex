@@ -1,3 +1,5 @@
+
+
 \chapter{Arithmetization of Syntax}
 
 \section{Derivations}
@@ -1332,9 +1334,9 @@ To resolve this, we must define an explicit inductive type representing the synt
             &\equiv\fun{Fin}(\fun{succ}(m+k_2))\\
             &\equiv\fun{Fin}(m+k_2)+\fun1\\
             &\simeq(\fun{Fin}(m)+\fun{Fin}(k_2))+\fun1
-                &&\text{; by }e_{m,k_2}\\
+                &&\text{; }e_{m,k_2}\\
             &\simeq(\fun{Fin}(m)+\fun1)+\fun{Fin}(k_2)
-                &&\text{; comm.~\& assoc.}\\
+                &&\text{; assoc.~\& comm.}\\
             &\equiv\fun{Fin}(\fun{succ}(m))+\fun{Fin}(k_2).
     \end{align*}
 \end{proof}
@@ -1455,7 +1457,7 @@ To resolve this, we must define an explicit inductive type representing the synt
     \]
     We proceed by induction on $k$.
     
-    For the base case $k\equiv0$, the claim is trivially true because $\fun{Fin}(0)\equiv0$ is a set.
+    For the base case $k\equiv0$, the claim is trivially true because $\fun{Fin}(0)\equiv\fun0$ is a set.
     
     For the inductive step $k\equiv\fun{succ}(j)$, we assume the injectivity of $\fun{emb}_j$. Given $x,y\colon\fun{Fin}(k)\equiv\fun{Fin}(j)+\fun1$, we analyze the cases on the coproduct:
     \begin{itemize}
