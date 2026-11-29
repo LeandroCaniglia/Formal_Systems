@@ -147,23 +147,25 @@ Structural recursion is the specialization of induction when the motive is a con
     Analogous inequalities hold for all pairs of distinct constructors in\/ $\fun{Term}$ and\/ $\fun{Form}$.
 \end{thm}
 
-\begin{proof} 
+\begin{proof}
     Structural recursion allows defining the following type families:
     \begin{enumerate}[a),font=\upshape]
-        \item The type family:
+        \item Define the type family
         \begin{align*}
             D\colon\fun{Term}&\to\univ\\
             0&\mapsto\fun1\\
             \tau&\mapsto\fun0\quad
-                \text{for all other constructors.}
+            \text{for all other constructors.}
         \end{align*}
-        Suppose we have a proof path $p\colon 0\eq{\fun{Term}}s(t)$. This induces a function $\fun{transport}^D(p)\colon\fun{1}\to\fun{0}$. Thus, we can define the constant map
-        \begin{align*}
-            \zeta\colon(0\eq{\fun{Term}}s(t))\to\fun0\\
-            \lambda q.\,\fun{transport}^D(p,\fstar).
-        \end{align*}
+        For any path $p\colon 0\eq{\fun{Term}}s(t)$, transport yields $\fun{transport}^D(p,\fstar)\colon\fun0$. Thus, the map
+        \[
+            \zeta\defeq\lambda p.\,
+                \fun{transport}^D(p,\fstar)
+                    \colon(0\eq{\fun{Term}}s(t))\to\fun0
+        \]
+        inhabits $\neg(0\eq{\fun{Term}}s(t))$.
         
-        \item A similar family
+        \item Similarly, define
         \begin{align*}
             D\colon\fun{Term}&\to\univ\\
             \fun{var}(y)&\mapsto\fun1
@@ -171,7 +173,7 @@ Structural recursion is the specialization of induction when the motive is a con
             \tau&\mapsto\fun0
                 \quad\text{for all other constructors.}
         \end{align*}
-        Assuming a path $p\colon\fun{var}(x)\eq{\fun{Term}}0$, proceed as before using $\fun{transport}^D(p)$ to construct a constant inhabitant of $\neg(\fun{var}(x)\eq{\fun{Term}}0)$. 
+        Then $\lambda p\colon\fun{var}(x)\eq{\fun{Term}}0.\,\fun{transport}^D(p,\fstar)$ inhabits $\neg(\fun{var}(x)\eq{\fun{Term}}0)$.
     \end{enumerate}
 \end{proof}
 
@@ -263,9 +265,9 @@ Structural recursion is the specialization of induction when the motive is a con
     \begin{itemize}
         \item Suppose that $\varphi\equiv t_1\doteq t_2$ and $\psi\equiv u_1\doteq u_2$. Relying on the decidability of equality for terms, there are two cases. If both equalities $t_1\eq{\fun{Term}}u_1$ and $t_2\eq{\fun{Term}}u_2$ hold, the congruence of constructors yields $\varphi\eq{\fun{Form}}\psi$. Otherwise, we may suppose $\neg(t_1\eq{\fun{Term}}u_1)$. By the injectivity of the $\doteq$ constructor, there is a projection $(\varphi\eq{\fun{Form}}\psi)\to(t_1\eq{\fun{Term}}u_1)$. Thus, $\neg(\varphi\eq{\fun{Form}}\psi)$ follows from $\neg(t_1\eq{\fun{Term}}u_1)$.
         
-        \item Mismatched constructors (e.g., $\neg\varphi'$ vs $\psi_1\to\psi_2$) are trivially distinct by the disjointness of constructors.
+        \item Mismatched constructors (e.g., $\neg\varphi'$ vs $\psi_1\imp\psi_2$) are trivially distinct by the disjointness of constructors.
         
-        \item For matching propositional connectives ($\neg$ and $\to$), as with composite terms, decidability follows from the inductive hypotheses.
+        \item For matching propositional connectives ($\neg$ and $\imp$), as with composite terms, decidability follows from the inductive hypotheses.
         
         \item For universal quantifiers $\varphi\equiv\forall x\,\varphi'$ and $\psi\equiv\forall y\,\psi'$, we first branch on the decidability of $x\eq{\fun{Var}}y$. If the variables are equal, we evaluate the inductive hypothesis for $\varphi'$ and $\psi'$. If the variables are unequal, or if the subformulas are unequal, then $\neg(\varphi\eq{\fun{Form}}\psi)$ follows from the injectivity of the $\forall$ constructor.
     \end{itemize}
@@ -357,31 +359,37 @@ We begin with a set-theoretic approach to build intuition.
         \item $\fun{FV}(\varphi\imp\psi)(y)\defeq\lVert\fun{FV}(\varphi)(y)+\fun{FV}(\psi)(y)\rVert$.
         \item $\fun{FV}(\forall x\,\varphi)(y)\defeq\fun{FV}(\varphi)(y)\times\neg(y\eq{\fun{Var}}x)$.
     \end{itemize}
-    Using this formalization, a formula $\varphi\colon\fun{Form}$ is \textsl{closed} if its free-variable predicate is uniformly false. Thus, the condition $\fun{isClosed}\colon\fun{Form}\to\fun{Prop}_\univ$ is defined as the dependent product:
+    Using this formalization, a term $t\colon\fun{Term}$ or formula $\varphi\colon\fun{Form}$ is \textsl{closed} if its free-variable predicate is uniformly false. Thus, the maps $\fun{isClosed}\colon\fun{Term}\to\fun{Prop}_\univ$ and $\fun{isClosed}\colon\fun{Form}\to\fun{Prop}_\univ$ are both defined as the dependent product
     \[
-        \fun{isClosed}(\varphi)\defeq
-            \prod_{y\colon\fun{Var}}
-                \neg\fun{FV}(\varphi)(y).
+        \fun{isClosed}(\dummy)\defeq
+            \prod_{y\colon\fun{Var}}\neg\fun{FV}(\dummy)(y).
     \]
 \end{defn}
 
 \begin{prop}\label{prop:FV-is-mere-prop}
-    For any term\/ $t\colon\fun{Term}$, formula\/ $\varphi\colon\fun{Form}$, and variable\/ $x\colon\fun{Var}$, the evaluations\/ $\fun{FV}(t)(x)$ and\/ $\fun{FV}(\varphi)(x)$ are mere propositions. Formally, the following types are inhabited:
+    For any term\/ $t\colon\fun{Term}$, formula\/ $\varphi\colon\fun{Form}$, and variable\/ $x\colon\fun{Var}$, the evaluations\/ $\fun{FV}(t)(x)$ and\/ $\fun{FV}(\varphi)(x)$ are decidable mere propositions. Formally, the following types are inhabited:
     \begin{align*}
         &\prod_{t\colon\fun{Term}}\;
         \prod_{x\colon\fun{Var}}
-            \fun{isProp}\bigl(\fun{FV}(t)(x)\bigr),\\[2mm]
+            \fun{isProp}\bigl(\fun{FV}(t)(x)\bigr)
+            \times
+            \bigl(\fun{FV}(t)(x)+\neg\fun{FV}(t)(x)\bigr),\\[2mm]
         &\prod_{\varphi\colon\fun{Form}}\;
         \prod_{x\colon\fun{Var}}
-            \fun{isProp}\bigl(\fun{FV}(\varphi)(x)\bigr).
+            \fun{isProp}\bigl(\fun{FV}(\varphi)(x)\bigr)
+            \times
+            \bigl(
+                \fun{FV}(\varphi)(x)+\neg\fun{FV}(\varphi)(x)
+            \bigr).
     \end{align*}
 \end{prop}
 
 \begin{proof}
-    The proof proceeds by structural induction on terms and formulas. Since $\fun{Var}$ is a set, the identity type $x\eq{\fun{Var}}y$ is a mere proposition. Thus, the conclusion holds for the base term $\fun{var}(y)$. It trivially holds for the constant $0$, and the inductive hypothesis shows that it holds for $s(t)$. The cases of term addition and multiplication are trivial because they evaluate to propositionally truncated types.
-
-    For formulas, the conclusion is a direct consequence of the inductive hypotheses and the fact that mere propositions are closed under cartesian products.
+    Observe first that if $A$ and $B$ are decidable, then so are $\neg A$, $A\times B$, and $\lVert A+B\rVert$: in the last case, an inhabitant of $A$ or $B$ yields an inhabitant of $\lVert A+B\rVert$ via $\lvert\fun{inl}(\dummy)\rvert$ or $\lvert\fun{inr}(\dummy)\rvert$, whereas witnesses of $\neg A$ and $\neg B$ give a map $(A+B)\to\fun0$ that factors through $\lVert A+B\rVert\to\fun0$ because $\fun0$ is a mere proposition.
     
+    Both claims now follow by structural induction on terms and formulas. Since $\fun{Var}$ is a set with decidable equality, $x\eq{\fun{Var}}y$ is a decidable mere proposition, establishing the base case $\fun{var}(y)$. The constant $0$ evaluates to $\fun0$, which is a decidable mere proposition. The successor case follows immediately from the induction hypothesis, and addition and multiplication evaluate to propositionally truncated coproducts of decidable types, which are decidable mere propositions.
+    
+    For formulas, $\tau_1\doteq\tau_2$ and $\varphi\imp\psi$ evaluate to propositionally truncated coproducts of decidable types, $\neg\varphi$ reduces directly to the induction hypothesis, and $\forall y\,\psi$ evaluates to the cartesian product of the decidable mere propositions $\fun{FV}(\psi)(x)\times\neg(x\eq{\fun{Var}}y)$.
 \end{proof}
 
 \begin{defn}[Variable Occurrence and Fresh Variables]\label{defn:fresh}
@@ -395,7 +403,7 @@ We begin with a set-theoretic approach to build intuition.
     \[
         \fun{Occ}\colon\fun{Form}\to\fun{Pred}(\fun{Var})
     \]
-    (capturing both free and bound occurrences) is defined by structural recursion $\fun{rec}_{\fun{Form}}$ on $\fun{Form}$:
+    that captures both free and bound occurrences is defined by structural recursion $\fun{rec}_{\fun{Form}}$ on $\fun{Form}$:
     \begin{itemize}
         \item $\fun{Occ}(\tau_1\doteq\tau_2)(v)\defeq\lVert\fun{FV}(\tau_1)(v)+\fun{FV}(\tau_2)(v)\rVert$.
         \item $\fun{Occ}(\neg\varphi)(v)\defeq\fun{Occ}(\varphi)(v)$.
@@ -442,9 +450,9 @@ We begin with a set-theoretic approach to build intuition.
 
         \item For every term\/ $\tau\colon\fun{Term}$, if\/ $\fun{maxVar}(\tau)\le b$, then\/ $\neg\fun{FV}(\tau)(z)$.
 
-        \item For any $\varphi\colon\fun{Form}$ and $v\colon\fun{Var}$, there is a map $\fun{Occ}(\varphi)(v)\to v\le\fun{maxVar}(\varphi)$.
+        \item For any\/ $\varphi\colon\fun{Form}$ and\/ $v\colon\fun{Var}$, there is a map\/ $\fun{Occ}(\varphi)(v)\to v\le\fun{maxVar}(\varphi)$.
 
-        \item For any $\varphi\colon\fun{Form}$ and $v\colon\fun{Var}$, there is a map $\fun{FV}(\varphi)(v)\to\fun{Occ}(\varphi)(v)$. 
+        \item For any\/ $\varphi\colon\fun{Form}$ and\/ $v\colon\fun{Var}$, there is a map\/ $\fun{FV}(\varphi)(v)\to\fun{Occ}(\varphi)(v)$. 
 
         \item For every formula\/ $\varphi\colon\fun{Form}$, if\/ $\fun{maxVar}(\varphi)\le b$, then\/ $\neg\fun{Occ}(\varphi)(z)$, and consequently\/ $\neg\fun{FV}(\varphi)(z)$.
     \end{enumerate}
@@ -468,7 +476,7 @@ We begin with a set-theoretic approach to build intuition.
             \item For $\tau\equiv\fun{var}(y)$, we have 
             \[
                 \fun{FV}(\fun{var}(y))(v)
-                    \equiv(y\eq{\fun{Var}}v)
+                    \equiv(v\eq{\fun{Var}}y)
                 \quad\text{and}\quad
                 \fun{maxVar}(\fun{var}(y))\equiv y.
             \]
@@ -478,11 +486,13 @@ We begin with a set-theoretic approach to build intuition.
 
             \item The successor case $s(\tau')$ follows from the induction hypothesis because $\fun{FV}(s(\tau'))\equiv\fun{FV}(\tau')$ and $\fun{maxVar}(\tau')\equiv\fun{maxVar}(s(\tau'))$.
 
-            \item For $\tau_1+\tau_2$, coproduct recursion on $\fun{FV}(\tau_1)(v)+\fun{FV}(\tau_2)(v)$ together with the induction hypotheses gives
+            \item For $\tau_1+\tau_2$, coproduct recursion together with the induction hypotheses gives a map
             \[
-                v\le\fun{maxVar}(\tau_1)
+                \fun{FV}(\tau_1)(v)+\fun{FV}(\tau_2)(v)
+                \to
+                (v\le\fun{maxVar}(\tau_1))
                 +
-                v\le\fun{maxVar}(\tau_2).
+                (v\le\fun{maxVar}(\tau_2)).
             \]
             In either case
             \[
@@ -490,7 +500,15 @@ We begin with a set-theoretic approach to build intuition.
                     \fun{maxVar}(\tau_1),\fun{maxVar}(\tau_2)
                 \bigr)
                 \equiv
-                \fun{maxVar}(\tau_1+\tau_2). 
+                \fun{maxVar}(\tau_1+\tau_2).
+            \]
+            Because $v\le\fun{maxVar}(\tau_1+\tau_2)$ is a mere proposition, truncation recursion factors this map through
+            \[
+                \lVert
+                    \fun{FV}(\tau_1)(v)+\fun{FV}(\tau_2)(v)
+                \rVert
+                \to
+                v\le\fun{maxVar}(\tau_1+\tau_2).
             \]
             
             \item The case $\tau_1\cdot\tau_2$ is identical to the sum.
@@ -498,7 +516,7 @@ We begin with a set-theoretic approach to build intuition.
 
         Now assume $\fun{maxVar}(\tau)\le b$ and $\fun{FV}(\tau)(z)$. The map \eqref{eq:maxVar-inequality} produces a witness of $z\le\fun{maxVar}(\tau)$. Hence, $z\le b$. Combining $b<z$ with $z\le b$ yields $b<b$, which is uninhabited.
 
-        \item We proceed by structural induction on $\varphi$.
+        \item We proceed by structural induction on $\varphi$. Because $v\le\fun{maxVar}(\varphi)$ is a mere proposition, every map constructed below out of a coproduct factors through its propositional truncation via truncation recursion.
         \begin{itemize}
             \item For $\varphi\equiv\tau_1\doteq\tau_2$, coproduct recursion on $\fun{FV}(\tau_1)(v)+\fun{FV}(\tau_2)(v)$ and the map \eqref{eq:maxVar-inequality} from part~b) give
             \[
@@ -513,9 +531,9 @@ We begin with a set-theoretic approach to build intuition.
 
             \item For $\varphi\equiv\forall y\,\psi$, by Definition~\ref{defn:fresh} we must construct a map
             \[
-            \bigl(
+            \bigl\lVert
                 (y\eq{\fun{Var}}v)+\fun{Occ}(\psi)(v)
-                \bigr)
+            \bigr\rVert
                 \to
                 v\le\max\bigl(y,\fun{maxVar}(\psi)\bigr)
             \]
@@ -538,7 +556,7 @@ We begin with a set-theoretic approach to build intuition.
                 
                 Combining with $\fun{maxVar}(\psi)\le\max\bigl(y,\fun{maxVar}(\psi)\bigr)$ yields an inhabitant of $C$.
             \end{enumerate}
-            Coproduct recursion based on $f_1$ and $f_2$ provides the required map.
+            Coproduct recursion based on $f_1$ and $f_2$, followed by truncation recursion into the mere proposition $C$, provides the required map.
         \end{itemize}
         
         \item Fix $v\colon\fun{Var}$ and proceed by structural induction on $\varphi\colon\fun{Form}$.
@@ -946,7 +964,7 @@ We begin with a set-theoretic approach to build intuition.
             \eq\N
             \fun{ht}(\varphi).
         \]
-        Transporting an inhabitant $q\colon\fun{ht}(\varphi)<\fun{ht}(\forall y\,\varphi)\equiv\fun{succ}(\fun{ht}(\varphi))$) along $p^{-1}$ yields the required witness:
+        Transporting an inhabitant $q\colon\fun{ht}(\varphi)<\fun{ht}(\forall y\,\varphi)\equiv\fun{succ}(\fun{ht}(\varphi))$ along $p^{-1}$ yields the required witness:
         \[
             \fun{transport}^{
                 k\,\mapsto k\,<\,\fun{ht}(\forall y\,\varphi)
@@ -1091,32 +1109,92 @@ We begin with a set-theoretic approach to build intuition.
         \item If\/ $\neg\fun{FV}(\tau)(x)$, then\/ $\tau[t/x]\eq{\fun{Term}}\tau$.
 
         \item If\/ $\neg(x\eq{\fun{Var}}y)$ and\/ $\neg\fun{FV}(u)(x)$, then\/ $\tau[t/x][u/y]\eq{\fun{Term}}\tau[u/y][t[u/y]/x]$.
+
+        \item If\/ $\neg\fun{FV}(\tau)(z)$ and\/ $\neg\fun{FV}(u)(z)$, then\/ $\neg\fun{FV}(\tau[u/y])(z)$.
     \end{enumerate}
 \end{lem}
 
 \begin{proof}
-    Each part is proved by induction on $\tau\colon\fun{Term}$. In all three parts, the constant case $\tau\equiv 0$ holds by reflexivity, and the inductive steps for $s(\tau')$, $\tau_1+\tau_2$, and $\tau_1\cdot \tau_2$ follow directly from the induction hypotheses by congruence ($\fun{ap}$), noting for part~b) that $\neg\fun{FV}(\tau_1+\tau_2)(x)$ (and likewise for multiplication) implies both $\neg\fun{FV}(\tau_1)(x)$ and $\neg\fun{FV}(\tau_2)(x)$. It therefore suffices to check the variable case $\tau\equiv v$ for $v\colon\fun{Var}$.
+    All Parts are proved by induction on $\tau\colon\fun{Term}$.
+    
+    In parts a) -- c) the constant case $\tau\equiv 0$ holds by reflexivity. The inductive steps for $s(\tau')$, $\tau_1+\tau_2$, and $\tau_1\cdot\tau_2$ follow directly from the induction hypotheses by $\fun{ap}$ and $\fun{binap}$. In part~b) note that $\neg\fun{FV}(\tau_1+\tau_2)(x)$ implies both $\neg\fun{FV}(\tau_1)(x)$ and $\neg\fun{FV}(\tau_2)(x)$. The same for multiplication. Therefore, in these parts it suffices to check the variable case $\tau\equiv\fun{var}(v)$.
     \begin{enumerate}[a),font=\upshape]
-        \item By decidability of equality on $\fun{Var}$, either $v\eq{\fun{Var}}x$ or $\neg(v\eq{\fun{Var}}x)$. In the first case, $v[x/x]\equiv x$, which equals $v$ by symmetry of $v\eq{\fun{Var}}x$; in the second, $v[x/x]\equiv v$ by definition.
-
-        \item The hypothesis $\neg\fun{FV}(v)(x)$ means $\neg(v\eq{\fun{Var}}x)$, so $v[t/x]\equiv v$.
-
-        \item We split by decidability of $v\eq{\fun{Var}}x$ and $v\eq{\fun{Var}}y$:
+        \item Splitting on $d_{\fun{Var}}(x,v)$, either $p\colon x\eq{\fun{Var}}v$ or $\neg(x\eq{\fun{Var}}v)$. In the first case, $v[x/x]\equiv x$, which equals $v$ via $\fun{ap}_{\fun{var}}(p)$; in the second, $v[x/x]\equiv v$ by definition.
+        
+        \item The hypothesis $\neg\fun{FV}(v)(x)$ is definitionally $\neg(x\eq{\fun{Var}}v)$. Splitting on $d_{\fun{Var}}(x,v)$ rules out the left branch and reduces $v[t/x]$ definitionally to~$v$.
+        
+        \item We split on $d_{\fun{Var}}(x,v)$ and $d_{\fun{Var}}(y,v)$:
         \begin{itemize}
-            \item If $v\eq{\fun{Var}}x$, then $\neg(v\eq{\fun{Var}}y)$ since $\neg(x\eq{\fun{Var}}y)$. Hence
+            \item If $x\eq{\fun{Var}}v$, then $\neg(y\eq{\fun{Var}}v)$ since $\neg(x\eq{\fun{Var}}y)$. Hence
             \[
-                v[t/x][u/y]\equiv t[u/y]\equiv v[t[u/y]/x]\equiv v[u/y][t[u/y]/x].
+                v[t/x][u/y]
+                \equiv t[u/y]
+                \equiv v[t[u/y]/x]
+                \equiv v[u/y][t[u/y]/x].
             \]
-            \item If $v\eq{\fun{Var}}y$, then $\neg(v\eq{\fun{Var}}x)$ since $\neg(x\eq{\fun{Var}}y)$. Thus
+            \item If $y\eq{\fun{Var}}v$, then $\neg(x\eq{\fun{Var}}v)$ since $\neg(x\eq{\fun{Var}}y)$. Thus
             \[
-                v[t/x][u/y]\equiv v[u/y]\equiv u,
+                v[t/x][u/y]
+                \equiv v[u/y]
+                \equiv u,
             \]
             while
             \[
                 v[u/y][t[u/y]/x]\equiv u[t[u/y]/x].
             \]
-            Since $\neg\fun{FV}(u)(x)$, part~b) gives $u[t[u/y]/x]\eq{\fun{Term}}u$.
-            \item If $\neg(v\eq{\fun{Var}}x)$ and $\neg(v\eq{\fun{Var}}y)$, then both sides reduce to $v$.
+            Since $\neg\fun{FV}(u)(x)$, part~b) gives $u[t[u/y]/x]\eq{\fun{Term}}u$, and symmetry yields the desired path.
+            \item If $\neg(x\eq{\fun{Var}}v)$ and $\neg(y\eq{\fun{Var}}v)$, then both sides reduce definitionally to~$v$.
+        \end{itemize}
+        
+        \item 
+        \begin{itemize}
+            \item For $\tau\equiv\fun{var}(v)$, split on $d_{\fun{Var}}(y,v)$. If $y\eq{\fun{Var}}v$, then $v[u/y]\equiv u$, and $\neg\fun{FV}(u)(z)$ holds by hypothesis. If $\neg(y\eq{\fun{Var}}v)$, then $v[u/y]\equiv v$, and $\neg\fun{FV}(v)(z)$ holds by hypothesis.
+            
+            \item For $\tau\equiv 0$, we have
+            \[
+                \neg\fun{FV}(0[u/y])(z)
+                \equiv\neg\fun{FV}(0)(z)
+                \equiv(\fun0\to\fun0),
+            \]
+            which is inhabited by the identity map $\lambda w.\,w$.
+            
+            \item For $\tau\equiv s(\tau')$, both $\neg\fun{FV}(s(\tau'))(z)$ and $\neg\fun{FV}(s(\tau')[u/y])(z)$ reduce definitionally to $\neg\fun{FV}(\tau')(z)$ and $\neg\fun{FV}(\tau'[u/y])(z)$, respectively, so the claim follows directly from the induction hypothesis.
+            
+            \item For $\tau\equiv\tau_1+\tau_2$, let
+            \[
+                \zeta\colon\bigl\lVert
+                    \fun{FV}(\tau_1)(z)+\fun{FV}(\tau_2)(z)
+                \bigr\rVert
+                \to
+                \fun0
+            \]
+            be the witness of $\neg\fun{FV}(\tau_1+\tau_2)(z)$. Composing $\zeta$ with $\lambda a.\,\lvert\fun{inl}(a)\rvert$ and $\lambda b.\,\lvert\fun{inr}(b)\rvert$ yields witnesses of $\neg\fun{FV}(\tau_1)(z)$ and $\neg\fun{FV}(\tau_2)(z)$. Together with $\neg\fun{FV}(u)(z)$, the induction hypotheses provide maps
+            \[
+                h_1\colon\fun{FV}(\tau_1[u/y])(z)\to\fun0
+                \quad\text{and}\quad
+                h_2\colon\fun{FV}(\tau_2[u/y])(z)\to\fun0.
+            \]
+            Coproduct recursion combines $h_1$ and $h_2$ into a map
+            \[
+                g\colon\bigl(
+                    \fun{FV}(\tau_1[u/y])(z)
+                    +
+                    \fun{FV}(\tau_2[u/y])(z)
+                \bigr)\to\fun0.
+            \]
+            Because $\fun0$ is a mere proposition, $g$ factors through a map
+            \[
+                \bigl\lVert
+                    \fun{FV}(\tau_1[u/y])(z)
+                    +
+                    \fun{FV}(\tau_2[u/y])(z)
+                \bigr\rVert
+                \to
+                \fun0,
+            \]
+            which is definitionally $\neg\fun{FV}((\tau_1+\tau_2)[u/y])(z)$.
+            
+            \item The case $\tau\equiv\tau_1\cdot\tau_2$ is identical to that of addition.
         \end{itemize}
     \end{enumerate}
 \end{proof}
@@ -1128,7 +1206,7 @@ We begin with a set-theoretic approach to build intuition.
         
         \item If\/ $\neg\fun{FV}(\varphi)(x)$, then\/ $\varphi[t/x]\eq{\fun{Form}}\varphi$.
         
-        \item If\/ $\neg(x\eq{\fun{Var}}y)$ and\/ $\neg\fun{FV}(u)(x)$, then\/ $\varphi[t/x][u/y]\eq{\fun{Form}}\varphi[u/y][t[u/y]/x]$.
+        \item Suppose\/ $\neg(x\eq{\fun{Var}}y)$, $\neg\fun{FV}(u)(x)$, $\fun{isFreeFor}(t,x,\varphi)$, and $\fun{isFreeFor}(u,y,\varphi)$. Then\/ $\varphi[t/x][u/y]\eq{\fun{Form}}\varphi[u/y][t[u/y]/x]$.
     \end{enumerate}
     Analogous properties hold for term substitutions.
 \end{prop}
@@ -1138,55 +1216,52 @@ We begin with a set-theoretic approach to build intuition.
     \begin{enumerate}[a),font=\upshape]
         \item 
         \begin{itemize}
-            \item If $\varphi\equiv\tau_1\doteq\tau_2$, then $(\tau_1\doteq \tau_2)[x/x]\equiv \tau_1[x/x]\doteq \tau_2[x/x]$. By Lemma~\ref{lem:term-substitution}, this is $\tau_1\doteq\tau_2$.
-            
-            \item For the propositional connectives, the definition of substitution distributes the operation directly over the subformulas. We illustrate this with the implication $\varphi \equiv\psi_1\imp\psi_2$. By definition
+            \item If $\varphi\equiv\tau_1\doteq\tau_2$, then
             \[
-                \neg\fun{FV}(\psi_1\imp\psi_2)(x)
-                \equiv
-                \neg\lVert
-                    \fun{FV}(\psi_1)(x)
-                    +
-                    \fun{FV}(\psi_2)(x)
-                \rVert,
+                (\tau_1\doteq\tau_2)[x/x]
+                    \equiv
+                    \tau_1[x/x]\doteq\tau_2[x/x]
+                    \eq{\fun{Form}}
+                    \tau_1\doteq\tau_2
             \]
-            which logically implies both $\neg\fun{FV}(\psi_1)(x)$ and $\neg\fun{FV}(\psi_2)(x)$. The result follows by distributing the substitution:
-            \begin{align*}
-                (\psi_1\imp \psi_2)[x/x] 
-                    &\equiv \psi_1[x/x]\imp\psi_2[x/x] \\
-                    &\eq{\fun{Form}}\psi_1\imp\psi_2 
-                        &&\text{; IH}
-            \end{align*}
-            The case of negation, $\varphi\equiv\neg\psi$, follows the same logic.
+            by Lemmas~\ref{lem:term-substitution}~a) and~\ref{lem:constructor-congruence}.
             
-            \item If $\varphi\equiv\forall y\,\psi$, there are two cases:
+            \item For the propositional connectives $\neg\psi$ and $\psi_1\imp\psi_2$, substitution distributes directly over the subformulas. For $\varphi\equiv\psi_1\imp\psi_2$, we have
+           \begin{align*}
+                (\psi_1\imp\psi_2)[x/x]
+                    \equiv\psi_1[x/x]\imp\psi_2[x/x]
+                    \eq{\fun{Form}}\psi_1\imp\psi_2    
+           \end{align*}
+           by the induction hypothesis and Lemmma~\ref{lem:constructor-congruence}. The case $\varphi\equiv\neg\psi$ is analogous.
+            
+            \item If $\varphi\equiv\forall y\,\psi$, we split on $d_{\fun{FV}}^{\fun{Form}}(\forall y\,\psi,x)$:
             \begin{enumerate}[i)]
-                \item If $x\eq{\fun{Var}}y$, then by definition $(\forall x\,\psi)[x/x]\equiv\forall x\,\psi$.
+                \item If $\neg\fun{FV}(\forall y\,\psi)(x)$, then Definition~\ref{defn:substitution} reduces $(\forall y\,\psi)[x/x]$ definitionally to $\forall y\,\psi$, which is witnessed by $\fun{refl}$.
                 
-                \item If $\neg(x\eq{\fun{Var}}y)$, then since $\fun{FV}(x)(y)\equiv y\eq{\fun{Var}}x$, which is false, we get $(\forall y\,\psi)[x/x]\equiv\forall y\,(\psi[x/x])$. By the inductive hypothesis, this is propositionally equal to $\forall y\,\psi$.
+                \item If $\omega\colon\fun{FV}(\forall y\,\psi)(x)\equiv\fun{FV}(\psi)(x)\times\neg(x\eq{\fun{Var}}y)$, then
+                \[
+                    \pi_2(\omega)\colon
+                        \neg(x\eq{\fun{Var}}y)
+                        \equiv\neg\fun{FV}(x)(y).
+                \]
+                By symmetry of equality on $\fun{Var}$, this implies
+                \[
+                    \neg(y\eq{\fun{Var}}x)
+                        \equiv\neg\fun{FV}(x)(y).
+                \]
+                Splitting on $d_{\fun{FV}}^{\fun{Term}}(x,y)$, the left branch is uninhabited. By Definition~\ref{defn:substitution}, he right branch reduces $(\forall y\,\psi)[x/x]$ definitionally to $\forall y\,(\psi[x/x])$, which equals $\forall y\,\psi$ by the induction hypothesis and Lemma~\ref{lem:constructor-congruence}.
             \end{enumerate}
         \end{itemize}
         
-        \item 
+        \item
         \begin{itemize}
-            \item If $\varphi\equiv \tau_1\doteq \tau_2$, then $\neg\fun{FV}(\tau_1\doteq \tau_2)(x)$ implies both $\neg\fun{FV}(\tau_1)(x)$ and $\neg\fun{FV}(\tau_2)(x)$. The conclusion follows by the induction hypothesis.
-            
-            \item The propositional connective cases follow directly from the induction hypothesis.
-            
-            \item Suppose $\varphi\equiv\forall y\,\psi$. By the decidability of $\fun{Var}$ there are two possibilities:
-            
-            $-$ If $x\eq{\fun{Var}}y$, the substitution of $t$ for $x$ returns $\varphi$, as stated.
-            
-            $-$ If $\neg(x\eq{\fun{Var}}y)$, we may assume without loss of generality that the bound variable $y$ satisfies $\neg\fun{FV}(t)(y)$. Then the substitution yields $\forall y\,(\psi[t/x])$. Since Definition~\ref{defn:FV} establishes the identity
-            \[
-                \fun{FV}(\forall y\,\psi)(x)
-                \equiv
-                \fun{FV}(\psi)(x)
-                \times
-                \neg(x\eq{\fun{Var}}y),
-            \]
-            and we have $\neg\fun{FV}(\forall y\,\psi)(x)$ by hypothesis, we deduce $\neg\fun{FV}(\psi)(x)$. Thus, the inductive hypothesis implies $\psi[t/x]\eq{\fun{Form}}\psi$, and so the substitution in $\varphi$ reduces to $\forall y\,\psi$.
+        \item If $\varphi\equiv\tau_1\doteq\tau_2$, then by Definition~\ref{defn:FV}, $\neg\fun{FV}(\varphi)(x)$ implies both $\neg\fun{FV}(\tau_1)(x)$ and $\neg\fun{FV}(\tau_2)(x)$, so the conclusion follows from Lemmas~\ref{lem:term-substitution}~b) and~\ref{lem:constructor-congruence}.
+        
+        \item If $\varphi\equiv\neg\psi$, the result follows directly from the induction hypothesis and Lemma~\ref{lem:constructor-congruence}. If $\varphi\equiv\psi_1\imp\psi_2$, then $\neg\fun{FV}(\psi_1\imp\psi_2)(x)$ implies both $\neg\fun{FV}(\psi_1)(x)$ and $\neg\fun{FV}(\psi_2)(x)$, and the result follows from the induction hypotheses and Lemma~\ref{lem:constructor-congruence}.
+        
+        \item If $\varphi\equiv\forall y\,\psi$, we split on $d_{\fun{FV}}^{\fun{Form}}(\forall y\,\psi,x)$. The left branch contradicts the hypothesis $\neg\fun{FV}(\forall y\,\psi)(x)$; in the right branch, Definition~\ref{defn:substitution} reduces $(\forall y\,\psi)[t/x]$ definitionally to $\forall y\,\psi$, witnessed by $\fun{refl}$.
         \end{itemize}
+        
         
         \item
         \begin{itemize}
