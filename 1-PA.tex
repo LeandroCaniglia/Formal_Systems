@@ -1206,140 +1206,211 @@ We begin with a set-theoretic approach to build intuition.
         
         \item If\/ $\neg\fun{FV}(\varphi)(x)$, then\/ $\varphi[t/x]\eq{\fun{Form}}\varphi$.
         
-        \item Suppose\/ $\neg(x\eq{\fun{Var}}y)$, $\neg\fun{FV}(u)(x)$, $\fun{isFreeFor}(t,x,\varphi)$, and $\fun{isFreeFor}(u,y,\varphi)$. Then\/ $\varphi[t/x][u/y]\eq{\fun{Form}}\varphi[u/y][t[u/y]/x]$.
+        \item If\/ $\neg(x\eq{\fun{Var}}y)$ and\/ $\neg\fun{FV}(t)(y)$, then
+        \[
+            (\forall y\,\varphi)[t/x]
+            \eq{\fun{Form}}
+            \forall y\,(\varphi[t/x]).
+        \]
+        
+        \item If\/ $\neg(x\eq{\fun{Var}}y)$, $\neg\fun{FV}(u)(x)$, $\fun{isFreeFor}(t,x,\varphi)$, and\/ $\fun{isFreeFor}(u,y,\varphi)$, then
+        \[
+            \varphi[t/x][u/y]
+            \eq{\fun{Form}}
+            \varphi[u/y][t[u/y]/x].
+        \]
     \end{enumerate}
-    Analogous properties hold for term substitutions.
 \end{prop}
 
-\begin{proof} 
-    In all three cases, we proceed by structural induction on $\varphi$. 
+\begin{proof}
+    Parts~a), b), and~d) are proved by structural induction on $\varphi\colon\fun{Form}$.
     \begin{enumerate}[a),font=\upshape]
-        \item 
+        \item
         \begin{itemize}
-            \item If $\varphi\equiv\tau_1\doteq\tau_2$, then
-            \[
-                (\tau_1\doteq\tau_2)[x/x]
-                    \equiv
-                    \tau_1[x/x]\doteq\tau_2[x/x]
-                    \eq{\fun{Form}}
-                    \tau_1\doteq\tau_2
-            \]
-            by Lemmas~\ref{lem:term-substitution}~a) and~\ref{lem:constructor-congruence}.
+        \item If $\varphi\equiv\tau_1\doteq\tau_2$, then
+        \[
+            (\tau_1\doteq\tau_2)[x/x]
+            \equiv
+                \tau_1[x/x]\doteq\tau_2[x/x]
+                \eq{\fun{Form}}
+                \tau_1\doteq\tau_2,
+        \]
+        by Lemma~\ref{lem:term-substitution}~a) and Lemma~\ref{lem:constructor-congruence}.
+        
+        \item For the propositional connectives $\neg\psi$ and $\psi_1\imp\psi_2$, substitution distributes directly over the subformulas. For $\varphi\equiv\psi_1\imp\psi_2$, we have
+        \[
+            (\psi_1\imp\psi_2)[x/x]
+                \equiv\psi_1[x/x]\imp\psi_2[x/x]
+                \eq{\fun{Form}}\psi_1\imp\psi_2,
+        \]
+        by the induction hypotheses and Lemma~\ref{lem:constructor-congruence}.
+        
+        The case $\varphi\equiv\neg\psi$ is analogous.
+        
+        \item If $\varphi\equiv\forall z\,\psi$, we split on $d_{\fun{FV}}^{\fun{Form}}(\forall z\,\psi,x)$:
+        \begin{enumerate}[i)]
+            \item If $\neg\fun{FV}(\forall z\,\psi)(x)$, then Definition~\ref{defn:substitution} reduces $(\forall z\,\psi)[x/x]$ definitionally to $\forall z\,\psi$, witnessed by $\fun{refl}$.
             
-            \item For the propositional connectives $\neg\psi$ and $\psi_1\imp\psi_2$, substitution distributes directly over the subformulas. For $\varphi\equiv\psi_1\imp\psi_2$, we have
-           \begin{align*}
-                (\psi_1\imp\psi_2)[x/x]
-                    \equiv\psi_1[x/x]\imp\psi_2[x/x]
-                    \eq{\fun{Form}}\psi_1\imp\psi_2    
-           \end{align*}
-           by the induction hypothesis and Lemmma~\ref{lem:constructor-congruence}. The case $\varphi\equiv\neg\psi$ is analogous.
-            
-            \item If $\varphi\equiv\forall y\,\psi$, we split on $d_{\fun{FV}}^{\fun{Form}}(\forall y\,\psi,x)$:
-            \begin{enumerate}[i)]
-                \item If $\neg\fun{FV}(\forall y\,\psi)(x)$, then Definition~\ref{defn:substitution} reduces $(\forall y\,\psi)[x/x]$ definitionally to $\forall y\,\psi$, which is witnessed by $\fun{refl}$.
-                
-                \item If $\omega\colon\fun{FV}(\forall y\,\psi)(x)\equiv\fun{FV}(\psi)(x)\times\neg(x\eq{\fun{Var}}y)$, then
-                \[
-                    \pi_2(\omega)\colon
-                        \neg(x\eq{\fun{Var}}y)
-                        \equiv\neg\fun{FV}(x)(y).
-                \]
-                By symmetry of equality on $\fun{Var}$, this implies
-                \[
-                    \neg(y\eq{\fun{Var}}x)
-                        \equiv\neg\fun{FV}(x)(y).
-                \]
-                Splitting on $d_{\fun{FV}}^{\fun{Term}}(x,y)$, the left branch is uninhabited. By Definition~\ref{defn:substitution}, he right branch reduces $(\forall y\,\psi)[x/x]$ definitionally to $\forall y\,(\psi[x/x])$, which equals $\forall y\,\psi$ by the induction hypothesis and Lemma~\ref{lem:constructor-congruence}.
-            \end{enumerate}
+            \item If $p\colon\fun{FV}(\forall z\,\psi)(x)$, using that this type is definitionally equal to $\fun{FV}(\psi)(x)\times\neg(x\eq{\fun{Var}}z)$, we obtain $\pi_2(p)\colon\neg(x\eq{\fun{Var}}z)$, which implies $\neg(z\eq{\fun{Var}}x)\equiv\neg\fun{FV}(x)(z)$ by symmetry of equality on $\fun{Var}$. Splitting on $d_{\fun{FV}}^{\fun{Term}}(x,z)$, the left branch is uninhabited and the right branch reduces $(\forall z\,\psi)[x/x]$ definitionally to $\forall z\,(\psi[x/x])$, which equals $\forall z\,\psi$ by the induction hypothesis and Lemma~\ref{lem:constructor-congruence}.
+        \end{enumerate}
         \end{itemize}
         
         \item
         \begin{itemize}
-        \item If $\varphi\equiv\tau_1\doteq\tau_2$, then by Definition~\ref{defn:FV}, $\neg\fun{FV}(\varphi)(x)$ implies both $\neg\fun{FV}(\tau_1)(x)$ and $\neg\fun{FV}(\tau_2)(x)$, so the conclusion follows from Lemmas~\ref{lem:term-substitution}~b) and~\ref{lem:constructor-congruence}.
+        \item If $\varphi\equiv\tau_1\doteq\tau_2$, then $\neg\fun{FV}(\tau_1\doteq\tau_2)(x)$ implies both $\neg\fun{FV}(\tau_1)(x)$ and $\neg\fun{FV}(\tau_2)(x)$, so the conclusion follows from Lemma~\ref{lem:term-substitution}~b) and Lemma~\ref{lem:constructor-congruence}.
         
         \item If $\varphi\equiv\neg\psi$, the result follows directly from the induction hypothesis and Lemma~\ref{lem:constructor-congruence}. If $\varphi\equiv\psi_1\imp\psi_2$, then $\neg\fun{FV}(\psi_1\imp\psi_2)(x)$ implies both $\neg\fun{FV}(\psi_1)(x)$ and $\neg\fun{FV}(\psi_2)(x)$, and the result follows from the induction hypotheses and Lemma~\ref{lem:constructor-congruence}.
         
-        \item If $\varphi\equiv\forall y\,\psi$, we split on $d_{\fun{FV}}^{\fun{Form}}(\forall y\,\psi,x)$. The left branch contradicts the hypothesis $\neg\fun{FV}(\forall y\,\psi)(x)$; in the right branch, Definition~\ref{defn:substitution} reduces $(\forall y\,\psi)[t/x]$ definitionally to $\forall y\,\psi$, witnessed by $\fun{refl}$.
+        \item If $\varphi\equiv\forall z\,\psi$, we split on $d_{\fun{FV}}^{\fun{Form}}(\forall z\,\psi,x)$. The left branch contradicts the hypothesis $\neg\fun{FV}(\forall z\,\psi)(x)$; in the right branch, Definition~\ref{defn:substitution} reduces $(\forall z\,\psi)[t/x]$ definitionally to $\forall z\,\psi$, which is witnessed by $\fun{refl}$.
         \end{itemize}
         
-        
+        \item Split on $d_{\fun{FV}}^{\fun{Form}}(\forall y\,\varphi,x)$:
+        \begin{itemize}
+            \item If $\fun{FV}(\forall y\,\varphi)(x)$ holds, then splitting on $d_{\fun{FV}}^{\fun{Term}}(t,y)$ rules out the capturing branch via $\neg\fun{FV}(t)(y)$ and reduces $(\forall y\,\varphi)[t/x]$ definitionally to $\forall y\,(\varphi[t/x])$, witnessed by $\fun{refl}$.
+            
+            \item If $\neg\fun{FV}(\forall y\,\varphi)(x)$ holds, then Definition~\ref{defn:substitution} reduces $(\forall y\,\varphi)[t/x]$ definitionally to $\forall y\,\varphi$. Since $\fun{FV}(\forall y\,\varphi)(x)\equiv\fun{FV}(\varphi)(x)\times\neg(x\eq{\fun{Var}}y)$ and $\neg(x\eq{\fun{Var}}y)$ holds, we deduce $\neg\fun{FV}(\varphi)(x)$. Hence $\varphi[t/x]\eq{\fun{Form}}\varphi$ by part~b), and symmetry together with Lemma~\ref{lem:constructor-congruence} yields $\forall y\,\varphi\eq{\fun{Form}}\forall y\,(\varphi[t/x])$.
+        \end{itemize}
+
         \item
         \begin{itemize}
-            \item For terms, the base case $\fun{var}(v)$ has three subcases:
-            \begin{enumerate}[i)]
-                \item Case $v\eq{\fun{Var}}x$: Since we have the premise $\neg(x\eq{\fun{Var}}y)$, this case also implies $\neg(v\eq{\fun{Var}}y)$.
-                \begin{align*}
-                    \lhs&\equiv v[t/x][u/y]\\
-                        &\eq{\fun{Term}}x[t/x][u/y]
-                            &&;\ \text{Lem.~\ref{lem:subst-equality}}\\
-                        &\equiv t[u/y].\\[2mm]
-                    \rhs&\equiv v[u/y][t[u/y]/x]\\
-                        &\eq{\fun{Term}} v[t[u/y]/x]
-                            &&;\ \neg(v\eq{\fun{Var}}y)\\
-                        &\eq{\fun{Term}} t[u/y]
-                            &&;\ v\eq{\fun{Var}}x.
-                \end{align*}
-                
-                \item Case $v\eq{\fun{Var}}y$:
-                \begin{align*}
-                    \lhs&\equiv v[t/x][u/y]\\
-                        &\eq{\fun{Term}}y[t/x][u/y]
-                            &&;\ \text{Lem.~\ref{lem:subst-equality}}\\
-                        &\equiv y[u/y]
-                            &&;\ \neg(x\eq{\fun{Var}}y)\\
-                        &\equiv u.\\[2mm]
-                    \rhs&\equiv v[u/y][t[u/y]/x]\\
-                        &\eq{\fun{Term}}y[u/y][t[u/y]/x]
-                            &&;\ \text{Lem.~\ref{lem:subst-equality}}\\
-                        &\equiv u[t[u/y]/x]\\
-                        &\eq{\fun{Term}} u
-                            &&;\ \text{part b), since } \neg\fun{FV}(u)(x).
-                \end{align*}
-                
-                \item Case $\neg(v\eq{\fun{Var}}x)$ and $\neg(v\eq{\fun{Var}}y)$: 
-                \begin{align*}
-                    \lhs&\equiv v[t/x][u/y]\\
-                        &\eq{\fun{Term}} v[u/y]
-                            &&;\ \neg(v\eq{\fun{Var}}x)\\
-                        &\eq{\fun{Term}} v
-                            &&;\ \neg(v\eq{\fun{Var}}y).\\[2mm]
-                    \rhs&\equiv v[u/y][t[u/y]/x]\\
-                        &\eq{\fun{Term}} v[t[u/y]/x]
-                            &&;\ \neg(v\eq{\fun{Var}}y)\\
-                        &\eq{\fun{Term}} v
-                            &&;\ \neg(v\eq{\fun{Var}}x).
-                \end{align*}
-            \end{enumerate}
-            
-            \item For composite terms and propositional connectives, the substitution operations distribute directly over the constructors. In the case of term addition, we have
-            \begin{align*}
-                (\tau_1+\tau_2)[t/x][u/y]
-                    &\equiv
-                        (\tau_1[t/x]+\tau_2[t/x])[u/y]\\
-                    &\equiv
-                        \tau_1[t/x][u/y]+\tau_2[t/x][u/y] \\
-                    &\eq{\fun{Term}}
-                        \tau_1[u/y][t[u/y]/x]
-                        +\tau_2[u/y][t[u/y]/x]
-                        &&\text{; IH}\\
-                    &\equiv
-                        (
-                            \tau_1[u/y]+\tau_2[u/y]
-                        )
-                        [t[u/y]/x] \\
-                    &\equiv
-                        (\tau_1+\tau_2)[u/y][t[u/y]/x].
-            \end{align*}
-            The same argument applies to multiplication, atomic equalities, and the propositional connectives (e.g., $\varphi \equiv \psi_1 \imp \psi_2$).
-            
-            \item If $\varphi\equiv\forall z\,\psi$, we can assume that the bound variable $z$ satisfies $\neg(z\eq{\fun{Var}}x)$ and $\neg(z\eq{\fun{Var}}y)$, as well as $\neg\fun{FV}(t)(z)$ and $\neg\fun{FV}(u)(z)$. Therefore, neither substitution modifies or is captured by $z$. The operations distribute inside the quantifier:
-            \begin{align*}
-                (\forall z\,\psi)[t/x][u/y]
-                    &\equiv\forall z\,(\psi[t/x][u/y])\\
-                    &\eq{\fun{Form}}\forall z\,(\psi[u/y][t[u/y]/x])
-                        &&\text{; IH}\\
-                    &\equiv(\forall z\,\psi)[u/y][t[u/y]/x].
-            \end{align*}\qedhere
+        \item If $\varphi\equiv\tau_1\doteq\tau_2$, then
+        \begin{align*}
+            (\tau_1\doteq\tau_2)[t/x][u/y]
+                &\equiv
+                    \tau_1[t/x][u/y]\doteq\tau_2[t/x][u/y]\\
+                &\eq{\fun{Form}}
+                    \tau_1[u/y][t[u/y]/x]
+                    \doteq
+                    \tau_2[u/y][t[u/y]/x]\\
+                &\equiv
+                    (\tau_1\doteq\tau_2)[u/y][t[u/y]/x],
+        \end{align*}
+        where the equality on $\fun{Form}$ follows from Lemmas~\ref{lem:term-substitution}~c) and~\ref{lem:constructor-congruence}.
+        
+        \item For $\varphi\equiv\psi_1\imp\psi_2$, Definition~\ref{defn:free-for-in} projects $\fun{isFreeFor}(t,x,\varphi)$ and $\fun{isFreeFor}(u,y,\varphi)$ to the subformulas $\psi_1$ and $\psi_2$. Since substitution distributes over $\imp$, we have
+        \begin{align*}
+            (\psi_1\imp\psi_2)[t/x][u/y]
+                &\equiv
+                    \psi_1[t/x][u/y]\imp\psi_2[t/x][u/y]\\
+                &\eq{\fun{Form}}
+                    \psi_1[u/y][t[u/y]/x]
+                    \imp
+                    \psi_2[u/y][t[u/y]/x]\\
+                &\equiv
+                    (\psi_1\imp\psi_2)[u/y][t[u/y]/x],
+        \end{align*}
+        where the equality on $\fun{Form}$ follows from the induction hypotheses and Lemma~\ref{lem:constructor-congruence}.
+        
+        The case $\varphi\equiv\neg\psi$ is analogous.
+        
+        \item Suppose $\varphi\equiv\forall z\,\psi$. Before analyzing this case, let $v\colon\fun{Var}$ and $\tau\colon\fun{Term}$, and introduce the mere proposition
+        \[
+            C\defeq
+                \neg\fun{FV}(\tau)(z)
+                \times
+                \fun{isFreeFor}(\tau,v,\psi).
+        \]
+        Following Definition~\ref{defn:free-for-in}, we can write
+        \[
+            \fun{isFreeFor}(\tau,v,\forall z\,\psi)
+            \equiv
+            \lVert A+B\rVert,
+        \]
+        with
+        \begin{align*}
+            A&\defeq v\eq{\fun{Var}}z,\\
+            B&\defeq
+                \neg(v\eq{\fun{Var}}z)
+                \times
+                \neg\fun{FV}(\tau)(z)
+                \times
+                \fun{isFreeFor}(\tau,v,\psi).
+        \end{align*}
+        Since $C$ is a mere proposition, truncation recursion and coproduct recursion show that to construct a map
+        \[
+            \explain[\lVert A+B\rVert]{
+                \fun{isFreeFor}(\tau,v,\forall z\,\psi)
+            }
+            \to
+            \explain[C]{
+                \neg\fun{FV}(\tau)(z)
+                \times
+                \fun{isFreeFor}(\tau,v,\psi)
+            },
+        \]
+        it suffices to construct two maps, one of type $A\to C$ and another of type $B\to C$.
+        
+        Whenever we have $\zeta\colon\neg(v\eq{\fun{Var}}z)$, this is immediate: on the one hand, $\fun{rec}_{\fun0}(C)\circ\zeta\colon A\to C$; on the other hand, projection gives a map $B\to C$. Consequently, from $\neg(v\eq{\fun{Var}}z)$ and $\fun{isFreeFor}(\tau,v,\forall z\,\psi)$ we obtain both $\neg\fun{FV}(\tau)(z)$ and $\fun{isFreeFor}(\tau,v,\psi)$.
+        
+        Let us now split by decidability of $z\eq{\fun{Var}}x$ and $z\eq{\fun{Var}}y$:
+        \begin{enumerate}[i)]
+        \item Case $z\eq{\fun{Var}}x$: From $z\eq{\fun{Var}}x$ we obtain $\neg\fun{FV}(\forall z\,\psi)(x)$, and combining $z\eq{\fun{Var}}x$ with $\neg(x\eq{\fun{Var}}y)$ yields $\neg(y\eq{\fun{Var}}z)$. Transporting $\neg\fun{FV}(u)(x)$ along $x\eq{\fun{Var}}z$ (by symmetry) yields $\neg\fun{FV}(u)(z)$, so part~c) applies to $(\forall z\,\psi)[u/y]$. Moreover, $z\eq{\fun{Var}}x$ implies $\neg\fun{FV}(\forall z\,(\psi[u/y]))(x)$. Thus:
+        \begin{align*}
+            \lhs
+                &\equiv(\forall z\,\psi)[t/x][u/y]\\
+                &\eq{\fun{Form}}(\forall z\,\psi)[u/y]
+                    &&\text{; b) \& Lem.~\ref{lem:subst-equality}~a)}\\
+                &\eq{\fun{Form}}\forall z\,(\psi[u/y])
+                    &&\text{; c)}.\\[2mm]
+            \rhs
+                &\equiv(\forall z\,\psi)[u/y][t[u/y]/x]\\
+                &\eq{\fun{Form}}
+                    (\forall z\,(\psi[u/y]))[t[u/y]/x]
+                    &&\text{; c) \& Lem.~\ref{lem:subst-equality}~a)}\\
+                &\eq{\fun{Form}}\forall z\,(\psi[u/y])
+                    &&\text{; b)}.
+        \end{align*}
+        
+        \item Case $z\eq{\fun{Var}}y$: Here $z\eq{\fun{Var}}y$ yields $\neg\fun{FV}(\forall z\,\psi)(y)$, and combining it with $\neg(x\eq{\fun{Var}}y)$ gives $\neg(x\eq{\fun{Var}}z)$.
+        
+        By our preliminary observation, from $\fun{isFreeFor}(t,x,\forall z\,\psi)$ and $\neg(x\eq{\fun{Var}}z)$, we extract $\neg\fun{FV}(t)(z)$. Transporting along $z\eq{\fun{Var}}y$, we get $\neg\fun{FV}(t)(y)$; hence $t[u/y]\eq{\fun{Term}}t$ by Lemma~\ref{lem:term-substitution}~b). Moreover, $z\eq{\fun{Var}}y$ implies $\neg\fun{FV}(\forall z\,(\psi[t/x]))(y)$. Thus:
+        \begin{align*}
+            \lhs
+                &\equiv(\forall z\,\psi)[t/x][u/y]\\
+                &\eq{\fun{Form}}(\forall z\,(\psi[t/x]))[u/y]
+                    &&\text{; c) \& Lem.~\ref{lem:subst-equality}~a)}\\
+                &\eq{\fun{Form}}\forall z\,(\psi[t/x])
+                    &&\text{; b)}.\\[2mm]
+            \rhs
+                &\equiv(\forall z\,\psi)[u/y][t[u/y]/x]\\
+                &\eq{\fun{Form}}(\forall z\,\psi)[t[u/y]/x]
+                    &&\text{; b) \& Lem.~\ref{lem:subst-equality}~a)}\\
+                &\eq{\fun{Form}}(\forall z\,\psi)[t/x]
+                    &&\text{; Lem.~\ref{lem:subst-equality}~b)}\\
+                &\eq{\fun{Form}}\forall z\,(\psi[t/x])
+                    &&\text{; c)}.
+        \end{align*}
+        
+        \item Case $\neg(z\eq{\fun{Var}}x)$ and $\neg(z\eq{\fun{Var}}y)$: By symmetry, $\neg(x\eq{\fun{Var}}z)$ and $\neg(y\eq{\fun{Var}}z)$, so our preliminary observation shows that the freedom hypotheses yield
+        \[
+            \neg\fun{FV}(t)(z),
+            \;
+            \fun{isFreeFor}(t,x,\psi),
+            \;
+            \neg\fun{FV}(u)(z),
+            \;\text{and }
+            \fun{isFreeFor}(u,y,\psi).
+        \]
+        By Lemma~\ref{lem:term-substitution}~d), $\neg\fun{FV}(t[u/y])(z)$ also holds. Then,
+        \begin{align*}
+            \lhs
+                &\equiv(\forall z\,\psi)[t/x][u/y]\\
+                &\eq{\fun{Form}}(\forall z\,(\psi[t/x]))[u/y]
+                    &&\text{; c) \& Lem.~\ref{lem:subst-equality}~a)}\\
+                &\eq{\fun{Form}}\forall z\,(\psi[t/x][u/y])
+                    &&\text{; c)}\\
+                &\eq{\fun{Form}}
+                    \forall z\,(\psi[u/y][t[u/y]/x])
+                    &&\text{; IH \& Lem.~\ref{lem:constructor-congruence}}.\\[2mm]
+            \rhs
+                &\equiv(\forall z\,\psi)[u/y][t[u/y]/x]\\
+                &\eq{\fun{Form}}
+                    (\forall z\,(\psi[u/y]))[t[u/y]/x]
+                    &&\text{; c) \& Lem.~\ref{lem:subst-equality}~a)}\\
+                &\eq{\fun{Form}}\forall z\,(\psi[u/y][t[u/y]/x])
+                    &&\text{; c)}.
+        \end{align*}
+        \end{enumerate}
         \end{itemize}
     \end{enumerate}
 \end{proof}
