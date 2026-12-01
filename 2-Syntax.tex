@@ -2156,9 +2156,9 @@ In this section we prove that the axioms and inference rules of Peano Arithmetic
     \end{description}
     Using that $\fun{fib}_{\fun{Form}}(x)$, $\fun{fib}_{\fun{Form}}(y)$, and $\fun{fib}_{\fun{Form}}(z)$ are decidable mere propositions by Lemma~\ref{lem:syntactic-fibers-decidable}, we obtain:
     \begin{enumerate}[1)]
-        \item For fixed $\dep{\varphi_x,p_x}\colon\fun{fib}_{\fun{Form}}(x)$ and $\dep{\varphi_y,p_y}\colon\fun{fib}_{\fun{Form}}(y)$, the family
+        \item For fixed $\dep{\varphi_x,p}\colon\fun{fib}_{\fun{Form}}(x)$ and $\dep{\varphi_y,q}\colon\fun{fib}_{\fun{Form}}(y)$, the family
         \[
-            \dep{\varphi_z,p_z}
+            \dep{\varphi_z,r}
             \mapsto
             \bigl(\varphi_y\eq{\fun{Form}}(\varphi_x\imp\varphi_z)\bigr)
         \]
@@ -2178,15 +2178,17 @@ In this section we prove that the axioms and inference rules of Peano Arithmetic
         \]
         is decidable.
 
-        \item Holding $\dep{\varphi_x,p}\colon\fun{fib}_{\fun{Form}}(x)$ fixed, $B_2\bigl(\dep{\varphi_x,p_x},\dummy\bigr)$ is a decidable family over $\fun{fib}_{\fun{Form}}(y)$. A second application of the stated fact yields the decidability of
+        \item Holding $\dep{\varphi_x,p}\colon\fun{fib}_{\fun{Form}}(x)$ fixed, $B_2\bigl(\dep{\varphi_x,p},\dummy\bigr)$ is a decidable family over $\fun{fib}_{\fun{Form}}(y)$. A second application of the stated fact yields the decidability of
         \[
-            B_1\bigl(\dep{\varphi_x,p_x}\bigr)
+            B_1\bigl(\dep{\varphi_x,p}\bigr)
             \defeq
             \sum_{
-                \dep{\varphi_y,p_y}\colon
+                \dep{\varphi_y,q}\colon
                     \fun{fib}_{\fun{Form}}(y)
             }
-                B_2\bigl(\dep{\varphi_x,p_x},\dep{\varphi_y,p_y}\bigr).
+                B_2\bigl(
+                    \dep{\varphi_x,p},\dep{\varphi_y,q}
+                \bigr).
         \]
 
         \item Finally, $B_1$ is a decidable family over $\fun{fib}_{\fun{Form}}(x)$, so a third application of or previous fact establishes the decidability of
@@ -2196,7 +2198,7 @@ In this section we prove that the axioms and inference rules of Peano Arithmetic
                     \dep{\varphi_x,p}\colon
                         \fun{fib}_{\fun{Form}}(x)
                 }
-                    B_1\bigl(\dep{\varphi_x,p_x}\bigr)
+                    B_1\bigl(\dep{\varphi_x,p}\bigr)
             \Bigr)
             \equiv
             \fun{isMP}(x,y,z).
