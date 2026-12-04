@@ -2584,10 +2584,7 @@ Most axiom schemas of Peano Arithmetic can be recognized by direct pattern match
         \[
             M_{\fun{Term}}^{t_1,t_2}(v,u_1,u_2)
             \quad\text{and}\quad
-            \sum_{\tau\colon\fun{Term}}\!\!
-                (\tau[t_1/v]\eq{\fun{Term}}u_1)
-                \times
-                (\tau[t_2/v]\eq{\fun{Term}}u_2)
+            \fun{Tmpl}_{\fun{Term}}^{t_1,t_2}(v,u_1,u_2)
         \]
         are logically equivalent.
 
@@ -2601,37 +2598,41 @@ Most axiom schemas of Peano Arithmetic can be recognized by direct pattern match
     \end{enumerate}
 \end{lem}
 
-\begin{proof} Below we omit the superscripts $t_1,t_2$ on $M_{\fun{Term}}$ and $M_{\fun{Form}}$.
+\begin{proof}
+    Below we omit the superscripts $t_1,t_2$ on $M_{\fun{Term}}$, $M_{\fun{Form}}$, $\fun{Tmpl}_{\fun{Term}}$, and $\fun{Tmpl}_{\fun{Form}}$.
     \begin{enumerate}[a),font=\upshape]
-        \item Both claims follow immediately by double structural induction because $\fun0$, $\fun1$, equality on $\fun{Var}$, $\fun{Term}$, and $\fun{Form}$, and $\neg\fun{FV}$ are decidable (Remark~\ref{rem:Var-equality-facts}, Theorem~\ref{thm:syntax-are-sets}, and Proposition~\ref{prop:FV-is-mere-prop}), and decidable types are closed under products and coproducts.
+        \item Both claims follow by double structural induction, first for $M_{\fun{Term}}$ and then for $M_{\fun{Form}}$: the base types $\fun0$, $\fun1$, equality on $\fun{Var}$, $\fun{Term}$, and $\fun{Form}$, and $\neg\fun{FV}$ are decidable (Remark~\ref{rem:Var-equality-facts}, Theorem~\ref{thm:syntax-are-sets}, and Proposition~\ref{prop:FV-is-mere-prop}); decidable types are closed under products and coproducts; and in the quantifier clause of $M_{\fun{Form}}$, splitting on $\fun d_{\fun{Var}}(v,y_1)$ reduces $Q(y_1,\beta_1,\beta_2)$ to a decidable branch.
 
-        \item For the forward map, proceed by double structural induction on $(u_1,u_2)$.
+        \item For the forward map, proceed by double structural induction on $(u_1,u_2)$:
         \begin{itemize}
-            \item Given $\fun{inl}(p_1,p_2)$ with $p_i\colon u_i\eq{\fun{Term}}t_i$, choose $\tau\defeq\fun{var}(v)$ and use $p_1^{-1},p_2^{-1}$.
-            
-            \item Given $\fun{inr}(\sigma)$ for $\sigma\colon S(u_1,u_2)$, the mismatched cases are vacuous.
-            
-            \item When $u_1\equiv\fun{var}(w_1)$ and $u_2\equiv\fun{var}(w_2)$ with $p\colon w_1\eq{\fun{Var}}w_2$ and $\neg(w_1\eq{\fun{Var}}v)$, choose $\tau\defeq\fun{var}(w_1)$. The conclusion follows from the symmetry of $\eq{\fun{Var}}$ and from Lemma~\ref{lem:term-substitution}~b).
-            
-            \item When $u_1\equiv u_2\equiv 0$, choose $\tau\defeq 0$.
+            \item Given $\fun{inl}(p_1,p_2)$ with $p_i\colon u_i\eq{\fun{Term}}t_i$, choose $\tau\defeq\fun{var}(v)$ with the inverted paths $p_1^{-1}$ and $p_2^{-1}$.
 
-            \item For $+$, ${}\cdot{}$, and $s$, apply the corresponding constructor to the terms supplied by the induction hypotheses together with Lemma~\ref{lem:constructor-congruence}.
+            \item Given $\fun{inr}(\sigma)$ with $\sigma\colon S(u_1,u_2)$:
+            \begin{itemize}
+                \item The mismatched constructor cases are vacuous.
+
+                \item When $u_1\equiv\fun{var}(w_1)$ and $u_2\equiv\fun{var}(w_2)$ with $\sigma\equiv(p,\eta)$ for $p\colon w_1\eq{\fun{Var}}w_2$ and $\eta\colon\neg(w_1\eq{\fun{Var}}v)$, choose $\tau\defeq\fun{var}(w_1)$. By symmetry of $\eq{\fun{Var}}$, we have $\neg(v\eq{\fun{Var}}w_1)$, so Lemma~\ref{lem:term-substitution}~b) yields paths $\tau[t_i/v]\eq{\fun{Term}}\fun{var}(w_1)$ for $i=1,2$. For $i=2$, concatenating with the path $\fun{var}(w_1)\eq{\fun{Term}}\fun{var}(w_2)$ from Lemma~\ref{lem:constructor-congruence} applied to $p$ gives $\tau[t_2/v]\eq{\fun{Term}}\fun{var}(w_2)$.
+
+                \item When $u_1\equiv u_2\equiv 0$, choose $\tau\defeq 0$ with the paths $\fun{refl}_0,\fun{refl}_0$.
+
+                \item When $u_1$ and $u_2$ share the constructor $s$, $+$, or ${}\cdot{}$, apply that constructor to the template term or terms supplied by the induction hypothesis and lift the resulting substitution paths using Lemma~\ref{lem:constructor-congruence}.
+            \end{itemize}
         \end{itemize}
-        
-        For the backward map, fix $\dep{\tau,(p_1,p_2)}$ in the $\Sigma$-type. We proceed by structural induction on $\tau\colon\fun{Term}$:
+
+        For the backward map, proceed by structural induction on $\tau\colon\fun{Term}$ to construct, for all $u_1,u_2\colon\fun{Term}$, a map taking paths $p_i\colon\tau[t_i/v]\eq{\fun{Term}}u_i$ ($i=1,2$) to an inhabitant of $M_{\fun{Term}}(v,u_1,u_2)$:
         \begin{itemize}
             \item For $\tau\equiv\fun{var}(w)$, split on $\fun d_{\fun{Var}}(v,w)$:
             \begin{itemize}
-                \item If $v\eq{\fun{Var}}w$, then $\tau[t_i/v]\equiv t_i$, so
+                \item If $\fun d_{\fun{Var}}(v,w)\equiv\fun{inl}(\dummy)$, then $\tau[t_i/v]\equiv t_i$, so
                 \[
-                    (p_1,p_2)\colon
+                    (p_1^{-1},p_2^{-1})\colon
                     (u_1\eq{\fun{Term}}t_1)
                     \times
                     (u_2\eq{\fun{Term}}t_2),
                 \]
-                and $\fun{inl}$ maps to $M_{\fun{Term}}(v,u_1,u_2)$.
-                
-                \item If $\zeta\colon\neg(v\eq{\fun{Var}}w)$, then $\tau[t_i/v]\equiv\fun{var}(w)$. Since
+                and $\fun{inl}(p_1^{-1},p_2^{-1})$ inhabits $M_{\fun{Term}}(v,u_1,u_2)$.
+
+                \item If $\fun d_{\fun{Var}}(v,w)\equiv\fun{inr}(\zeta)$ with $\zeta\colon\neg(v\eq{\fun{Var}}w)$, then $\tau[t_i/v]\equiv\fun{var}(w)$. Since
                 \[
                     S\bigl(
                         \fun{var}(w),\fun{var}(w)
@@ -2651,10 +2652,10 @@ Most axiom schemas of Peano Arithmetic can be recognized by direct pattern match
                         v,\fun{var}(w),\fun{var}(w)
                     \bigr).
                 \]
-                Transporting $m_0$ along $p_1$ in the family $M_{\fun{Term}}(v,\dummy,\fun{var}(w))$, and then along $p_2$ in the family $M_{\fun{Term}}(v,u_1,\dummy)$, produces an inhabitant of $M_{\fun{Term}}(v,u_1,u_2)$.
+                Transporting $m_0$ along $p_1$ in $M_{\fun{Term}}(v,\dummy,\fun{var}(w))$, and then along $p_2$ in $M_{\fun{Term}}(v,u_1,\dummy)$, produces an inhabitant of $M_{\fun{Term}}(v,u_1,u_2)$.
             \end{itemize}
 
-            \item For $\tau\equiv 0$, transport $\fun{inr}(\fstar)\colon M_{\fun{Term}}(v,0,0)$ along $p_1$ and~$p_2$ as above.
+            \item For $\tau\equiv 0$, we have $\tau[t_i/v]\equiv 0$, so transporting $\fun{inr}(\fstar)\colon M_{\fun{Term}}(v,0,0)$ along $p_1$ in $M_{\fun{Term}}(v,\dummy,0)$, and then along $p_2$ in $M_{\fun{Term}}(v,u_1,\dummy)$, yields an inhabitant of $M_{\fun{Term}}(v,u_1,u_2)$.
 
             \item For $\tau\equiv s(\tau')$, substitution gives $\tau[t_i/v]\equiv s(\tau'[t_i/v])$ for $i=1,2$. Applying the induction hypothesis for $\tau'$ at $\bigl(\tau'[t_1/v],\tau'[t_2/v]\bigr)$ with the reflexivity paths $\fun{refl}_{\tau'[t_1/v]}$ and $\fun{refl}_{\tau'[t_2/v]}$ yields a witness
             \[
@@ -2672,8 +2673,8 @@ Most axiom schemas of Peano Arithmetic can be recognized by direct pattern match
                 \colon
                 M_{\fun{Term}}\bigl(v,\tau[t_1/v],\tau[t_2/v]\bigr).
             \]
-            Transporting $m_0$ along $p_1$ and then along $p_2$ produces an inhabitant of $M_{\fun{Term}}(v,u_1,u_2)$.
-            
+            Transporting $m_0$ along $p_1$ in $M_{\fun{Term}}\bigl(v,\dummy,\tau[t_2/v]\bigr)$, and then along $p_2$ in $M_{\fun{Term}}(v,u_1,\dummy)$, produces an inhabitant of $M_{\fun{Term}}(v,u_1,u_2)$.
+
             \item For $\tau\equiv\tau_1+\tau_2$, substitution computes to $\tau[t_i/v]\equiv\tau_1[t_i/v]+\tau_2[t_i/v]$ for $i=1,2$. For each $j=1,2$, applying the induction hypothesis for $\tau_j$ at $\bigl(\tau_j[t_1/v],\tau_j[t_2/v]\bigr)$ with reflexivity paths yields a witness
             \[
                 m_j
@@ -2700,15 +2701,13 @@ Most axiom schemas of Peano Arithmetic can be recognized by direct pattern match
                     v,\tau[t_1/v],\tau[t_2/v]
                 \bigr).
             \]
-            Transporting $m_0$ first along $p_1$ and then along $p_2$ yields an inhabitant of $M_{\fun{Term}}(v,u_1,u_2)$.
-            
-            The case $\tau\equiv\tau_1\cdot\tau_2$ is identical.
+            Transporting $m_0$ first along $p_1$ and then along $p_2$ as above yields an inhabitant of $M_{\fun{Term}}(v,u_1,u_2)$. The case $\tau\equiv\tau_1\cdot\tau_2$ is identical.
         \end{itemize}
 
-        \item For the forward map, proceed by double structural induction on $(\alpha_1,\alpha_2)$.
+        \item For the forward map, proceed by double structural induction on $(\alpha_1,\alpha_2)$:
         \begin{itemize}
-            \item The mismatched cases are vacuous
-            
+            \item The mismatched constructor cases are vacuous.
+
             \item For $\alpha_1\equiv(a_1\doteq b_1)$ and $\alpha_2\equiv(a_2\doteq b_2)$, an inhabitant of
             \[
                 M_{\fun{Form}}(v,\alpha_1,\alpha_2)
@@ -2727,8 +2726,8 @@ Most axiom schemas of Peano Arithmetic can be recognized by direct pattern match
                 q_i\colon\psi[t_i/v]\eq{\fun{Form}}(a_i\doteq b_i)
                 \qquad (i=1,2).
             \]
-            Thus, $\dep{\psi,((\fstar,q_1),(\fstar,q_2))}$ inhabits $\fun{Tmpl}_{\fun{Form}}(v,a_1\doteq b_1,a_2\doteq b_2)$.
-            
+            Thus $\dep{\psi,((\fstar,q_1),(\fstar,q_2))}$ inhabits $\fun{Tmpl}_{\fun{Form}}(v,\alpha_1,\alpha_2)$.
+
             \item For $\alpha_1\equiv\neg\beta_1$ and $\alpha_2\equiv\neg\beta_2$, we have
             \[
                 M_{\fun{Form}}(v,\neg\beta_1,\neg\beta_2)
@@ -2742,10 +2741,10 @@ Most axiom schemas of Peano Arithmetic can be recognized by direct pattern match
                 q_i\colon\psi'[t_i/v]\eq{\fun{Form}}\beta_i
                 \qquad (i=1,2).
             \]
-            Set $\psi\defeq\neg\psi'$. Since $\fun{isFreeFor}(t_i,v,\neg\psi')\equiv\fun{isFreeFor}(t_i,v,\psi')$, the same witnesses $f_1,f_2$ can be used for $\psi$.
+            Set $\psi\defeq\neg\psi'$. Since $\fun{isFreeFor}(t_i,v,\neg\psi')\equiv\fun{isFreeFor}(t_i,v,\psi')$, the same witnesses $f_1,f_2$ establish admissibility for $\psi$.
             
-            Finally, $\psi[t_i/v]\equiv\neg(\psi'[t_i/v])$, so Lemma~\ref{lem:constructor-congruence} applied to $q_i$ yields paths $\psi[t_i/v]\eq{\fun{Form}}\neg\beta_i\equiv\alpha_i$ for $i=1,2$. Thus, we obtain an inhabitant of $\fun{Tmpl}_{\fun{Form}}(v,\alpha_1,\alpha_2)$.
-            
+            Finally, $\psi[t_i/v]\equiv\neg(\psi'[t_i/v])$, so Lemma~\ref{lem:constructor-congruence} applied to $q_i$ yields paths $\psi[t_i/v]\eq{\fun{Form}}\neg\beta_i\equiv\alpha_i$ for $i=1,2$, giving an inhabitant of $\fun{Tmpl}_{\fun{Form}}(v,\alpha_1,\alpha_2)$.
+
             \item For $\alpha_1\equiv(\beta_1\imp\gamma_1)$ and $\alpha_2\equiv(\beta_2\imp\gamma_2)$, an inhabitant of
             \[
                 M_{\fun{Form}}(v,\alpha_1,\alpha_2)
@@ -2769,8 +2768,8 @@ Most axiom schemas of Peano Arithmetic can be recognized by direct pattern match
                 \times
                 \fun{isFreeFor}(t_i,v,\psi_\gamma),
             \]
-            the pairs $(f_{\beta,i},f_{\gamma,i})$ witness admissibility for $i=1,2$. Furthermore, $\psi[t_i/v]\equiv\bigl(\psi_\beta[t_i/v]\imp\psi_\gamma[t_i/v]\bigr)$, so Lemma~\ref{lem:constructor-congruence} applied to $q_{\beta,i}$ and $q_{\gamma,i}$ yields paths $\psi[t_i/v]\eq{\fun{Form}}(\beta_i\imp\gamma_i)$ for $i=1,2$, inhabiting $\fun{Tmpl}_{\fun{Form}}(v,\alpha_1,\alpha_2)$.
-            
+            the pairs $(f_{\beta,i},f_{\gamma,i})$ witness admissibility for $i=1,2$. Furthermore, $\psi[t_i/v]\equiv\bigl(\psi_\beta[t_i/v]\imp\psi_\gamma[t_i/v]\bigr)$, so Lemma~\ref{lem:constructor-congruence} applied to $q_{\beta,i}$ and $q_{\gamma,i}$ yields paths $\psi[t_i/v]\eq{\fun{Form}}\alpha_i$ for $i=1,2$, which together with $\psi$ and $(f_{\beta,i},f_{\gamma,i})$ give an inhabitant of $\fun{Tmpl}_{\fun{Form}}(v,\alpha_1,\alpha_2)$.
+
             \item For $\alpha_1\equiv\forall y_1\,\beta_1$ and $\alpha_2\equiv\forall y_2\,\beta_2$, an inhabitant of
             \[
                 M_{\fun{Form}}(v,\alpha_1,\alpha_2)
@@ -2780,34 +2779,21 @@ Most axiom schemas of Peano Arithmetic can be recognized by direct pattern match
             is a pair $(p,q)$ with $p\colon y_1\eq{\fun{Var}}y_2$ and $q\colon Q(y_1,\beta_1,\beta_2)$. Split on $\fun d_{\fun{Var}}(v,y_1)$ to unfold $Q(y_1,\beta_1,\beta_2)$:
             \begin{itemize}
                 \item If $\fun d_{\fun{Var}}(v,y_1)\equiv\fun{inl}(e)$ with $e\colon v\eq{\fun{Var}}y_1$, then $Q(y_1,\beta_1,\beta_2)$ reduces to $\beta_1\eq{\fun{Form}}\beta_2$, so $q\colon\beta_1\eq{\fun{Form}}\beta_2$.
-                
-                Since $e\colon v\eq{\fun{Var}}y_1$, the variable $v$ is bound by $\forall y_1$. Therefore, $\neg\fun{FV}(\alpha_1)(v)$. Thus, we obtain a witness $f_i\colon\fun{isFreeFor}(t_i,v,\alpha_1)$ for $i=1,2$. Proposition~\ref{prop:substitution-properties}~b) yields paths
+
+                By Lemma~\ref{lem:isFreeFor-forall}~a), $e$ yields witnesses $f_i\colon\fun{isFreeFor}(t_i,v,\alpha_1)$ for $i=1,2$. Moreover, since $v$ is bound by $\forall y_1$, we have $\neg\fun{FV}(\alpha_1)(v)$, so Proposition~\ref{prop:substitution-properties}~b) yields paths
                 \[
                     s_i\colon\alpha_1[t_i/v]
                     \eq{\fun{Form}}
                     \explain[\alpha_1]{\forall y_1\,\beta_1}
                     \qquad (i=1,2).
                 \]
-                For $i=1$, $s_1$ has type $\alpha_1[t_1/v]\eq{\fun{Form}}\alpha_1$. Therefore,
+                For $i=1$, we have $(f_1,s_1)\colon\fun{isInst}(\alpha_1,v,t_1,\alpha_1)$. For $i=2$, applying Lemma~\ref{lem:constructor-congruence} to $p$ and $q$ yields a path $\forall y_1\,\beta_1\eq{\fun{Form}}\forall y_2\,\beta_2$; concatenating $s_2$ with this path gives $s_2'\colon\alpha_1[t_2/v]\eq{\fun{Form}}\alpha_2$, so $(f_2,s_2')\colon\fun{isInst}(\alpha_1,v,t_2,\alpha_2)$. Consequently,
                 \[
-                    (f_1,s_1)\colon\fun{isInst}(
-                        \alpha_1,
-                        v,
-                        t_1,
-                        \alpha_1
-                    ).
+                    \dep{\alpha_1,((f_1,s_1),(f_2,s_2'))}
+                        \colon\fun{Tmpl}_{\fun{Form}}
+                            (v,\alpha_1,\alpha_2).
                 \]
-                For $i=2$, applying Lemma~\ref{lem:constructor-congruence} to $p$ and $q$ yields a path $\forall y_1\,\beta_1\eq{\fun{Form}}\forall y_2\,\beta_2$. Concatenating this path with $s_2$ gives $s_1'\colon\alpha_1[t_2/v]\eq{\fun{Form}}\alpha_2$. Thus
-                \[
-                    (f_2,s_2')\colon\fun{isInst}(
-                        \alpha_1,
-                        v,
-                        t_2,
-                        \alpha_2
-                    ).
-                \]
-                Consequently, $\dep{\alpha_1,((f_1,s_1),(f_2,s_2'))}\colon\fun{Tmpl}_{\fun{Form}}(v,\alpha_1,\alpha_2)$.
-            
+
                 \item If $\fun d_{\fun{Var}}(v,y_1)\equiv\fun{inr}(\zeta)$ with $\zeta\colon\neg(v\eq{\fun{Var}}y_1)$, then $Q(y_1,\beta_1,\beta_2)$ reduces to
                 \[
                     \neg\fun{FV}(t_1)(y_1)
@@ -2816,51 +2802,42 @@ Most axiom schemas of Peano Arithmetic can be recognized by direct pattern match
                     \times
                     M_{\fun{Form}}(v,\beta_1,\beta_2),
                 \]
-                so $q$ produces a triple $(f_1,f_2,m)$ with $f_i\colon\neg\fun{FV}(t_i)(y_1)$ for $i=1,2$ and $m\colon M_{\fun{Form}}(v,\beta_1,\beta_2)$. Applying the induction hypothesis for $(\beta_1,\beta_2)$ to $m$ yields a formula template $\psi'\colon\fun{Form}$ together with witnesses
+                so $q$ is a triple $(\xi_1,\xi_2,m)$ with $\xi_i\colon\neg\fun{FV}(t_i)(y_1)$ for $i=1,2$ and $m\colon M_{\fun{Form}}(v,\beta_1,\beta_2)$.
+                
+                Applying the induction hypothesis for $(\beta_1,\beta_2)$ to $m$ yields a formula template $\psi'\colon\fun{Form}$ together with witnesses
                 \[
                     f'_i\colon\fun{isFreeFor}(t_i,v,\psi')
                     \quad\text{and}\quad
-                    r'_i\colon\psi'[t_i/v]\eq{\fun{Form}}\beta_i
-                    \qquad (i=1,2).
+                    r'_i\colon\psi'[t_i/v]
+                    \eq{\fun{Form}}
+                    \beta_i
+                        \qquad(i=1,2).
                 \]
-                Set $\psi\defeq\forall y_1\,\psi'$. Then,
-                \[
-                    (\zeta,f_i,f'_i)\colon
-                        \neg(v\eq{\fun{Var}}y_1)
-                        \times
-                        \neg\fun{FV}(t_i)(y_1)
-                        \times
-                        \fun{isFreeFor}(t_i,v,\psi')
-                \]
-                satisfies
-                \[
-                    \lvert\fun{inr}((\zeta,f_i,f'_i))\rvert
-                        \colon\fun{isFreeFor}(t_i,v,\psi)
-                    \qquad(i=1,2).
-                \]
-                Moreover, by Proposition~\ref{prop:substitution-properties}~c) $\zeta$ and $f_i$ produce paths
+                Set $\psi\defeq\forall y_1\,\psi'$. By the backward map of Lemma~\ref{lem:isFreeFor-forall}~b), the witnesses $\zeta$, $\xi_i$, and $f'_i$ yield $f_i\colon\fun{isFreeFor}(t_i,v,\psi)$ for $i=1,2$. Moreover, by Proposition~\ref{prop:substitution-properties}~c), $\zeta$ and $\xi_i$ produce paths
                 \[
                     s_i\colon\psi[t_i/v]
                     \eq{\fun{Form}}
                     \forall y_1\,(\psi'[t_i/v])
-                        \qquad (i=1,2).
+                    \qquad (i=1,2).
                 \]
-                Applying Lemma~\ref{lem:constructor-congruence} to $(\fun{refl}_{y_1},r'_1)$ and to $(p,r'_2)$ gives paths $\forall y_1\,(\psi'[t_1/v])\eq{\fun{Form}}\forall y_1\,\beta_1$ and $\forall y_1\,(\psi'[t_2/v])\eq{\fun{Form}}\forall y_2\,\beta_2$. Concatenating these paths with $s_1$ and $s_2$ yields $\psi[t_i/v]\eq{\fun{Form}}\alpha_i$ for $i=1,2$, which produce an inhabitant of $\fun{Tmpl}_{\fun{Form}}(v,\alpha_1,\alpha_2)$.
+                Applying Lemma~\ref{lem:constructor-congruence} to $(\fun{refl}_{y_1},r'_1)$ and to $(p,r'_2)$ gives paths $\forall y_1\,(\psi'[t_1/v])\eq{\fun{Form}}\forall y_1\,\beta_1$ and $\forall y_1\,(\psi'[t_2/v])\eq{\fun{Form}}\forall y_2\,\beta_2$. Concatenating $s_1$ and $s_2$ with these paths yields $\psi[t_i/v]\eq{\fun{Form}}\alpha_i$ for $i=1,2$, which together with $\psi$ and $f_1,f_2$ give an inhabitant of $\fun{Tmpl}_{\fun{Form}}(v,\alpha_1,\alpha_2)$.
             \end{itemize}
         \end{itemize}
-        
-        For the backward map, we proceed by structural induction on $\psi\colon\fun{Form}$ to construct, for all $\alpha_1,\alpha_2\colon\fun{Form}$, a map taking witnesses
+
+        For the backward map, proceed by structural induction on $\psi\colon\fun{Form}$ to construct, for all $\alpha_1,\alpha_2\colon\fun{Form}$, a map taking witnesses
         \begin{equation}\label{eq:p_i}\tag{\dag}
             f_i\colon\fun{isFreeFor}(t_i,v,\psi)
             \quad\text{and}\quad
             p_i\colon\psi[t_i/v]\eq{\fun{Form}}\alpha_i
             \qquad (i=1,2)
         \end{equation}
-        to an inhabitant of $M_{\fun{Form}}(v,\alpha_1,\alpha_2)$.
+        to an inhabitant of $M_{\fun{Form}}(v,\alpha_1,\alpha_2)$:
         \begin{itemize}
-            \item For $\psi\equiv(\tau_1\doteq\tau_2)$, we deduce $\psi[t_i/v]\equiv\bigl(\tau_1[t_i/v]\doteq\tau_2[t_i/v]\bigr)$ for $i=1,2$. For each $j=1,2$, applying the backward map of part~b) to $\tau_j$ at $\bigl(\tau_j[t_1/v],\tau_j[t_2/v]\bigr)$ with the reflexivity paths $\fun{refl}_{\tau_j[t_1/v]}$ and $\fun{refl}_{\tau_j[t_2/v]}$ yields a witness
+            \item For $\psi\equiv(\tau_1\doteq\tau_2)$, we have $\psi[t_i/v]\equiv\bigl(\tau_1[t_i/v]\doteq\tau_2[t_i/v]\bigr)$ for $i=1,2$. For each $j=1,2$, applying the backward map of part~b) to $\tau_j$ at $\bigl(\tau_j[t_1/v],\tau_j[t_2/v]\bigr)$ with the reflexivity paths $\fun{refl}_{\tau_j[t_1/v]}$ and $\fun{refl}_{\tau_j[t_2/v]}$ yields a witness
             \[
-                m_j\colon M_{\fun{Term}}\bigl(v,\tau_j[t_1/v],\tau_j[t_2/v]\bigr).
+                m_j\colon M_{\fun{Term}}\bigl(
+                    v,\tau_j[t_1/v],\tau_j[t_2/v]
+                \bigr).
             \]
             Since $M_{\fun{Form}}\bigl(v,\psi[t_1/v],\psi[t_2/v]\bigr)$ reduces definitionally to
             \[
@@ -2872,9 +2849,9 @@ Most axiom schemas of Peano Arithmetic can be recognized by direct pattern match
                     v,\tau_2[t_1/v],\tau_2[t_2/v]
                 \bigr),
             \]
-            the pair $m_0\defeq(m_1,m_2)$ inhabits it. Transporting $m_0$ along $p_1$ in $M_{\fun{Form}}(v,\dummy,\psi[t_2/v])$, and then along $p_2$ in $M_{\fun{Form}}(v,\alpha_1,\dummy)$, produces an inhabitant of $M_{\fun{Form}}(v,\alpha_1,\alpha_2)$.
-        
-            \item For $\psi\equiv\neg\psi'$, we have 
+            the pair $m_0\defeq(m_1,m_2)$ inhabits it. Transporting $m_0$ along $p_1$ in $M_{\fun{Form}}\bigl(v,\dummy,\psi[t_2/v]\bigr)$, and then along $p_2$ in $M_{\fun{Form}}(v,\alpha_1,\dummy)$, produces an inhabitant of $M_{\fun{Form}}(v,\alpha_1,\alpha_2)$.
+
+            \item For $\psi\equiv\neg\psi'$, we have
             \begin{align*}
                 \psi[t_i/v]
                     &\equiv\neg(\psi'[t_i/v])
@@ -2888,12 +2865,16 @@ Most axiom schemas of Peano Arithmetic can be recognized by direct pattern match
             \[
                 m_0
                 \colon
-                M_{\fun{Form}}\bigl(v,\psi'[t_1/v],\psi'[t_2/v]\bigr)
+                M_{\fun{Form}}\bigl(
+                    v,\psi'[t_1/v],\psi'[t_2/v]
+                \bigr)
                 \equiv
-                M_{\fun{Form}}\bigl(v,\psi[t_1/v],\psi[t_2/v]\bigr).
+                M_{\fun{Form}}\bigl(
+                    v,\psi[t_1/v],\psi[t_2/v]
+                \bigr).
             \]
             Transporting $m_0$ along $p_1$ and $p_2$ as above produces an inhabitant of $M_{\fun{Form}}(v,\alpha_1,\alpha_2)$.
-        
+
             \item For $\psi\equiv(\psi_1\imp\psi_2)$, we have $\psi[t_i/v]\equiv\bigl(\psi_1[t_i/v]\imp\psi_2[t_i/v]\bigr)$ and
             \[
                 \fun{isFreeFor}(t_i,v,\psi_1\imp\psi_2)
@@ -2904,39 +2885,40 @@ Most axiom schemas of Peano Arithmetic can be recognized by direct pattern match
             \]
             for $i=1,2$, so each $f_i$ splits as a pair $(f_{1,i},f_{2,i})$. For each $j=1,2$, applying the induction hypothesis for $\psi_j$ at $\bigl(\psi_j[t_1/v],\psi_j[t_2/v]\bigr)$ with $f_{j,1},f_{j,2}$ and reflexivity paths yields a witness
             \[
-                m_j\colon M_{\fun{Form}}\bigl(v,\psi_j[t_1/v],\psi_j[t_2/v]\bigr).
+                m_j\colon M_{\fun{Form}}\bigl(
+                    v,\psi_j[t_1/v],\psi_j[t_2/v]
+                \bigr).
             \]
-            Then $m_0\defeq(m_1,m_2)$ inhabits
+            Since $M_{\fun{Form}}\bigl(v,\psi[t_1/v],\psi[t_2/v]\bigr)$ reduces definitionally to
             \[
                 M_{\fun{Form}}\bigl(v,\psi_1[t_1/v],\psi_1[t_2/v]\bigr)
                 \times
-                M_{\fun{Form}}\bigl(v,\psi_2[t_1/v],\psi_2[t_2/v]\bigr)
+                M_{\fun{Form}}\bigl(v,\psi_2[t_1/v],\psi_2[t_2/v]\bigr),
             \]
-            which corresponds definitionally to $M_{\fun{Form}}\bigl(v,\psi[t_1/v],\psi[t_2/v]\bigr)$.
+            the pair $m_0\defeq(m_1,m_2)$ inhabits it. Transporting $m_0$ along $p_1$ and $p_2$ as above yields an inhabitant of $M_{\fun{Form}}(v,\alpha_1,\alpha_2)$.
 
-            Transporting $m_0$ along $p_1$ and $p_2$ gives a witness of $M_{\fun{Form}}(v,\alpha_1,\alpha_2)$.
-        
             \item For $\psi\equiv\forall y\,\psi'$, split on $\fun d_{\fun{Var}}(v,y)\colon(v\eq{\fun{Var}}y)+\neg(v\eq{\fun{Var}}y)$:
             \begin{itemize}
                 \item If $\fun d_{\fun{Var}}(v,y)\equiv\fun{inl}(e)$ with $e\colon v\eq{\fun{Var}}y$, then $v$ is bound by $\forall y$, so $\neg\fun{FV}(\forall y\,\psi')(v)$. Combining Proposition~\ref{prop:substitution-properties}~b) with $p_i$ from~\eqref{eq:p_i} yields paths $r_i\colon\forall y\,\psi'\eq{\fun{Form}}\alpha_i$ for $i=1,2$. In this branch, $Q(y,\psi',\psi')$ reduces to $\psi'\eq{\fun{Form}}\psi'$, so $M_{\fun{Form}}(v,\forall y\,\psi',\forall y\,\psi')$ computes definitionally to $(y\eq{\fun{Var}}y)\times(\psi'\eq{\fun{Form}}\psi')$, which is inhabited by
                 \[
-                    m_0
-                    \defeq
-                    (\fun{refl}_y,\fun{refl}_{\psi'})
-                    \colon
-                    M_{\fun{Form}}(v,\forall y\,\psi',\forall y\,\psi').
+                    m_0\defeq
+                        (\fun{refl}_y,\fun{refl}_{\psi'})
+                        \colon
+                            M_{\fun{Form}}(
+                                v,
+                                \forall y\,\psi',
+                                \forall y\,\psi'
+                            ).
                 \]
                 Transporting $m_0$ along $r_1$ in $M_{\fun{Form}}(v,\dummy,\forall y\,\psi')$, and then along $r_2$ in $M_{\fun{Form}}(v,\alpha_1,\dummy)$, yields an inhabitant of $M_{\fun{Form}}(v,\alpha_1,\alpha_2)$.
+
+                \item If $\fun d_{\fun{Var}}(v,y)\equiv\fun{inr}(\zeta)$ with $\zeta\colon\neg(v\eq{\fun{Var}}y)$, then, by part~b) of Lemma~\ref{lem:isFreeFor-forall}, $f_i\colon\fun{isFreeFor}(t_i,v,\forall y\,\psi')$ and $\zeta$ yield witnesses $\xi_i\colon\neg\fun{FV}(t_i)(y)$ and $f'_i\colon\fun{isFreeFor}(t_i,v,\psi')$ for $i=1,2$.
                 
-                \item If $\fun d_{\fun{Var}}(v,y)\equiv\fun{inr}(\zeta)$ with $\zeta\colon\neg(v\eq{\fun{Var}}y)$, then, by part~b) of Lemma~\ref{lem:isFreeFor-forall}, $f_i\colon\fun{isFreeFor}(t_i,v,\forall y\,\psi')$ and $\zeta$ yield witnesses $\xi_i\colon\neg\fun{FV}(t_i)(y)$ and $f'_i\colon\fun{isFreeFor}(t_i,v,\psi')$ for $i=1,2$. In particular, for $i=1,2$,
+                Applying the induction hypothesis for $\psi'$ at $\bigl(\psi'[t_1/v],\psi'[t_2/v]\bigr)$ with $f'_1,f'_2$ and the reflexivity paths $\fun{refl}_{\psi'[t_1/v]},\fun{refl}_{\psi'[t_2/v]}$ produces
                 \[
-                    \bigl(f'_i,\fun{refl}_{\psi'[t_i/v]}\bigr)
-                    \colon
-                    \fun{isInst}\bigl(\psi',v,t_i,\psi'[t_i/v]\bigr).
-                \]
-                Applying the induction hypothesis for $\psi'$ at $\bigl(\psi'[t_1/v],\psi'[t_2/v]\bigr)$ to these witnesses produces
-                \[
-                    m'\colon M_{\fun{Form}}\bigl(v,\psi'[t_1/v],\psi'[t_2/v]\bigr).
+                    m'\colon M_{\fun{Form}}\bigl(
+                        v,\psi'[t_1/v],\psi'[t_2/v]
+                    \bigr).
                 \]
                 In this branch, $Q\bigl(y,\psi'[t_1/v],\psi'[t_2/v]\bigr)$ reduces to
                 \[
@@ -2944,22 +2926,30 @@ Most axiom schemas of Peano Arithmetic can be recognized by direct pattern match
                     \times
                     \neg\fun{FV}(t_2)(y)
                     \times
-                    M_{\fun{Form}}\bigl(v,\psi'[t_1/v],\psi'[t_2/v]\bigr),
+                    M_{\fun{Form}}\bigl(
+                        v,\psi'[t_1/v],\psi'[t_2/v]
+                    \bigr),
                 \]
                 so
                 \[
-                    m_0
-                    \defeq
-                    \bigl(\fun{refl}_y,(\xi_1,\xi_2,m')\bigr)
+                    m_0\defeq\bigl(
+                        \fun{refl}_y,(\xi_1,\xi_2,m')
+                    \bigr)
                     \colon
-                    M_{\fun{Form}}\bigl(v,\forall y\,(\psi'[t_1/v]),\forall y\,(\psi'[t_2/v])\bigr).
+                        M_{\fun{Form}}\bigl(
+                            v,
+                            \forall y\,(\psi'[t_1/v]),
+                            \forall y\,(\psi'[t_2/v])
+                        \bigr).
                 \]
                 Finally, combining Proposition~\ref{prop:substitution-properties}~c) (using $\zeta$ and $\xi_i$) with $p_i$ yields paths
                 \[
-                    r_i\colon\forall y\,(\psi'[t_i/v])\eq{\fun{Form}}\alpha_i
-                    \qquad (i=1,2).
+                    r_i\colon\forall y\,(\psi'[t_i/v])
+                    \eq{\fun{Form}}
+                    \alpha_i
+                    \qquad(i=1,2).
                 \]
-                Transporting $m_0$ along $r_1$ in $M_{\fun{Form}}\bigl(v,\dummy,\forall y\,(\psi'[t_2/v])\bigr)$, and then along $r_2$ in $M_{\fun{Form}}(v,\alpha_1,\dummy)$, yields a witness of $M_{\fun{Form}}(v,\alpha_1,\alpha_2)$, completing the proof.
+                Transporting $m_0$ along $r_1$ in $M_{\fun{Form}}\bigl(v,\dummy,\forall y\,(\psi'[t_2/v])\bigr)$, and then along $r_2$ in $M_{\fun{Form}}(v,\alpha_1,\dummy)$, yields a witness of $M_{\fun{Form}}(v,\alpha_1,\alpha_2)$, completing the proof.\qedhere
             \end{itemize}
         \end{itemize}
     \end{enumerate}
