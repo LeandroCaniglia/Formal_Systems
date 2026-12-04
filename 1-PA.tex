@@ -651,7 +651,7 @@ We begin with a set-theoretic approach to build intuition.
 \begin{defns}[Height and Renaming]\label{defn:ht-ren}
     Let
     \begin{align*}
-        d_{\fun{Var}}&\colon
+        \fun d_{\fun{Var}}&\colon
             \prod_{u,v\colon\fun{Var}}
                 (u\eq{\fun{Var}}v)+\neg(u\eq{\fun{Var}}v)
     \end{align*}
@@ -690,7 +690,7 @@ We begin with a set-theoretic approach to build intuition.
                 \fun{Term},
                 \lambda e.\,t,
                 \lambda\zeta.\,\fun{var}(y),
-                d_{\fun{Var}}(x,y)
+                \fun d_{\fun{Var}}(x,y)
             \bigr).
         \]
         
@@ -733,7 +733,7 @@ We begin with a set-theoretic approach to build intuition.
                         \fun{Form},
                         \lambda e.\,\varphi,
                         \lambda\zeta.\,\forall y\,\fun{ren}(\psi,x,z),
-                        d_{\fun{Var}}(x,y)
+                        \fun d_{\fun{Var}}(x,y)
                     \bigr).
             \]
         \end{itemize}
@@ -840,7 +840,7 @@ We begin with a set-theoretic approach to build intuition.
             \]
             which is inhabited by $\fun{ap}_{\fun{succ}}(p)$.
         \end{enumerate}
-        Evaluating this section at $d_{\fun{Var}}(y,w)$ gives a path
+        Evaluating this section at $\fun d_{\fun{Var}}(y,w)$ gives a path
         \[
             \fun{ht}(
                 \fun{ren}(\forall w\,\psi,y,z)
@@ -1119,11 +1119,11 @@ We begin with a set-theoretic approach to build intuition.
     
     In parts a) -- c) the constant case $\tau\equiv 0$ holds by reflexivity. The inductive steps for $s(\tau')$, $\tau_1+\tau_2$, and $\tau_1\cdot\tau_2$ follow directly from the induction hypotheses by $\fun{ap}$ and $\fun{binap}$. In part~b) note that $\neg\fun{FV}(\tau_1+\tau_2)(x)$ implies both $\neg\fun{FV}(\tau_1)(x)$ and $\neg\fun{FV}(\tau_2)(x)$. The same for multiplication. Therefore, in these parts it suffices to check the variable case $\tau\equiv\fun{var}(v)$.
     \begin{enumerate}[a),font=\upshape]
-        \item Splitting on $d_{\fun{Var}}(x,v)$, either $p\colon x\eq{\fun{Var}}v$ or $\neg(x\eq{\fun{Var}}v)$. In the first case, $v[x/x]\equiv x$, which equals $v$ via $\fun{ap}_{\fun{var}}(p)$; in the second, $v[x/x]\equiv v$ by definition.
+        \item Splitting on $\fun d_{\fun{Var}}(x,v)$, either $p\colon x\eq{\fun{Var}}v$ or $\neg(x\eq{\fun{Var}}v)$. In the first case, $v[x/x]\equiv x$, which equals $v$ via $\fun{ap}_{\fun{var}}(p)$; in the second, $v[x/x]\equiv v$ by definition.
         
-        \item The hypothesis $\neg\fun{FV}(v)(x)$ is definitionally $\neg(x\eq{\fun{Var}}v)$. Splitting on $d_{\fun{Var}}(x,v)$ rules out the left branch and reduces $v[t/x]$ definitionally to~$v$.
+        \item The hypothesis $\neg\fun{FV}(v)(x)$ is definitionally $\neg(x\eq{\fun{Var}}v)$. Splitting on $\fun d_{\fun{Var}}(x,v)$ rules out the left branch and reduces $v[t/x]$ definitionally to~$v$.
         
-        \item We split on $d_{\fun{Var}}(x,v)$ and $d_{\fun{Var}}(y,v)$:
+        \item We split on $\fun d_{\fun{Var}}(x,v)$ and $\fun d_{\fun{Var}}(y,v)$:
         \begin{itemize}
             \item If $x\eq{\fun{Var}}v$, then $\neg(y\eq{\fun{Var}}v)$ since $\neg(x\eq{\fun{Var}}y)$. Hence
             \[
@@ -1148,7 +1148,7 @@ We begin with a set-theoretic approach to build intuition.
         
         \item 
         \begin{itemize}
-            \item For $\tau\equiv\fun{var}(v)$, split on $d_{\fun{Var}}(y,v)$. If $y\eq{\fun{Var}}v$, then $v[u/y]\equiv u$, and $\neg\fun{FV}(u)(z)$ holds by hypothesis. If $\neg(y\eq{\fun{Var}}v)$, then $v[u/y]\equiv v$, and $\neg\fun{FV}(v)(z)$ holds by hypothesis.
+            \item For $\tau\equiv\fun{var}(v)$, split on $\fun d_{\fun{Var}}(y,v)$. If $y\eq{\fun{Var}}v$, then $v[u/y]\equiv u$, and $\neg\fun{FV}(u)(z)$ holds by hypothesis. If $\neg(y\eq{\fun{Var}}v)$, then $v[u/y]\equiv v$, and $\neg\fun{FV}(v)(z)$ holds by hypothesis.
             
             \item For $\tau\equiv 0$, we have
             \[
@@ -1196,6 +1196,118 @@ We begin with a set-theoretic approach to build intuition.
             
             \item The case $\tau\equiv\tau_1\cdot\tau_2$ is identical to that of addition.
         \end{itemize}
+    \end{enumerate}
+\end{proof}
+
+\begin{lem}\label{lem:isFreeFor-forall-elim}
+    Let\/ $\tau\colon\fun{Term}$ be a term, $v,z\colon\fun{Var}$ variables, and\/ $\psi\colon\fun{Form}$ a formula. Then, there is a map
+    \[
+        \neg(v\eq{\fun{Var}}z)
+        \to
+        \fun{isFreeFor}(\tau,v,\forall z\,\psi)
+        \to
+        \neg\fun{FV}(\tau)(z)
+        \times
+        \fun{isFreeFor}(\tau,v,\psi).
+    \]
+\end{lem}
+
+\begin{proof}
+    Introduce the target type
+    \[
+        C\defeq
+            \neg\fun{FV}(\tau)(z)
+            \times
+            \fun{isFreeFor}(\tau,v,\psi).
+    \]
+    Because $\neg\fun{FV}(\tau)(z)$ is a negation and $\fun{isFreeFor}(\tau,v,\psi)$ is a mere proposition (Definition~\ref{defn:free-for-in}), their product $C$ is a mere proposition. Following Definition~\ref{defn:free-for-in}, we can write
+    \[
+        \fun{isFreeFor}(\tau,v,\forall z\,\psi)
+        \equiv
+        \lVert A+B\rVert,
+    \]
+    with
+    \begin{align*}
+        A&\defeq v\eq{\fun{Var}}z,\\
+        B&\defeq
+            \neg(v\eq{\fun{Var}}z)
+            \times
+            \neg\fun{FV}(\tau)(z)
+            \times
+            \fun{isFreeFor}(\tau,v,\psi).
+    \end{align*}
+    Since $C$ is a mere proposition, truncation recursion and coproduct recursion show that to construct a map
+    \[
+        \explain[\lVert A+B\rVert]{
+            \fun{isFreeFor}(\tau,v,\forall z\,\psi)
+        }
+        \to
+        \explain[C]{
+            \neg\fun{FV}(\tau)(z)
+            \times
+            \fun{isFreeFor}(\tau,v,\psi)
+        },
+    \]
+    it suffices to construct two maps, one of type $A\to C$ and another of type $B\to C$. Let $\zeta\colon\neg(v\eq{\fun{Var}}z)$. On the one hand, $\fun{rec}_{\fun0}(C)\circ\zeta\colon A\to C$; on the other, projecting onto the last two components gives a map $B\to C$. Consequently, from $\neg(v\eq{\fun{Var}}z)$ and $\fun{isFreeFor}(\tau,v,\forall z\,\psi)$ we obtain both $\neg\fun{FV}(\tau)(z)$ and $\fun{isFreeFor}(\tau,v,\psi)$.
+\end{proof}
+
+\begin{lem}[Admissibility under Quantifiers]
+    \label{lem:isFreeFor-forall}
+    Fix a term\/ $t\colon\fun{Term}$, variables\/ $v,y\colon\fun{Var}$, and a formula\/ $\psi\colon\fun{Form}$.
+    \begin{enumerate}[a),font=\upshape]
+        \item If\/ $v\eq{\fun{Var}}y$, then\/ $\fun{isFreeFor}(t,v,\forall y\,\psi)$ holds.
+
+        \item If\/ $\neg(v\eq{\fun{Var}}y)$, then there are maps in both directions between
+        \[
+            \fun{isFreeFor}(t,v,\forall y\,\psi)
+            \quad\text{and}\quad
+            \neg\fun{FV}(t)(y)
+                \times
+                \fun{isFreeFor}(t,v,\psi).
+        \]
+    \end{enumerate}
+\end{lem}
+
+\begin{proof}
+    Recall that $\fun{isFreeFor}(t,v,\forall y\,\psi)$ is definitionally equal to
+    \[
+        \bigl\lVert
+            (v\eq{\fun{Var}}y)
+            +
+            \bigl(
+                \neg(v\eq{\fun{Var}}y)
+                \times
+                \neg\fun{FV}(t)(y)
+                \times
+                \fun{isFreeFor}(t,v,\psi)
+            \bigr)
+        \bigr\rVert.
+    \]
+    \begin{enumerate}[a),font=\upshape]
+        \item Given $e\colon v\eq{\fun{Var}}y$, we have $\lvert\fun{inl}(e)\rvert\colon\fun{isFreeFor}(t,v,\forall y\,\psi)$.
+
+        \item Assume $\zeta\colon\neg(v\eq{\fun{Var}}y)$.
+
+        For the forward map, the target $\neg\fun{FV}(t)(y)\times\fun{isFreeFor}(t,v,\psi)$ is a product of mere propositions and hence a mere proposition itself. By the recursion principle of propositional truncation, it suffices to construct a map from the untruncated sum. Given an element $u$ of that sum, consider the two cases:
+        \begin{itemize}
+            \item If $u\equiv\fun{inl}(e)$ with $e\colon v\eq{\fun{Var}}y$, return
+            \[
+                \fun{rec}_{\fun0}\bigl(
+                    \neg\fun{FV}(t)(y)\times\fun{isFreeFor}(t,v,\psi),
+                    \zeta(e)
+                \bigr).
+            \]
+
+            \item If $u\equiv\fun{inr}(\zeta',\xi,f')$, return $(\xi,f')$.
+        \end{itemize}
+
+        For the backward map, send $(\xi,f')\colon\neg\fun{FV}(t)(y)\times\fun{isFreeFor}(t,v,\psi)$ to 
+        \[
+            \lvert
+                \fun{inr}(\zeta,\xi,f')
+            \rvert\colon
+            \fun{isFreeFor}(t,v,\forall y\,\psi).
+        \]
     \end{enumerate}
 \end{proof}
 
@@ -1268,7 +1380,7 @@ We begin with a set-theoretic approach to build intuition.
         \begin{itemize}
             \item If $\fun{FV}(\forall y\,\varphi)(x)$ holds, then splitting on $d_{\fun{FV}}^{\fun{Term}}(t,y)$ rules out the capturing branch via $\neg\fun{FV}(t)(y)$ and reduces $(\forall y\,\varphi)[t/x]$ definitionally to $\forall y\,(\varphi[t/x])$, witnessed by $\fun{refl}$.
             
-            \item If $\neg\fun{FV}(\forall y\,\varphi)(x)$ holds, then Definition~\ref{defn:substitution} reduces $(\forall y\,\varphi)[t/x]$ definitionally to $\forall y\,\varphi$. Since $\fun{FV}(\forall y\,\varphi)(x)\equiv\fun{FV}(\varphi)(x)\times\neg(x\eq{\fun{Var}}y)$ and $\neg(x\eq{\fun{Var}}y)$ holds, we deduce $\neg\fun{FV}(\varphi)(x)$. Hence $\varphi[t/x]\eq{\fun{Form}}\varphi$ by part~b), and symmetry together with Lemma~\ref{lem:constructor-congruence} yields $\forall y\,\varphi\eq{\fun{Form}}\forall y\,(\varphi[t/x])$.
+            \item If $\neg\fun{FV}(\forall y\,\varphi)(x)$ holds, Definition~\ref{defn:substitution} reduces $(\forall y\,\varphi)[t/x]$ definitionally to $\forall y\,\varphi$. Since $\fun{FV}(\forall y\,\varphi)(x)\equiv\fun{FV}(\varphi)(x)\times\neg(x\eq{\fun{Var}}y)$ and $\neg(x\eq{\fun{Var}}y)$ holds, we deduce $\neg\fun{FV}(\varphi)(x)$. Hence $\varphi[t/x]\eq{\fun{Form}}\varphi$ by part~b). Symmetry and Lemma~\ref{lem:constructor-congruence} yields $\forall y\,\varphi\eq{\fun{Form}}\forall y\,(\varphi[t/x])$.
         \end{itemize}
 
         \item
@@ -1299,50 +1411,9 @@ We begin with a set-theoretic approach to build intuition.
                 &\equiv
                     (\psi_1\imp\psi_2)[u/y][t[u/y]/x],
         \end{align*}
-        where the equality on $\fun{Form}$ follows from the induction hypotheses and Lemma~\ref{lem:constructor-congruence}.
-        
-        The case $\varphi\equiv\neg\psi$ is analogous.
-        
-        \item Suppose $\varphi\equiv\forall z\,\psi$. Before analyzing this case, let $v\colon\fun{Var}$ and $\tau\colon\fun{Term}$, and introduce the mere proposition
-        \[
-            C\defeq
-                \neg\fun{FV}(\tau)(z)
-                \times
-                \fun{isFreeFor}(\tau,v,\psi).
-        \]
-        Following Definition~\ref{defn:free-for-in}, we can write
-        \[
-            \fun{isFreeFor}(\tau,v,\forall z\,\psi)
-            \equiv
-            \lVert A+B\rVert,
-        \]
-        with
-        \begin{align*}
-            A&\defeq v\eq{\fun{Var}}z,\\
-            B&\defeq
-                \neg(v\eq{\fun{Var}}z)
-                \times
-                \neg\fun{FV}(\tau)(z)
-                \times
-                \fun{isFreeFor}(\tau,v,\psi).
-        \end{align*}
-        Since $C$ is a mere proposition, truncation recursion and coproduct recursion show that to construct a map
-        \[
-            \explain[\lVert A+B\rVert]{
-                \fun{isFreeFor}(\tau,v,\forall z\,\psi)
-            }
-            \to
-            \explain[C]{
-                \neg\fun{FV}(\tau)(z)
-                \times
-                \fun{isFreeFor}(\tau,v,\psi)
-            },
-        \]
-        it suffices to construct two maps, one of type $A\to C$ and another of type $B\to C$.
-        
-        Whenever we have $\zeta\colon\neg(v\eq{\fun{Var}}z)$, this is immediate: on the one hand, $\fun{rec}_{\fun0}(C)\circ\zeta\colon A\to C$; on the other hand, projection gives a map $B\to C$. Consequently, from $\neg(v\eq{\fun{Var}}z)$ and $\fun{isFreeFor}(\tau,v,\forall z\,\psi)$ we obtain both $\neg\fun{FV}(\tau)(z)$ and $\fun{isFreeFor}(\tau,v,\psi)$.
-        
-        Let us now split by decidability of $z\eq{\fun{Var}}x$ and $z\eq{\fun{Var}}y$:
+        where the equality on $\fun{Form}$ follows from the induction hypotheses and Lemma~\ref{lem:constructor-congruence}. The case $\varphi\equiv\neg\psi$ is analogous.
+
+        \item Suppose $\varphi\equiv\forall z\,\psi$. Let us split by decidability of $z\eq{\fun{Var}}x$ and $z\eq{\fun{Var}}y$:
         \begin{enumerate}[i)]
         \item Case $z\eq{\fun{Var}}x$: From $z\eq{\fun{Var}}x$ we obtain $\neg\fun{FV}(\forall z\,\psi)(x)$, and combining $z\eq{\fun{Var}}x$ with $\neg(x\eq{\fun{Var}}y)$ yields $\neg(y\eq{\fun{Var}}z)$. Transporting $\neg\fun{FV}(u)(x)$ along $x\eq{\fun{Var}}z$ (by symmetry) yields $\neg\fun{FV}(u)(z)$, so part~c) applies to $(\forall z\,\psi)[u/y]$. Moreover, $z\eq{\fun{Var}}x$ implies $\neg\fun{FV}(\forall z\,(\psi[u/y]))(x)$. Thus:
         \begin{align*}
@@ -1360,10 +1431,10 @@ We begin with a set-theoretic approach to build intuition.
                 &\eq{\fun{Form}}\forall z\,(\psi[u/y])
                     &&\text{; b)}.
         \end{align*}
-        
+
         \item Case $z\eq{\fun{Var}}y$: Here $z\eq{\fun{Var}}y$ yields $\neg\fun{FV}(\forall z\,\psi)(y)$, and combining it with $\neg(x\eq{\fun{Var}}y)$ gives $\neg(x\eq{\fun{Var}}z)$.
-        
-        By our preliminary observation, from $\fun{isFreeFor}(t,x,\forall z\,\psi)$ and $\neg(x\eq{\fun{Var}}z)$, we extract $\neg\fun{FV}(t)(z)$. Transporting along $z\eq{\fun{Var}}y$, we get $\neg\fun{FV}(t)(y)$; hence $t[u/y]\eq{\fun{Term}}t$ by Lemma~\ref{lem:term-substitution}~b). Moreover, $z\eq{\fun{Var}}y$ implies $\neg\fun{FV}(\forall z\,(\psi[t/x]))(y)$. Thus:
+
+        By Lemma~\ref{lem:isFreeFor-forall}~b), from $\neg(x\eq{\fun{Var}}z)$ and $\fun{isFreeFor}(t,x,\forall z\,\psi)$, we extract $\neg\fun{FV}(t)(z)$. Transporting along $z\eq{\fun{Var}}y$, we get $\neg\fun{FV}(t)(y)$; hence $t[u/y]\eq{\fun{Term}}t$ by Lemma~\ref{lem:term-substitution}~b). Moreover, $z\eq{\fun{Var}}y$ implies $\neg\fun{FV}(\forall z\,(\psi[t/x]))(y)$. Thus:
         \begin{align*}
             \lhs
                 &\equiv(\forall z\,\psi)[t/x][u/y]\\
@@ -1380,8 +1451,8 @@ We begin with a set-theoretic approach to build intuition.
                 &\eq{\fun{Form}}\forall z\,(\psi[t/x])
                     &&\text{; c)}.
         \end{align*}
-        
-        \item Case $\neg(z\eq{\fun{Var}}x)$ and $\neg(z\eq{\fun{Var}}y)$: By symmetry, $\neg(x\eq{\fun{Var}}z)$ and $\neg(y\eq{\fun{Var}}z)$, so our preliminary observation shows that the freedom hypotheses yield
+
+        \item Case $\neg(z\eq{\fun{Var}}x)$ and $\neg(z\eq{\fun{Var}}y)$: By symmetry, $\neg(x\eq{\fun{Var}}z)$ and $\neg(y\eq{\fun{Var}}z)$, so Lemma~\ref{lem:isFreeFor-forall}~b) shows that the freedom hypotheses yield
         \[
             \neg\fun{FV}(t)(z),
             \;
