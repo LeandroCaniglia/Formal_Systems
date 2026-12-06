@@ -2955,9 +2955,9 @@ Most axiom schemas of Peano Arithmetic can be recognized by direct pattern match
     \end{enumerate}
 \end{proof}
 
-\begin{lem}[Freshness Reduction for $\fun{ax}_{\fun{Eq2}}$]
+\begin{lem}[Placeholder Replacement]
     \label{lem:eq2-freshness-reduction}
-    Fix\/ $t_1,t_2\colon\fun{Term}$, $b\colon\N$, and set\/ $z\defeq\fun{fresh}(b)\colon\fun{Var}$. For any variable\/ $v\colon\fun{Var}$ with\/ $v>b$:
+    Fix\/ $t_1,t_2\colon\fun{Term}$ and\/ $b\colon\N$ and set\/ $z\defeq\fun{fresh}(b)\colon\fun{Var}$. For any variable\/ $v\colon\fun{Var}$ with\/ $v>b$:
     \begin{enumerate}[a),font=\upshape]
         \item For all\/ $u_1,u_2\colon\fun{Term}$, if\/ $\fun{maxVar}(u_1)\le b$, then
         \[
@@ -2977,9 +2977,17 @@ Most axiom schemas of Peano Arithmetic can be recognized by direct pattern match
 
 \begin{proof}\ 
     \begin{enumerate}[a),font=\upshape]
-        \item We proceed by double structural induction on $(u_1,u_2)$. The left summand $(u_1\eq{\fun{Term}}t_1)\times(u_2\eq{\fun{Term}}t_2)$ does not depend on $v$ and maps directly to the left summand for~$z$. In the structural summand, the cases $0$, $s$, $+$, $\cdot$, and mismatched constructors follow immediately from the induction hypotheses because $\fun{maxVar}$ of any subterm of $u_1$ is at most $\fun{maxVar}(u_1)\le b$. When $u_1\equiv\fun{var}(w_1)$ and $u_2\equiv\fun{var}(w_2)$, we have $w_1\equiv\fun{maxVar}(u_1)\le b$, so Lemma~\ref{lem:freshness}~a) yields $\neg(z\eq{\fun{Var}}w_1)$ and hence $\neg(w_1\eq{\fun{Var}}z)$, replacing $\neg(w_1\eq{\fun{Var}}v)$.
+        \item We proceed by double structural induction on $(u_1,u_2)$.
+        
+        The left summand $(u_1\eq{\fun{Term}}t_1)\times(u_2\eq{\fun{Term}}t_2)$ does not depend on $v$ and maps directly to the left summand for~$z$.
+        
+        In the right summand, the cases $0$, $s$, $+$, ${}\cdot{}$, and mismatched constructors follow immediately from the induction hypotheses because $\fun{maxVar}$ of any subterm of $u_1$ is at most $\fun{maxVar}(u_1)\le b$.
+        
+        When $u_1\equiv\fun{var}(w_1)$ and $u_2\equiv\fun{var}(w_2)$, we have $w_1\equiv\fun{maxVar}(u_1)\le b$, so Lemma~\ref{lem:freshness}~a) yields $\neg(z\eq{\fun{Var}}w_1)$ and hence $\neg(w_1\eq{\fun{Var}}z)$, replacing $\neg(w_1\eq{\fun{Var}}v)$.
 
-        \item We proceed by double structural induction on $(\alpha_1,\alpha_2)$. The cases $\doteq$, $\neg$, $\imp$, and mismatched constructors follow directly from part~a) and the induction hypotheses because $\fun{maxVar}$ of every subterm or subformula of $\alpha_1$ is at most $\fun{maxVar}(\alpha_1)\le b$.
+        \item We proceed by double structural induction on $(\alpha_1,\alpha_2)$.
+        
+        The cases $\doteq$, $\neg$, $\imp$, and mismatched constructors follow directly from part~a) and the induction hypotheses because $\fun{maxVar}$ of every subterm or subformula of $\alpha_1$ is at most $\fun{maxVar}(\alpha_1)\le b$.
 
         When $\alpha_1\equiv\forall y_1\,\beta_1$ and $\alpha_2\equiv\forall y_2\,\beta_2$, Definition~\ref{defn:fresh} gives
         \[
@@ -2988,7 +2996,7 @@ Most axiom schemas of Peano Arithmetic can be recognized by direct pattern match
             \fun{maxVar}(\alpha_1)
             \le b,
         \]
-        so $y_1\le b$ and $\fun{maxVar}(\beta_1)\le b$. Combining $y_1\le b$ with $v>b$ yields $y_1<v$, whence $\neg(v\eq{\fun{Var}}y_1)$. Consequently, the left branch $(v\eq{\fun{Var}}y_1)\times(\beta_1\eq{\fun{Form}}\beta_2)$ in $M_{\fun{Form}}^{t_1,t_2}(v,\alpha_1,\alpha_2)$ is uninhabited, and we must lie in the right branch, providing $\neg\fun{FV}(t_1)(y_1)$, $\neg\fun{FV}(t_2)(y_1)$, and $M_{\fun{Form}}^{t_1,t_2}(v,\beta_1,\beta_2)$. Lemma~\ref{lem:freshness}~a) gives $\neg(z\eq{\fun{Var}}y_1)$, and the induction hypothesis gives $M_{\fun{Form}}^{t_1,t_2}(z,\beta_1,\beta_2)$, which together inhabit the right branch of $M_{\fun{Form}}^{t_1,t_2}(z,\alpha_1,\alpha_2)$.
+        so $y_1\le b$ and $\fun{maxVar}(\beta_1)\le b$. Combining $y_1\le b$ with $v>b$ yields $y_1<v$, hence $\neg(v\eq{\fun{Var}}y_1)$. Thus, the left branch $(v\eq{\fun{Var}}y_1)\times(\beta_1\eq{\fun{Form}}\beta_2)$ in $M_{\fun{Form}}^{t_1,t_2}(v,\alpha_1,\alpha_2)$ is uninhabited. Consequently, $\neg\fun{FV}(t_1)(y_1)$, $\neg\fun{FV}(t_2)(y_1)$, and $M_{\fun{Form}}^{t_1,t_2}(v,\beta_1,\beta_2)$. Lemma~\ref{lem:freshness}~a) gives $\neg(z\eq{\fun{Var}}y_1)$, and the induction hypothesis gives $M_{\fun{Form}}^{t_1,t_2}(z,\beta_1,\beta_2)$, which together inhabit the right branch of $M_{\fun{Form}}^{t_1,t_2}(z,\alpha_1,\alpha_2)$.
     \end{enumerate}
 \end{proof}
 
@@ -2998,35 +3006,46 @@ Most axiom schemas of Peano Arithmetic can be recognized by direct pattern match
     For any formula $\varphi\colon\fun{Form}$, define the fourteen syntactic axiom-schema predicates:
     \begin{itemize}
         \item For the six fixed axioms $\fun{ax}_{\fun{PA1}}$--$\fun{ax}_{\fun{PA6}}$, each predicate asserts equality of $\varphi$ with the corresponding closed axiom formula; e.g.,
-        \[
+        {\small
+        \begin{align*}
             \fun{Ax}_{\fun{PA1}}(\varphi)
-            \defeq
-            \bigl(\varphi\eq{\fun{Form}}\forall x\,\neg(s(x)\doteq 0)\bigr).
-        \]
-
+                &\defeq
+                    \varphi
+                    \eq{\fun{Form}}
+                    \forall x\,\neg(s(x)\doteq 0)\\
+            \vdots\\
+            \fun{Ax}_{\fun{PA6}}(\varphi)
+                &\defeq
+                    \varphi
+                    \eq{\fun{Form}}
+                \forall x\,\forall y\,(
+                    s(x)\cdot y\doteq x\cdot y+y
+                ).
+        \end{align*}}
+        
         \item For the structural schemas $\fun{ax}_{\fun{L1}}$--$\fun{ax}_{\fun{L3}}$, $\fun{ax}_{\fun{L5}}$, $\fun{ax}_{\fun{Eq1}}$, and $\fun{ax}_{\fun{Ind}}$, each predicate asks for parameters matching the schema; for example:
+        {\small
         \begin{align*}
             \fun{Ax}_{\fun{L1}}(\varphi)
                 &\defeq\sum_{\alpha,\beta\colon\fun{Form}}
-                    \varphi\eq{\fun{Form}}\bigl(\alpha\imp(\beta\imp\alpha)\bigr),\\
+                    \varphi\eq{\fun{Form}}\bigl(\alpha\imp(\beta\imp\alpha)\bigr)\\
             \fun{Ax}_{\fun{L5}}(\varphi)
-                &\defeq\sum_{\alpha,\beta\colon\fun{Form}}\;
-                \sum_{v\colon\fun{Var}}
+                &\defeq\sum_{\alpha,\beta\colon\fun{Form}}\,
+                \sum_{v\colon\fun{Var}}\!
                     \neg\fun{FV}(\alpha)(v)
                     \times
-                    \Bigl(
+                    \bigl(
                         \varphi
                         \eq{\fun{Form}}
-                        \bigl(
+                        (
                             (\forall v\,(\alpha\imp\beta))
                             \imp
                             (\alpha\imp\forall v\,\beta)
-                        \bigr)
-                    \Bigr),\\
+                        )
+                    \bigr)\\
             \fun{Ax}_{\fun{Ind}}(\varphi)
                 &\defeq\sum_{\psi\colon\fun{Form}}\;
                 \sum_{v\colon\fun{Var}}
-                    \Bigl(
                         \varphi
                         \eq{\fun{Form}}
                         \bigl(
@@ -3037,51 +3056,96 @@ Most axiom schemas of Peano Arithmetic can be recognized by direct pattern match
                             )
                             \imp
                             \forall v\,\psi
-                        \bigr)
-                    \Bigr).
-        \end{align*}
+                        \bigr).
+        \end{align*}}
 
         \item For the instantiation and equality-replacement schemas:
+        {\small
         \begin{align*}
             \fun{Ax}_{\fun{L4}}(\varphi)
-                &\defeq\sum_{\psi\colon\fun{Form}}\;
-                \sum_{v\colon\fun{Var}}\;
-                \sum_{t\colon\fun{Term}}
+                &\defeq\sum_{\psi\colon\fun{Form}}\,
+                \sum_{v\colon\fun{Var}}\,
+                \sum_{t\colon\fun{Term}}\!
                     \fun{isFreeFor}(t,v,\psi)
                     \times
-                    \Bigl(
+                    \bigl(
                         \varphi
                         \eq{\fun{Form}}
-                        \bigl((\forall v\,\psi)\imp\psi[t/v]\bigr)
-                    \Bigr),\\[2mm]
+                        ((\forall v\,\psi)\imp\psi[t/v])
+                    \bigr)\\[2mm]
             \fun{Ax}_{\fun{Eq2}}(\varphi)
-                &\defeq\sum_{\psi\colon\fun{Form}}\;
-                \sum_{v\colon\fun{Var}}\;
-                \sum_{t_1,t_2\colon\fun{Term}}
+                &\defeq\sum_{\psi\colon\fun{Form}}\,
+                \sum_{v\colon\fun{Var}}\,
+                \sum_{t_1,t_2\colon\fun{Term}}\!\!\!
                     \fun{isFreeFor}(t_1,v,\psi)
                     \times
                     \fun{isFreeFor}(t_2,v,\psi)\\
                 &\qquad\qquad\qquad\qquad\quad
                     \times
-                    \Bigl(
+                    \bigl(
                         \varphi
                         \eq{\fun{Form}}
-                        \bigl(
+                        (
                             (t_1\doteq t_2)
                             \imp
                             (\psi[t_1/v]\imp\psi[t_2/v])
-                        \bigr)
-                    \Bigr).
-        \end{align*}
+                        )
+                    \bigr).
+        \end{align*}}
     \end{itemize}
     Let $\fun{Ax}(\varphi)$ denote the finite coproduct of all fourteen predicates. The \textsl{arithmetized axiom predicate} $\fun{isAx}\colon\N\to\univ$ is defined by
     \[
-        \fun{isAx}(x)
-        \defeq
-        \sum_{\dep{\varphi,p}\colon\fun{fib}_{\fun{Form}}(x)}
-            \lVert\fun{Ax}(\varphi)\rVert.
+        \fun{isAx}(n)\defeq
+            \sum_{
+                \dep{\varphi,p}\colon
+                    \fun{fib}_{\fun{Form}}(n)
+            }\lVert\fun{Ax}(\varphi)\rVert.
     \]
 \end{defn}
+
+\begin{lem}\label{lem:ax-L4-reduction}
+    Fix\/ $v\colon\fun{Var}$ and\/ $\psi,\chi\colon\fun{Form}$, and set\/ $\varphi\defeq(\forall v\,\psi)\imp\chi$. Then\/ $\fun{Ax}_{\fun{L4}}(\varphi)$ is logically equivalent to
+    \[
+        L\defeq\sum_{t\colon\fun{Term}}
+            \fun{isFreeFor}(t,v,\psi)
+            \times
+            (\psi[t/v]\eq{\fun{Form}}\chi).
+    \]
+\end{lem}
+
+\begin{proof}
+    For the forward map $\fun{Ax}_{\fun{L4}}(\varphi)\to L$, assume an inhabitant of $\fun{Ax}_{\fun{L4}}(\varphi)$. Unpacking this witness yields $v'\colon\fun{Var}$, $\psi'\colon\fun{Form}$, $t\colon\fun{Term}$, $f'\colon\fun{isFreeFor}(t,v',\psi')$, and a path
+    \[
+        p\colon
+        \bigl((\forall v\,\psi)\imp\chi\bigr)
+        \eq{\fun{Form}}
+        \bigl((\forall v'\,\psi')\imp\psi'[t/v']\bigr).
+    \]
+    Applying Theorem~\ref{thm:constructor-injectivity} to $p$ extracts paths
+    \[
+        p_1\colon\forall v\,\psi\eq{\fun{Form}}\forall v'\,\psi'
+        \quad\text{and}\quad
+        p_2\colon\chi\eq{\fun{Form}}\psi'[t/v'].
+    \]
+    Applying Theorem~\ref{thm:constructor-injectivity} again to $p_1$ yields
+    \[
+        q_v\colon v\eq{\fun{Var}}v'
+        \quad\text{and}\quad
+        q_\psi\colon\psi\eq{\fun{Form}}\psi'.
+    \]
+    Transporting $f'$ along the inverse path $q_v^{-1}$ in $\fun{isFreeFor}(t,\dummy,\psi')$ yields a witness of $\fun{isFreeFor}(t,v,\psi')$. Transporting this witness along $q_\psi^{-1}$ in $\fun{isFreeFor}(t,v,\dummy)$ produces a witness $f\colon\fun{isFreeFor}(t,v,\psi)$.
+
+    Moreover, Lemma~\ref{lem:subst-equality}~a) applied to $q_\psi$ yields $\psi[t/v]\eq{\fun{Form}}\psi'[t/v]$. Applying $\fun{ap}_{\lambda x.\,\psi'[t/x]}$ to $q_v$ yields $\psi'[t/v]\eq{\fun{Form}}\psi'[t/v']$. Concatenating these two paths with $p_2^{-1}$ gives a path $r\colon\psi[t/v]\eq{\fun{Form}}\chi$. Thus $\dep{t,(f,r)}$ inhabits $L$.
+
+    For the backward map assume $\dep{t,(f,r)}\colon L$, where $t\colon\fun{Term}$, $f\colon\fun{isFreeFor}(t,v,\psi)$, and $r\colon\psi[t/v]\eq{\fun{Form}}\chi$. Applying Lemma~\ref{lem:constructor-congruence} to $\fun{refl}_{\forall v\,\psi}$ and $r^{-1}$ yields a path
+    \[
+        p\colon
+        \varphi
+        \eq{\fun{Form}}
+        \bigl((\forall v\,\psi)\imp\psi[t/v]\bigr).
+    \]
+    Thus, $v$, $\psi$, $t$, $f$, and $p$ yield an inhabitant of $\fun{Ax}_{\fun{L4}}(\varphi)$.
+\end{proof}
 
 \begin{lem}[Decidability of $\fun{Ax}_{\fun{L4}}$]
     \label{lem:ax-L4-decidable}
@@ -3091,35 +3155,142 @@ Most axiom schemas of Peano Arithmetic can be recognized by direct pattern match
 \begin{proof}
     Note that if two types $A$ and $B$ admit maps $A\to B$ and $B\to A$, then $A$ is decidable whenever $B$ is decidable.
 
-    Pattern match on the outer constructors of $\varphi$. If $\varphi$ is not of the form $(\forall v\,\psi)\imp\chi$, then Theorems~\ref{thm:constructor-disjointness} and~\ref{thm:constructor-injectivity} immediately yield $\neg\fun{Ax}_{\fun{L4}}(\varphi)$.
-
-    Otherwise, $\varphi\equiv(\forall v\,\psi)\imp\chi$. By Theorem~\ref{thm:constructor-injectivity}, Lemma~\ref{lem:constructor-congruence}, and Lemma~\ref{lem:subst-equality}, $\fun{Ax}_{\fun{L4}}(\varphi)$ admits maps in both directions with
+    Pattern match on the outer constructors of $\varphi$. If $\varphi$ is not of the form $(\forall v\,\psi)\imp\chi$, then Theorems~\ref{thm:constructor-disjointness} and~\ref{thm:constructor-injectivity} immediately yield $\neg\fun{Ax}_{\fun{L4}}(\varphi)$. Indeed, assume an inhabitant
     \[
-        L
-        \defeq
-        \sum_{t\colon\fun{Term}}
-            \fun{isFreeFor}(t,v,\psi)
-            \times
-            (\psi[t/v]\eq{\fun{Form}}\chi).
+        \dep{\psi,\dep{v,\dep{t,(f,p)}}}
+            \colon\fun{Ax}_{\fun{L4}}(\varphi),
     \]
-    Split on $\fun{FV}(\psi)(v)$ via Proposition~\ref{prop:FV-is-mere-prop}:
+    where $f\colon\fun{isFreeFor}(t,v,\psi)$ and
+    \[
+        p\colon
+            \varphi
+            \eq{\fun{Form}}\bigl(
+                (\forall v\,\psi)\imp\psi[t/v]
+            \bigr).
+    \]
+    Since $\varphi$ is not of the form $(\forall y\,\beta)\imp\chi$, structural case analysis on $\varphi$ leaves two cases:
     \begin{itemize}
-        \item If $\neg\fun{FV}(\psi)(v)$, then Proposition~\ref{prop:substitution-properties}~b) gives $\psi[t/v]\eq{\fun{Form}}\psi$ for every $t\colon\fun{Term}$. Hence $L$ admits maps in both directions with $\chi\eq{\fun{Form}}\psi$ (using $t\defeq 0$ and Lemma~\ref{lem:isFreeFor-decidable}~b) in the reverse direction), which is decidable by Theorem~\ref{thm:syntax-are-sets}.
+        \item If $\varphi$ is of the form $a\doteq b$, $\neg\beta$, or $\forall y\,\beta$, then the endpoints of $p$ have distinct outermost constructors, so Theorem~\ref{thm:constructor-disjointness} applied to $p$ yields an inhabitant of~$\fun0$.
 
-        \item If $\fun{FV}(\psi)(v)$, then by Lemma~\ref{lem:gn-subst-bound}~b) every witness $t$ of $L$ satisfies $\gn t<\gn{\psi[t/v]}\eq\N\gn\chi$. Therefore, $L$ admits maps in both directions with the bounded dependent sum
+        \item If $\varphi\equiv(\alpha\imp\chi)$, where $\alpha$ is of the form $a\doteq b$, $\neg\beta$, or $\beta_1\imp\beta_2$, then
+        \[
+            p\colon(\alpha\imp\chi)\eq{\fun{Form}}\Bigl((\forall v\,\psi)\imp\psi[t/v]\Bigr).
+        \]
+        Applying Theorem~\ref{thm:constructor-injectivity} to $p$ extracts a path
+        \[
+            p_1\colon\alpha\eq{\fun{Form}}\forall v\,\psi.
+        \]
+        Because we are in the case where $\alpha$ and $\forall v\,\psi$ have distinct outermost constructors, Theorem~\ref{thm:constructor-disjointness} applied to $p_1$ yields an inhabitant of $\fun0$.
+    \end{itemize}
+    Otherwise, $\varphi\equiv(\forall v\,\psi)\imp\chi$. 
+        
+    Let $L$ be as in Lemma~\ref{lem:ax-L4-reduction}. Split on $\fun{FV}(\psi)(v)$ via Proposition~\ref{prop:FV-is-mere-prop}:
+    \begin{itemize}
+        \item If $\neg\fun{FV}(\psi)(v)$, then Proposition~\ref{prop:substitution-properties}~b) yields a path $q_t\colon\psi[t/v]\eq{\fun{Form}}\psi$ for every $t\colon\fun{Term}$. Hence $L$ and $\psi\eq{\fun{Form}}\chi$ are logically equivalent:
+        \begin{itemize}
+            \item For the forward map, given $\dep{t,(f,p)}\colon L$ with $p\colon\psi[t/v]\eq{\fun{Form}}\chi$, concatenating $q_t^{-1}$ with $p$ yields a path $\psi\eq{\fun{Form}}\chi$.
+        
+            \item For the backward map, given $r\colon\psi\eq{\fun{Form}}\chi$, set $t\defeq 0$; Lemma~\ref{lem:isFreeFor-decidable}~b) supplies $f\colon\fun{isFreeFor}(0,v,\psi)$. Concatenating $q_0$ with $r$ yields a path $r'\colon\psi[0/v]\eq{\fun{Form}}\chi$, so $\dep{0,(f,r')}$ inhabits $L$.
+        \end{itemize}
+        Since $\psi\eq{\fun{Form}}\chi$ is decidable by Theorem~\ref{thm:syntax-are-sets}, $L$ is decidable as well.
+
+        \item If $\fun{FV}(\psi)(v)$, then by Lemma~\ref{lem:gn-subst-bound}~b) every witness $t$ of $L$ satisfies
+        \[
+            \gn t<\gn{\psi[t/v]}\eq\N\gn\chi.
+        \]
+        Therefore, $L$ admits maps in both directions with the bounded dependent sum
         \[
             \sum_{n\colon\N}
                 (n<\gn\chi)
                 \times\!\!\!
                 \sum_{
                     \dep{t,q}\colon\fun{fib}_{\fun{Term}}(n)
-                }
+                }\!\!\!
                     \fun{isFreeFor}(t,v,\psi)
                     \times
                     (\psi[t/v]\eq{\fun{Form}}\chi).
         \]
-        The inner predicate is decidable by Lemma~\ref{lem:syntactic-fibers-decidable}, Lemma~\ref{lem:isFreeFor-decidable}~a), and Theorem~\ref{thm:syntax-are-sets}, so the bounded sum is decidable by Theorem~\ref{thm:domain-bounded-sums-are-decidable}.
+        The inner predicate is decidable by Lemma~\ref{lem:syntactic-fibers-decidable}, Lemma~\ref{lem:isFreeFor-decidable}~a), and Theorem~\ref{thm:syntax-are-sets}, so the bounded sum is decidable by Theorem~\ref{thm:domain-bounded-sums-are-decidable}.\footnote{Recall that $\Sigma_AB$ is decidable when $A$ is a decidable mere proposition and $B$ a decidable type family \citep[Chapter 3]{caniglia2025hott}.}
     \end{itemize}
+\end{proof}
+
+\begin{lem}\label{lem:ax-Eq2-reduction}
+    Fix\/ $t_1,t_2\colon\fun{Term}$ and\/ $\chi_1,\chi_2\colon\fun{Form}$, and set
+    \[
+        \varphi\defeq(t_1\doteq t_2)\imp(\chi_1\imp\chi_2).
+    \]
+    Then\/ $\fun{Ax}_{\fun{Eq2}}(\varphi)$ is logically equivalent to
+    \[
+        E\defeq\sum_{v\colon\fun{Var}}
+            M_{\fun{Form}}^{t_1,t_2}(v,\chi_1,\chi_2).
+    \]
+\end{lem}
+
+\begin{proof}
+    Define the intermediate type
+    \[
+        T
+        \defeq
+            \sum_{v\colon\fun{Var}}
+                \fun{Tmpl}_{\fun{Form}}^{t_1,t_2}
+                    (v,\chi_1,\chi_2).
+    \]
+    By Lemma~\ref{lem:eq2-matchers-sound-complete}~c) it suffices to prove that $\fun{Ax}_{\fun{Eq2}}(\varphi)$ and $T$ are logically equivalent.
+
+    For the forward map $\fun{Ax}_{\fun{Eq2}}(\varphi)\to T$, assume an inhabitant of $\fun{Ax}_{\fun{Eq2}}(\varphi)$. Unpacking this witness yields $\psi\colon\fun{Form}$, $v\colon\fun{Var}$, $t'_1,t'_2\colon\fun{Term}$, admissibility witnesses $f'_i\colon\fun{isFreeFor}(t'_i,v,\psi)$ for $i=1,2$, and a path
+    \[
+        p\colon
+        \bigl(
+            (t_1\doteq t_2)\imp(\chi_1\imp\chi_2)
+        \bigr)
+        \eq{\fun{Form}}
+        \bigl(
+            (t'_1\doteq t'_2)
+            \imp
+            (\psi[t'_1/v]\imp\psi[t'_2/v])
+        \bigr).
+    \]
+    Applying Theorem~\ref{thm:constructor-injectivity} to $p$ extracts paths
+    \[
+        p_1\colon
+            (t_1\doteq t_2)
+            \eq{\fun{Form}}
+            (t'_1\doteq t'_2)
+        \quad\text{and}\quad
+        p_2\colon
+            (\chi_1\imp\chi_2)
+            \eq{\fun{Form}}
+            (\psi[t'_1/v]\imp\psi[t'_2/v]).
+    \]
+    Applying Theorem~\ref{thm:constructor-injectivity} again to $p_1$ and $p_2$ yields
+    \[
+        q_i\colon t_i\eq{\fun{Term}}t'_i
+        \quad\text{and}\quad
+        r_i\colon\chi_i\eq{\fun{Form}}\psi[t'_i/v]
+        \qquad(i=1,2).
+    \]
+    For each $i=1,2$, transporting $f'_i$ along $q_i^{-1}$ in $\fun{isFreeFor}(\dummy,v,\psi)$ yields a witness $f_i\colon\fun{isFreeFor}(t_i,v,\psi)$.
+    
+    Applying $\fun{ap}_{\lambda t.\,\psi[t/v]}$ to $q_i$ yields a path $\psi[t_i/v]\eq{\fun{Form}}\psi[t'_i/v]$; concatenating this path with $r_i^{-1}$ gives $s_i\colon\psi[t_i/v]\eq{\fun{Form}}\chi_i$. Thus $(f_i,s_i)\colon\fun{isInst}(\psi,v,t_i,\chi_i)$ for $i=1,2$, so
+    \[
+        \dep{v,\dep{\psi,((f_1,s_1),(f_2,s_2))}}
+    \]
+    inhabits $T$.
+
+    For the backward map $T\to\fun{Ax}_{\fun{Eq2}}(\varphi)$, assume $\dep{v,\dep{\psi,((f_1,s_1),(f_2,s_2))}}\colon T$, where $v\colon\fun{Var}$, $\psi\colon\fun{Form}$, $f_i\colon\fun{isFreeFor}(t_i,v,\psi)$, and $s_i\colon\psi[t_i/v]\eq{\fun{Form}}\chi_i$.
+    
+    Applying Lemma~\ref{lem:constructor-congruence} to $s_1^{-1}\colon\chi_1\eq{\fun{Form}}\psi[t_1/v]$ and $s_2^{-1}\colon\chi_2\eq{\fun{Form}}\psi[t_2/v]$ yields a path
+    \[
+        p_2\colon(\chi_1\imp\chi_2)\eq{\fun{Form}}(\psi[t_1/v]\imp\psi[t_2/v]).
+    \]
+    Applying Lemma~\ref{lem:constructor-congruence} again to $\fun{refl}_{t_1\doteq t_2}$ and $p_2$ gives a path
+    \[
+        p\colon
+        \varphi
+        \eq{\fun{Form}}
+        \Bigl((t_1\doteq t_2)\imp(\psi[t_1/v]\imp\psi[t_2/v])\Bigr).
+    \]
+    Together, $\psi$, $v$, $t_1$, $t_2$, $f_1$, $f_2$, and $p$ construct a witness of $\fun{Ax}_{\fun{Eq2}}(\varphi)$.
 \end{proof}
 
 \begin{lem}[Decidability of $\fun{Ax}_{\fun{Eq2}}$]
@@ -3130,7 +3301,7 @@ Most axiom schemas of Peano Arithmetic can be recognized by direct pattern match
 \begin{proof}
     Pattern match on the outer constructors of $\varphi$. If $\varphi$ is not of the form $(t_1\doteq t_2)\imp(\chi_1\imp\chi_2)$, then Theorems~\ref{thm:constructor-disjointness} and~\ref{thm:constructor-injectivity} yield $\neg\fun{Ax}_{\fun{Eq2}}(\varphi)$.
 
-    Otherwise, $\varphi\equiv(t_1\doteq t_2)\imp(\chi_1\imp\chi_2)$. By Theorem~\ref{thm:constructor-injectivity}, Lemma~\ref{lem:constructor-congruence}, and Lemma~\ref{lem:eq2-matchers-sound-complete}~c), $\fun{Ax}_{\fun{Eq2}}(\varphi)$ admits maps in both directions with
+    Otherwise, $\varphi\equiv(t_1\doteq t_2)\imp(\chi_1\imp\chi_2)$. By Lemma~\ref{lem:ax-Eq2-reduction}, $\fun{Ax}_{\fun{Eq2}}(\varphi)$ is logically equivalent to
     \[
         E
         \defeq
@@ -3150,9 +3321,350 @@ Most axiom schemas of Peano Arithmetic can be recognized by direct pattern match
     \begin{itemize}
         \item If $v\le b$, then $v<\fun{succ}(\fun{succ}(b))$, so $v$ and $m$ directly inhabit $E_b$.
 
-        \item If $v>b$, then Lemma~\ref{lem:eq2-freshness-reduction}~b) maps $m$ to an inhabitant of $M_{\fun{Form}}^{t_1,t_2}(z,\chi_1,\chi_2)$; since $z\equiv\fun{succ}(b)<\fun{succ}(\fun{succ}(b))$, this inhabits $E_b$.
+        \item If $v>b$, then Lemma~\ref{lem:eq2-freshness-reduction}~b) maps $m$ to a witness of $M_{\fun{Form}}^{t_1,t_2}(z,\chi_1,\chi_2)$; since $z\equiv\fun{succ}(b)<\fun{succ}(\fun{succ}(b))$, this inhabits $E_b$.
     \end{itemize}
     By Lemma~\ref{lem:eq2-matchers-sound-complete}~a) and Theorem~\ref{thm:domain-bounded-sums-are-decidable}, $E_b$ is decidable, and hence $\fun{Ax}_{\fun{Eq2}}(\varphi)$ is decidable.
+\end{proof}
+
+\begin{lem}[Decidability of\/ $\fun{Ax}_{\fun{Ind}}$]
+    \label{lem:ax-Ind-decidable}
+    For every\/ $\varphi\colon\fun{Form}$, the type\/ $\fun{Ax}_{\fun{Ind}}(\varphi)$ is decidable.
+\end{lem}
+
+\begin{proof}
+    Inspect $\varphi\colon\fun{Form}$ by structural case analysis:
+    \begin{itemize}
+        \item Suppose $\varphi$ is not of the form $\alpha\imp\forall v\,\psi$. Assume an inhabitant of $\fun{Ax}_{\fun{Ind}}(\varphi)$, yielding $\psi'\colon\fun{Form}$, $v'\colon\fun{Var}$, and a path
+        \[
+            p\colon
+            \varphi
+            \eq{\fun{Form}}
+            \bigl(
+                (
+                    \psi'[0/v']\land\forall v'\,(\psi'\imp\psi'[s(v')/v'])
+                )
+                \imp
+                \forall v'\,\psi'
+            \bigr).
+        \]
+        If $\varphi$ is not an implication, Theorem~\ref{thm:constructor-disjointness} applied to $p$ yields an inhabitant of $\fun0$. Otherwise, $\varphi\equiv(\alpha\imp\beta)$ where $\beta$ is not a universal quantification; applying Theorem~\ref{thm:constructor-injectivity} to $p$ extracts a path
+        \[
+            q\colon\beta\eq{\fun{Form}}\forall v'\,\psi',
+        \]
+        and Theorem~\ref{thm:constructor-disjointness} applied to $q$ yields an inhabitant of $\fun0$. In both cases we obtain $\neg\fun{Ax}_{\fun{Ind}}(\varphi)$, deciding $\fun{Ax}_{\fun{Ind}}(\varphi)$ negatively.
+
+        \item Otherwise, $\varphi\equiv(\alpha\imp\forall v\,\psi)$. Set
+        \[
+            E_{\fun{Ind}}
+            \defeq
+                \alpha
+                \eq{\fun{Form}}
+                \bigl(
+                    \psi[0/v]\land\forall v\,(\psi\imp\psi[s(v)/v])
+                \bigr).
+        \]
+        Since $E_{\fun{Ind}}$ is decidable by Theorem~\ref{thm:syntax-are-sets}, it suffices to show that $\fun{Ax}_{\fun{Ind}}(\varphi)$ and $E_{\fun{Ind}}$ are logically equivalent.
+
+        For the forward map, assume an inhabitant of $\fun{Ax}_{\fun{Ind}}(\varphi)$, yielding $\psi'\colon\fun{Form}$, $v'\colon\fun{Var}$, and a path
+        \[
+            p\colon
+            (\alpha\imp\forall v\,\psi)
+            \eq{\fun{Form}}
+            \bigl(
+                (
+                    \psi'[0/v']\land\forall v'\,(\psi'\imp\psi'[s(v')/v'])
+                )
+                \imp
+                \forall v'\,\psi'
+            \bigr).
+        \]
+        Applying Theorem~\ref{thm:constructor-injectivity} to $p$ extracts paths
+        \begin{align*}
+            p_1&\colon\alpha
+                \eq{\fun{Form}}
+                \bigl(
+                    \psi'[0/v']\land\forall v'\,(\psi'\imp\psi'[s(v')/v'])
+                \bigr),\\
+            p_2&\colon
+                \forall v\,\psi
+                \eq{\fun{Form}}
+                \forall v'\,\psi'.
+        \end{align*}
+        Applying Theorem~\ref{thm:constructor-injectivity} again to $p_2$ yields
+        \[
+            q_v\colon v\eq{\fun{Var}}v'
+            \quad\text{and}\quad
+            q_\psi\colon\psi\eq{\fun{Form}}\psi'.
+        \]
+        Transporting $p_1$ along $q_v^{-1}$ in the family
+        \[
+            \lambda x.\,
+                \alpha
+                \eq{\fun{Form}}
+                \bigl(
+                    \psi'[0/x]\land\forall x\,(\psi'\imp\psi'[s(x)/x])
+                \bigr)
+        \]
+        produces a path
+        \[
+            \alpha
+            \eq{\fun{Form}}
+            \bigl(
+                \psi'[0/v]
+                \land
+                \forall v\,(\psi'\imp\psi'[s(v)/v])
+            \bigr).
+        \]
+        Transporting this path along $q_\psi^{-1}$ in the family
+        \[
+            \lambda\vartheta.\,
+                \alpha
+                \eq{\fun{Form}}
+                \bigl(
+                    \vartheta[0/v]\land\forall v\,
+                    (\vartheta\imp\vartheta[s(v)/v])
+                \bigr)
+        \]
+        yields an inhabitant of $E_{\fun{Ind}}$.
+
+        For the backward map, given $r\colon E_{\fun{Ind}}$, Lemma~\ref{lem:constructor-congruence} applied to $r$ and $\fun{refl}_{\forall v\,\psi}$ yields a path
+        \[
+            p\colon
+            \varphi
+            \eq{\fun{Form}}
+            \bigl(
+                (
+                    \psi[0/v]\land\forall v\,(\psi\imp\psi[s(v)/v])
+                )
+                \imp
+                \forall v\,\psi
+            \bigr).
+        \]
+        Together, $\psi$, $v$, and $p$ inhabit $\fun{Ax}_{\fun{Ind}}(\varphi)$.\qedhere
+    \end{itemize}
+\end{proof}
+
+\begin{lem}[Decidability of\/ $\fun{Ax}_{\fun{L1}}$--$\fun{Ax}_{\fun{L3}}$ and\/ $\fun{Ax}_{\fun{Eq1}}$]
+    \label{lem:ax-L1-3-Eq1-decidable}
+    For every\/ $\varphi\colon\fun{Form}$, the types\/ $\fun{Ax}_{\fun{L1}}(\varphi)$--$\fun{Ax}_{\fun{L3}}(\varphi)$ and\/ $\fun{Ax}_{\fun{Eq1}}(\varphi)$ are decidable.
+\end{lem}
+
+\begin{proof}
+    Since the proofs are similar, we show the case of $\fun{Ax}_{\fun{L1}}$.
+    
+    Inspect $\varphi\colon\fun{Form}$ by structural case analysis:
+    \begin{itemize}
+        \item Suppose $\varphi$ is not of the form $\alpha\imp(\beta\imp\gamma)$. Assume an inhabitant of $\fun{Ax}_{\fun{L1}}(\varphi)$, which yields $\alpha',\beta'\colon\fun{Form}$ and a path
+        \[
+            p\colon
+            \varphi
+            \eq{\fun{Form}}
+            \bigl(\alpha'\imp(\beta'\imp\alpha')\bigr).
+        \]
+        If $\varphi$ is not an implication (i.e., $\varphi$ is  the Disjunction of Constructors Theorem~\ref{thm:constructor-disjointness} applied to $p$ yields an inhabitant of $\fun0$.
+        
+        If $\varphi\equiv(\alpha\imp\delta)$ and $\delta$ is not, then the Injectivity of Constructors Theorem~\ref{thm:constructor-injectivity} applied to $p$ extracts a path
+        \[
+            p_2\colon\delta\eq{\fun{Form}}
+                (\beta'\imp\alpha').
+        \]
+        Then, Theorem~\ref{thm:constructor-disjointness} applied to $p_2$ yields an inhabitant of $\fun0$. In both cases we obtain $\neg\fun{Ax}_{\fun{L1}}(\varphi)$, deciding $\fun{Ax}_{\fun{L1}}(\varphi)$ negatively.
+
+        \item Otherwise, $\varphi\equiv\alpha\imp(\beta\imp\gamma)$. We claim that $\fun{Ax}_{\fun{L1}}(\varphi)$ and $\alpha\eq{\fun{Form}}\gamma$ are logically equivalent.
+
+        For the forward map $\fun{Ax}_{\fun{L1}}(\varphi)\to(\alpha\eq{\fun{Form}}\gamma)$, assume an inhabitant of $\fun{Ax}_{\fun{L1}}(\varphi)$, yielding $\alpha',\beta'\colon\fun{Form}$ and a path
+        \[
+            p\colon
+            \bigl(\alpha\imp(\beta\imp\gamma)\bigr)
+            \eq{\fun{Form}}
+            \bigl(\alpha'\imp(\beta'\imp\alpha')\bigr).
+        \]
+        Applying Theorem~\ref{thm:constructor-injectivity} to $p$ extracts paths
+        \[
+            p_1\colon\alpha\eq{\fun{Form}}\alpha'
+            \quad\text{and}\quad
+            p_2\colon(\beta\imp\gamma)\eq{\fun{Form}}(\beta'\imp\alpha').
+        \]
+        Applying Theorem~\ref{thm:constructor-injectivity} again to $p_2$ yields
+        \[
+            q_1\colon\beta\eq{\fun{Form}}\beta'
+            \quad\text{and}\quad
+            q_2\colon\gamma\eq{\fun{Form}}\alpha'.
+        \]
+        Concatenating $p_1$ with $q_2^{-1}\colon\alpha'\eq{\fun{Form}}\gamma$ produces a path $\alpha\eq{\fun{Form}}\gamma$.
+
+        For the backward map $(\alpha\eq{\fun{Form}}\gamma)\to\fun{Ax}_{\fun{L1}}(\varphi)$, given $r\colon\alpha\eq{\fun{Form}}\gamma$, applying Lemma~\ref{lem:constructor-congruence} to $\fun{refl}_\beta$ and $r^{-1}\colon\gamma\eq{\fun{Form}}\alpha$ yields a path
+        \[
+            q\colon(\beta\imp\gamma)
+            \eq{\fun{Form}}
+            (\beta\imp\alpha).
+        \]
+        Applying Lemma~\ref{lem:constructor-congruence} again to $\fun{refl}_\alpha$ and $q$ yields a path
+        \[
+            p\colon
+            \varphi
+            \eq{\fun{Form}}
+            \bigl(\alpha\imp(\beta\imp\alpha)\bigr).
+        \]
+        Together, $\alpha$, $\beta$, and $p$ construct an inhabitant of $\fun{Ax}_{\fun{L1}}(\varphi)$.
+
+        Finally, $\alpha\eq{\fun{Form}}\gamma$ is decidable by Theorem~\ref{thm:syntax-are-sets}, so the maps in both directions transfer decidability to $\fun{Ax}_{\fun{L1}}(\varphi)$.\qedhere
+    \end{itemize}
+\end{proof}
+
+\begin{lem}[Decidability of\/ $\fun{Ax}_{\fun{L5}}$]
+    \label{lem:ax-L5-decidable}
+    For every\/ $\varphi\colon\fun{Form}$, the type\/ $\fun{Ax}_{\fun{L5}}(\varphi)$ is decidable.
+\end{lem}
+
+\begin{proof}
+    Inspect $\varphi\colon\fun{Form}$ by structural case analysis:
+    \begin{itemize}
+        \item Suppose $\varphi$ is not of the form $\bigl(\forall v\,(\alpha\imp\beta)\bigr)\imp(\alpha'\imp\forall v'\,\beta')$. Assume an inhabitant of $\fun{Ax}_{\fun{L5}}(\varphi)$, yielding $w\colon\fun{Var}$, $\gamma,\delta\colon\fun{Form}$, $\xi\colon\neg\fun{FV}(\gamma)(w)$, and a path
+        \[
+            p\colon
+            \varphi
+            \eq{\fun{Form}}
+            \bigl(
+                (\forall w\,(\gamma\imp\delta))
+                \imp
+                (\gamma\imp\forall w\,\delta)
+            \bigr).
+        \]
+        If $\varphi$ is not an implication, Theorem~\ref{thm:constructor-disjointness} applied to $p$ yields an inhabitant of $\fun0$. Otherwise, $\varphi\equiv(\varphi_1\imp\varphi_2)$, and applying Theorem~\ref{thm:constructor-injectivity} to $p$ extracts paths
+        \[
+            p_1\colon\varphi_1
+            \eq{\fun{Form}}
+            \forall w\,(\gamma\imp\delta)
+            \quad\text{and}\quad
+            p_2\colon\varphi_2
+            \eq{\fun{Form}}
+            (\gamma\imp\forall w\,\delta).
+        \]
+        Since $\varphi$ fails to match the pattern, at least one of the following four cases holds:
+        \begin{itemize}
+            \item $\varphi_1$ is not a universal quantification, in which case Theorem~\ref{thm:constructor-disjointness} applied to $p_1$ yields an inhabitant of $\fun0$;
+
+            \item $\varphi_1\equiv\forall v\,\theta$ where $\theta$ is not an implication, in which case Theorem~\ref{thm:constructor-injectivity} applied to $p_1$ extracts $\theta\eq{\fun{Form}}(\gamma\imp\delta)$ and Theorem~\ref{thm:constructor-disjointness} yields an inhabitant of $\fun0$;
+
+            \item $\varphi_2$ is not an implication, in which case Theorem~\ref{thm:constructor-disjointness} applied to $p_2$ yields an inhabitant of $\fun0$;
+
+            \item $\varphi_2\equiv(\alpha'\imp\rho)$ where $\rho$ is not a universal quantification, in which case Theorem~\ref{thm:constructor-injectivity} applied to $p_2$ extracts $\rho\eq{\fun{Form}}\forall w\,\delta$ and Theorem~\ref{thm:constructor-disjointness} yields an inhabitant of $\fun0$.
+        \end{itemize}
+        In every case we obtain $\neg\fun{Ax}_{\fun{L5}}(\varphi)$, deciding $\fun{Ax}_{\fun{L5}}(\varphi)$ negatively.
+
+        \item Otherwise, $\varphi\equiv\bigl(\forall v\,(\alpha\imp\beta)\bigr)\imp(\alpha'\imp\forall v'\,\beta')$. Set
+        \[
+            E_{\fun{L5}}
+            \defeq
+            (v\eq{\fun{Var}}v')
+            \times
+            (\alpha\eq{\fun{Form}}\alpha')
+            \times
+            (\beta\eq{\fun{Form}}\beta')
+            \times
+            \neg\fun{FV}(\alpha)(v).
+        \]
+        Each factor of $E_{\fun{L5}}$ is decidable by Remark~\ref{rem:Var-equality-facts}, Theorem~\ref{thm:syntax-are-sets}, and Proposition~\ref{prop:FV-is-mere-prop}, so $E_{\fun{L5}}$ is decidable. It therefore suffices to show that $\fun{Ax}_{\fun{L5}}(\varphi)$ and $E_{\fun{L5}}$ are logically equivalent.
+
+        For the forward map, assume an inhabitant of $\fun{Ax}_{\fun{L5}}(\varphi)$, yielding $w\colon\fun{Var}$, $\gamma,\delta\colon\fun{Form}$, $\xi\colon\neg\fun{FV}(\gamma)(w)$, and a path
+        \[
+            p\colon
+            \bigl(
+                (\forall v\,(\alpha\imp\beta))
+                \imp
+                (\alpha'\imp\forall v'\,\beta')
+            \bigr)
+            \eq{\fun{Form}}
+            \bigl(
+                (\forall w\,(\gamma\imp\delta))
+                \imp
+                (\gamma\imp\forall w\,\delta)
+            \bigr).
+        \]
+        Applying Theorem~\ref{thm:constructor-injectivity} to $p$ extracts paths
+        \begin{align*}
+            p_1&\colon
+                \forall v\,(\alpha\imp\beta)
+                \eq{\fun{Form}}
+                \forall w\,(\gamma\imp\delta),\\
+            p_2&\colon
+                (\alpha'\imp\forall v'\,\beta')
+                \eq{\fun{Form}}
+                (\gamma\imp\forall w\,\delta).
+        \end{align*}
+        Applying Theorem~\ref{thm:constructor-injectivity} to $p_1$ yields
+        \[
+            q_v\colon v
+            \eq{\fun{Var}}
+            w
+            \quad\text{and}\quad
+            r_1\colon(\alpha\imp\beta)
+            \eq{\fun{Form}}
+            (\gamma\imp\delta),
+        \]
+        and applying it again to $r_1$ yields 
+        \[
+            q_\alpha\colon\alpha
+            \eq{\fun{Form}}
+            \gamma
+            \quad\text{and}\quad
+            q_\beta\colon\beta
+            \eq{\fun{Form}}
+            \delta.
+        \]
+        Similarly, applying Theorem~\ref{thm:constructor-injectivity} to $p_2$ yields
+        \[
+            q_{\alpha'}\colon\alpha'
+            \eq{\fun{Form}}\gamma
+            \quad\text{and}\quad
+            r_2\colon\forall v'\,\beta'
+            \eq{\fun{Form}}
+            \forall w\,\delta,
+        \]
+        and applying it again to $r_2$ yields
+        \[
+            q_{v'}\colon v'
+            \eq{\fun{Var}}
+            w
+            \quad\text{and}\quad
+            q_{\beta'}\colon\beta'
+            \eq{\fun{Form}}
+            \delta.
+        \]
+        Concatenating $q_v$ with $q_{v'}^{-1}$, $q_\alpha$ with $q_{\alpha'}^{-1}$, and $q_\beta$ with $q_{\beta'}^{-1}$ produces paths
+        \[
+            s_v\colon v\eq{\fun{Var}}v',
+            \quad
+            s_\alpha\colon\alpha\eq{\fun{Form}}\alpha',
+            \quad
+            s_\beta\colon\beta\eq{\fun{Form}}\beta'.
+        \]
+        Transporting $\xi\colon\neg\fun{FV}(\gamma)(w)$ along $q_\alpha^{-1}$ in $\lambda\vartheta.\,\neg\fun{FV}(\vartheta)(w)$, and then along $q_v^{-1}$ in $\lambda x.\,\neg\fun{FV}(\alpha)(x)$, yields a witness $\xi'\colon\neg\fun{FV}(\alpha)(v)$. Thus, $(s_v,s_\alpha,s_\beta,\xi')$ inhabits $E_{\fun{L5}}$.
+
+        For the backward map, given $(s_v,s_\alpha,s_\beta,\xi)\colon E_{\fun{L5}}$, Lemma~\ref{lem:constructor-congruence} applied to $s_v^{-1}\colon v'\eq{\fun{Var}}v$ and $s_\beta^{-1}\colon\beta'\eq{\fun{Form}}\beta$ yields
+        \[
+            u_1\colon\forall v'\,\beta'
+            \eq{\fun{Form}}
+            \forall v\,\beta.
+        \]
+        Applying Lemma~\ref{lem:constructor-congruence} to $s_\alpha^{-1}\colon\alpha'\eq{\fun{Form}}\alpha$ and $u_1$ gives
+        \[
+            u_2\colon(\alpha'\imp\forall v'\,\beta')\eq{\fun{Form}}(\alpha\imp\forall v\,\beta),
+        \]
+        and applying Lemma~\ref{lem:constructor-congruence} once more to $\fun{refl}_{\forall v\,(\alpha\imp\beta)}$ and $u_2$ yields a path
+        \[
+            p\colon
+            \varphi
+            \eq{\fun{Form}}
+            \bigl(
+                (\forall v\,(\alpha\imp\beta))
+                \imp
+                (\alpha\imp\forall v\,\beta)
+            \bigr).
+        \]
+        Together, $v$, $\alpha$, $\beta$, $\xi$, and $p$ construct an inhabitant of $\fun{Ax}_{\fun{L5}}(\varphi)$.
+    \end{itemize}
 \end{proof}
 
 \begin{prop}[Decidability of Axioms]\label{prop:decidable-axioms}
@@ -3160,32 +3672,17 @@ Most axiom schemas of Peano Arithmetic can be recognized by direct pattern match
 \end{prop}
 
 \begin{proof}
-    For any $x\colon\N$, $\fun{isAx}(x)$ is a dependent sum of mere propositions over the mere proposition $\fun{fib}_{\fun{Form}}(x)$ (Lemma~\ref{lem:syntactic-fibers-decidable}), hence a mere proposition.
+    For any $x\colon\N$, $\fun{isAx}(x)$ is a mere proposition because $\fun{fib}_{\fun{Form}}(x)$ is a mere proposition by Lemma~\ref{lem:syntactic-fibers-decidable}.
 
     To decide $\fun{isAx}(x)$, test $\fun{fib}_{\fun{Form}}(x)$ via Lemma~\ref{lem:syntactic-fibers-decidable}; if it fails, return $\fun{inr}$. Otherwise, we obtain $\varphi\colon\fun{Form}$ and must decide $\lVert\fun{Ax}(\varphi)\rVert$. Because decidability is preserved by finite coproducts and propositional truncation, it suffices to decide each of the fourteen summands of $\fun{Ax}(\varphi)$:
     \begin{itemize}
         \item $\fun{Ax}_{\fun{PA1}}$--$\fun{Ax}_{\fun{PA6}}$ are decidable directly by Theorem~\ref{thm:syntax-are-sets}.
 
-        \item For $\fun{Ax}_{\fun{L1}}$--$\fun{Ax}_{\fun{L3}}$, $\fun{Ax}_{\fun{Eq1}}$, and $\fun{Ax}_{\fun{Ind}}$, pattern match on the outer constructors of $\varphi$; Theorems~\ref{thm:constructor-disjointness} and~\ref{thm:constructor-injectivity} either refute the schema or uniquely determine the candidate parameters, reducing the check to decidable formula or term equalities via Theorem~\ref{thm:syntax-are-sets}. For instance, $\fun{Ax}_{\fun{Ind}}(\varphi)$ matches $\varphi\equiv\alpha\imp\forall v\,\psi$ and decides
-        \[
-            \alpha
-            \eq{\fun{Form}}
-            \bigl(
-                \psi[0/v]\land\forall v\,(\psi\imp\psi[s(v)/v])
-            \bigr).
-        \]
+        \item $\fun{Ax}_{\fun{L1}}$, $\fun{Ax}_{\fun{L2}}$, $\fun{Ax}_{\fun{L3}}$, $\fun{Ax}_{\fun{Eq1}}$ are decidable by Lemma~\ref{lem:ax-L1-3-Eq1-decidable}.
 
-        \item For $\fun{Ax}_{\fun{L5}}(\varphi)$, pattern match $\varphi\equiv(\forall v\,(\alpha\imp\beta))\imp(\alpha'\imp\forall v'\,\beta')$ and decide
-        \[
-            (v\eq{\fun{Var}}v')
-            \times
-            (\alpha\eq{\fun{Form}}\alpha')
-            \times
-            (\beta\eq{\fun{Form}}\beta')
-            \times
-            \neg\fun{FV}(\alpha)(v)
-        \]
-        via Theorem~\ref{thm:syntax-are-sets} and Proposition~\ref{prop:FV-is-mere-prop}.
+        \item $\fun{Ax}_{\fun{Ind}}$ is decidable by Lemma~\ref{lem:ax-Ind-decidable}.
+
+        \item $\fun{Ax}_{\fun{L5}}(\varphi)$ is decidable by Lemma~\ref{lem:ax-L5-decidable}.
 
         \item $\fun{Ax}_{\fun{L4}}(\varphi)$ and $\fun{Ax}_{\fun{Eq2}}(\varphi)$ are decidable by Lemmas~\ref{lem:ax-L4-decidable} and~\ref{lem:ax-Eq2-decidable}.
     \end{itemize}
@@ -3201,14 +3698,14 @@ Most axiom schemas of Peano Arithmetic can be recognized by direct pattern match
     \]
     equipped with decision functions
     \begin{align*}
-        d_{\fun{Ax}}
+        \fun d_{\fun{Ax}}
             &\colon\prod_{x\colon\N}
                 \fun{isAx}(x)+\neg\fun{isAx}(x),\\
-        d_{\fun{MP}}
+        \fun d_{\fun{MP}}
             &\colon\prod_{x,y,z\colon\N}
                 \fun{isMP}(x,y,z)+\neg\fun{isMP}(x,y,z),
                 \quad\text{and}\\
-        d_{\fun{Gen}}
+        \fun d_{\fun{Gen}}
             &\colon\prod_{x,z\colon\N}
                 \fun{isGen}(x,z)+\neg\fun{isGen}(x,z),
     \end{align*}
