@@ -455,15 +455,16 @@
     \label{lem:double-negation}
     For any formula\/ $\varphi\colon\fun{Form}$, there are inhabitants 
     \begin{align*}
-        \fun{dne}(
-            \varphi\colon
-                \fun{Der}(\neg\neg\varphi\imp\varphi)
+        \fun{dne}(\varphi)\colon
+            \fun{Der}(\neg\neg\varphi\imp\varphi)
         )
-    \quad\text{and}\quad
+        \quad\text{and}\quad
         \fun{dni}(\varphi)\colon
             \fun{Der}(\varphi\imp\neg\neg\varphi).
     \end{align*}
 \end{lem}
+
+
 
 \begin{proof} We first derive $\fun{dne}(\varphi)$:
     {\small
@@ -733,7 +734,7 @@
     \textsc{Base Case:} For $z\equiv0$, the formula $\varphi(0)$ evaluates to $(0\doteq0)\lor\exists w\,(0\doteq s(w))$. By the reflexivity of equality, we have an unconditional derivation of the left disjunct:
     {\small
     \begin{align*}
-        \fun{ax_{\fun{Eq}1}}(0)&\colon\fun{Der}(0\doteq0)\\
+        \fun{ax_{\fun{Eq1}}}(0)&\colon\fun{Der}(0\doteq0)\\
         d_0&\colon\fun{Der}\bigl(
             (0\doteq0)\lor\exists w\,(0\doteq s(w))
         \bigr)
@@ -1236,7 +1237,7 @@ To resolve this, we must define an explicit inductive type representing the synt
 \end{proof}
 
 \begin{rem}
-    The existential witness discharge, introduces the $\exists$ quantifier in order to \textit{discharge} the witness.
+    The existential witness discharge introduces the $\exists$ quantifier in order to \textit{discharge} the witness.
 \end{rem}
 
 
@@ -1328,7 +1329,7 @@ To resolve this, we must define an explicit inductive type representing the synt
         \[
             s\rwct a\defeq\fun{rec}_{\fun{Fin}(n)+\fun1}(A,s,\lambda x.\,a).
         \]
-        \item A \textsl{singleton sequence} $\formseq{a}\colon\fun{Seq}(A,1)$ is obtained as $\varepsilon\triangleright a$.
+        \item A \textsl{singleton sequence} $\formseq{a}\colon\fun{Seq}(A,1)$ is obtained as $\varepsilon\rwct a$.
     \end{enumerate}
 \end{defn}
 
@@ -1347,7 +1348,7 @@ To resolve this, we must define an explicit inductive type representing the synt
     \[
         \fun{Fin}(0+k_2)\simeq\fun{Fin}(0)+\fun{Fin}(k_2).
     \]
-    Since $0+k_2\eq\N k_2$, we can define $e_{0,k_2}\defeq\fun{inr}$, which reduces to an equivalence between $\fun{Fin}(k_2)$ and $\fun0+\fun{Fin}(k_2$).
+    Since $0+k_2\equiv k_2$, we can define $e_{0,k_2}\defeq\fun{inr}$, which reduces to an equivalence between $\fun{Fin}(k_2)$ and $\fun0+\fun{Fin}(k_2$).
 
     For the inductive step $k_1\equiv\fun{succ}(m)$, assume the inductive hypothesis provides an equivalence
     \[
@@ -1483,7 +1484,7 @@ To resolve this, we must define an explicit inductive type representing the synt
     \]
     We proceed by induction on $k$.
     
-    For the base case $k\equiv0$, the claim is trivially true because $\fun{Fin}(0)\equiv\fun0$ is a set.
+    For the base case $k\equiv0$, the claim is trivially true because $\fun{Fin}(0)\equiv\fun0$ is empty.
     
     For the inductive step $k\equiv\fun{succ}(j)$, we assume the injectivity of $\fun{emb}_j$. Given $x,y\colon\fun{Fin}(k)\equiv\fun{Fin}(j)+\fun1$, we analyze the cases on the coproduct:
     \begin{itemize}
@@ -1491,9 +1492,9 @@ To resolve this, we must define an explicit inductive type representing the synt
         
         \item If $x\equiv\fun{inr}(\fstar)$ and $y\equiv\fun{inr}(\fstar)$, then they are trivially equal because $\fun1$ is a contractible type.
         
-        \item If $x=\fun{inl}(u)$ and $y=\fun{inr}(\fstar)$, then $\fun{emb}_k(x)=\fun{emb}_j(u)$ and $\fun{emb}_k(y)=j$. By Lemma~\ref{lem:bounded-Fin-embedding}, $\fun{emb}_j(u)<j$. In particular, $\fun{emb}_j(u)\neq j$, rendering the premise of the injectivity implication false.
-        
-        \item The symmetric case where $x=\fun{inr}(\star)$ and $y=\fun{inl}(v)$ holds for the same reason.
+        \item If $x\equiv\fun{inl}(u)$ and $y\equiv\fun{inr}(\fstar)$, then $\fun{emb}_k(x)\equiv\fun{emb}_j(u)$ and $\fun{emb}_k(y)\equiv j$. By Lemma~\ref{lem:bounded-Fin-embedding}, $\fun{emb}_j(u)<j$. In particular, $\fun{emb}_j(u)\neq j$, rendering the premise of the injectivity implication false.
+ 
+        \item The symmetric case where $x\equiv\fun{inr}(\fstar)$ and $y\equiv\fun{inl}(v)$ holds for the same reason.
     \end{itemize}
     Thus, $\fun{emb}_k$ is injective, completing the induction.
 \end{proof}
@@ -1734,8 +1735,10 @@ To resolve this, we must define an explicit inductive type representing the synt
         f(u)\defeq\lambda j.\,
             \explain[P(\fun{emb}_n(j))]{
             u(\explain[i\defeq{}^\uparrow]{\fun{emb}_n(j)})(\explain[i<n]{\delta_n(j)})
-            }.
+            },
     \]
+    where $\delta_n(j)\colon\fun{emb}_n(j)<n$ is constructed in Lemma~\ref{lem:bounded-Fin-embedding}.
+    
     Conversely, to define the backward function $g\colon R\to L$, given $i\colon\N$ and $\rho\colon i<n$, we obtain an index
     \[
         j\defeq\fun{unbound}_n(\dep{i,\rho})
@@ -1770,7 +1773,7 @@ To resolve this, we must define an explicit inductive type representing the synt
             \vartheta_j\colon
                 \fun{unbound}_n(\fun{bound}_n(j))\eq{}j
         \]
-        denote the left homotopy of the equivalence. Pushing this path through the embedding function yields 
+        denote the left homotopy of the equivalence. Thus,
         \[
             \fun{ap}_{\fun{emb}_n}(\vartheta_j)\colon
                 \fun{emb}_n(
@@ -1778,7 +1781,7 @@ To resolve this, we must define an explicit inductive type representing the synt
                 )
                 \eq\N\fun{emb}_n(j).
         \]
-        Notice that this path and $\epsilon_{\fun{emb}_n(j),\delta_n(j)}$ share the exact same endpoints in $\N$. Since $\N$ is a set, we have an equality of paths:
+        Since this path and $\epsilon_{\fun{emb}_n(j),\delta_n(j)}$ share the same endpoints in~$\N$ and $\N$ is a set, we have an equality of paths:
         \begin{equation}\label{eq:epsilon=ap}
             \epsilon_{\fun{emb}_n(j),\delta_n(j)}
             \eq{}
@@ -1800,8 +1803,16 @@ To resolve this, we must define an explicit inductive type representing the synt
                 &\eq{}v(j),
         \end{align*}
         where the final equality follows directly from Lemma~\ref{lem:transport-ap} applied to the dependent function $v$ along the path $\vartheta_j$.
-        
-        \item For any dependent function $u\colon L$, natural number $i\colon\N$, and proof $\rho\colon i<n$, letting $j\defeq\fun{unbound}_n(\dep{i,\rho})$, we obtain
+
+        \item For any dependent function $u\colon L$, natural number $i\colon\N$, and proof $\rho\colon i<n$, let $j\defeq\fun{unbound}_n(\dep{i,\rho})$ and define the section
+        \[
+            \tilde{u}\colon\prod_{
+                w\colon\sum_{k\colon\N}k<n
+            }P(\pi_1(w)),
+            \qquad
+            \tilde{u}(\dep{k,\sigma})\defeq u(k)(\sigma).
+        \]
+        We obtain
         \begin{align*}
             g(f(u))(i)(\rho)
                 &\equiv\fun{transport}^P\bigl(
@@ -1812,10 +1823,16 @@ To resolve this, we must define an explicit inductive type representing the synt
                     \epsilon_{i,\rho},
                     u(\fun{emb}_n(j))(\delta_n(j))
                 \bigr)\\
-                &\eq{}u(i)(\rho),
+                &\equiv\fun{transport}^P\bigl(
+                    \fun{ap}_{\pi_1}(\eta_{\dep{i,\rho}}),
+                    \tilde{u}(\fun{bound}_n(j))
+                \bigr)\\
+                &\eq{}\tilde{u}(\dep{i,\rho})\\
+                &\equiv u(i)(\rho),
         \end{align*}
-        where the last equality follows directly from Lemma~\ref{lem:transport-ap} applied to the dependent function $u$ along the path $\eta_{\dep{i,\rho}}$.
+        where the propositional equality follows directly from Lemma~\ref{lem:transport-ap}.
     \end{enumerate}
+    Since $f$ and $g$ are mutually inverse, the equivalence is established.
 \end{proof}
 
 \begin{thm}\label{thm:domain-bounded-sums-are-decidable}
@@ -1840,10 +1857,10 @@ To resolve this, we must define an explicit inductive type representing the synt
         (i<k)\times P(i)
             \simeq\sum_{\epsilon\colon i<k}P(i),
     \]
-    since the Cartesian product $A\times B$ is equivalent to the dependent sum $\sum_{x\colon A}B$ when the type $B$ does not depend on $A$.
+    since the Cartesian product $A\times B$ is equivalent to the dependent sum $\sum_AB$ when the type $B$ does not depend on $A$.
     
     The associativity of nested $\Sigma$-types then yields
-    \[
+    \begin{equation}\label{eq:bounded-sum}\tag{$*$}
         \Bigl(
             \sum_{i\colon\N}(i<k)\times P(i)
         \Bigr)
@@ -1853,21 +1870,21 @@ To resolve this, we must define an explicit inductive type representing the synt
         \Bigr)
         \simeq
         \sum_{w\colon\sum_{i\colon\N}i<k}P(\pi_1(w)).
-    \]
-    Theorem~\ref{thm:fin-equiv-bound} provides the equivalence
+    \end{equation}
+    By Theorem~\ref{thm:fin-equiv-bound} we have an equivalence
     \begin{align*}
         \fun{bound}_k\colon\fun{Fin}(k)
             &\to\sum_{i\colon\N}i<k\\
         j&\mapsto\dep{\fun{emb}_k(j),\delta_k(j)}.
     \end{align*}
-    Combining this with the previous equivalence, we obtain
+    Combining this with \eqref{eq:bounded-sum}, we obtain
     \[
         \sum_{w\colon\sum_{i\colon\N}i<k}P(\pi_1(w))
         \simeq
         \sum_{j\colon\fun{Fin}(k)}
             P(\pi_1(\fun{bound}_k(j))).
     \]
-    This establishes the required equivalence, since $\pi_1(\fun{bound}_k(j))\equiv\fun{emb}_k(j)$, from which the decidability of the bounded sum follows.
+    This establishes the required equivalence, since $\pi_1(\fun{bound}_k(j))\equiv\fun{emb}_k(j)$.
 \end{proof}
 
 \section{G\"odel Numbering}
@@ -1947,9 +1964,9 @@ We construct the mapping in two stages: first by defining structural recursors f
                 3^x
                 \cdot 5^{\fun{gn}_{\fun{Form}}(\varphi)}.
     \end{align*}
-    Since the type $\fun{Syntax}$ is defined as the coproduct $\fun{Term}+\fun{Form}$, we construct the global G\"odel numbering function $\fun{gn}\colon\fun{Syntax}\to\N$ by applying the non-dependent eliminator for coproducts. For any $c\colon\fun{Syntax}$:
+    Since the type $\fun{Syntax}$ is defined as the coproduct $\fun{Term}+\fun{Form}$, we construct the global G\"odel numbering function $\fun{gn}\colon\fun{Syntax}\to\N$ by applying coproduct recursion:
     \[
-        \fun{gn}\defeq\fun{ind}_{\fun{Term}+\fun{Form}}
+        \fun{gn}\defeq\fun{rec}_{\fun{Term}+\fun{Form}}
             (
                 \N,
                 \fun{gn}_{\fun{Term}},
@@ -2011,18 +2028,17 @@ We construct the mapping in two stages: first by defining structural recursors f
     If $1\le k\le9$, we analyze the values of $k$ and the exponents of $3$ and $5$.
     
     If any prime factor strictly greater than $5$, or greater than $3$ for unary constructors, divides $n$, we construct the negation. Otherwise, we rely on the  inductive hypothesis $(\ast)$ applied to the exponents. To validate the application of~$(\ast)$, observe that $m<p^m\le n$ for any prime~$p$, which implies that we must have $m<n$.
-    
     \begin{itemize}
-        \item If $k=1$, $n\equiv2^1\cdot3^x$. We construct the dependent pair $\dep{\fun{inl}(\fun{var}(x)),\fun{refl}_n}$.
-        
-        \item If $k=2$ and $n=2^2\cdot3^0$, we construct $\dep{\fun{inl}(0), \fun{refl}}$; otherwise, if $n\ne 2^2\cdot3^0$, we construct the negation.
-        
-        \item If $k=3$, $n=2^3\cdot3^m$. If the induction hypothesis yields a fiber containing a term $t$, we construct $\dep{\fun{inl}(s(t)),\fun{refl}_n}$. If it yields a formula or the negation, we construct the negation.
-        
-        \item If $k=4$ and $n=2^4\cdot3^a\cdot 5^b$, we invoke $(\ast)$ on both. If they both yield terms $t_1$ and $t_2$, we construct $\dep{\fun{inl}(t_1+t_2),\fun{refl}}$. If either hypothesis yields a formula or a negation, we construct the negation.
-        
-        \item For all other values of $k$ (5 through 9), we analogously apply the inductive hypothesis to the exponents of $3$ and $5$.
-    \end{itemize}
+         \item If $k=1$, prime factorization yields a propositional path $e\colon 2^1\cdot 3^x=n$, so $\dep{\fun{inl}(\fun{var}(x)),e}$ inhabits $\fun{fib}_{\fun{gn}}(n)$.
+         
+         \item If $k=2$ and $n=2^2\cdot 3^0$, the resulting path $e\colon 2^2=n$ gives $\dep{\fun{inl}(0),e}$; otherwise, if $n\neq 2^2\cdot 3^0$, we construct the negation.
+         
+         \item If $k=3$, factorization yields a path $p\colon 2^3\cdot 3^m=n$. If the induction hypothesis at~$m$ yields a fiber containing a term $t$ with path $q\colon\gn{t}=m$, congruence of exponentiation and multiplication together with~$p$ gives a path $e\colon\gn{s(t)}=n$, so $\dep{\fun{inl}(s(t)),e}$ inhabits $\fun{fib}_{\fun{gn}}(n)$. If it yields a formula or the negation, we construct the negation.
+         
+         \item If $k=4$ and factorization yields $p\colon 2^4\cdot 3^a\cdot 5^b=n$, we invoke $(\ast)$ on both $a$ and $b$. If they yield terms $t_1$ and $t_2$ with paths $q_1\colon\gn{t_1}=a$ and $q_2\colon\gn{t_2}=b$, lifting $q_1,q_2$ and concatenating with~$p$ gives a path $e\colon\gn{t_1+t_2}=n$, yielding $\dep{\fun{inl}(t_1+t_2),e}$. If either hypothesis yields a formula or a negation, we construct the negation.
+         
+         \item For all other values of $k$ (5 through 9), we analogously apply the inductive hypothesis to the exponents of $3$ and $5$.
+         \end{itemize}
     Since the process constructs an inhabitant of the coproduct in all branches, the fibers of $\fun{gn}$ are decidable.
 \end{proof}
 
@@ -2054,7 +2070,7 @@ In this section we prove that the axioms and inference rules of Peano Arithmetic
     To see that $\fun{fib}_{\fun{Form}}(n)$ is a mere proposition, let $\dep{\varphi_1,p_1},\dep{\varphi_2,p_2}\colon\fun{fib}_{\fun{Form}}(n)$. Then $\gn{\varphi_1}\eq\N n\eq\N\gn{\varphi_2}$, so injectivity of $\fun{gn}$ yields $\fun{inr}(\varphi_1)\eq{\fun{Syntax}}\fun{inr}(\varphi_2)$ and hence $\varphi_1\eq{\fun{Form}}\varphi_2$. Because $\N$ is a set, the identity types $\gn{\varphi_i}\eq\N n$ are mere propositions, so $\dep{\varphi_1,p_1}\eq{}\dep{\varphi_2,p_2}$.
 
     \needspace{2\baselineskip}
-    For decidability, set $D\defeq\fun{fib}_{\fun{Form}}(n)+\neg\fun{fib}_{\fun{Form}}(n)$ and let $d_{\fun{gn}}$ be the decision function of Theorem~\ref{thm:gn-has-decidable-fibers}. We construct a map
+    For decidability, set $D\defeq\fun{fib}_{\fun{Form}}(n)+\neg\fun{fib}_{\fun{Form}}(n)$ and let $\fun d_{\fun{gn}}$ be the decision function of Theorem~\ref{thm:gn-has-decidable-fibers}. We construct a map
     \[
         f\colon
         \bigl(\fun{fib}_{\fun{gn}}(n)+\neg\fun{fib}_{\fun{gn}}(n)\bigr)
@@ -2084,7 +2100,7 @@ In this section we prove that the axioms and inference rules of Peano Arithmetic
             \colon D.
         \]
     \end{itemize}
-    Evaluating $f(d_{\fun{gn}}(n))$ then decides $\fun{fib}_{\fun{Form}}(n)$. The proof for $\fun{fib}_{\fun{Term}}(n)$ is symmetric.
+    Evaluating $f(\fun d_{\fun{gn}}(n))$ then decides $\fun{fib}_{\fun{Form}}(n)$. The proof for $\fun{fib}_{\fun{Term}}(n)$ is symmetric.
     
 \end{proof}
 
@@ -2135,7 +2151,7 @@ In this section we prove that the axioms and inference rules of Peano Arithmetic
     \begin{itemize}
         \item First, the three fiber components $\fun{fib}_{\fun{Form}}(x)$, $\fun{fib}_{\fun{Form}}(y)$, and $\fun{fib}_{\fun{Form}}(z)$ witness that $x$, $y$, and $z$ decode to well-formed formulas $\varphi_x,\varphi_y,\varphi_z\colon\fun{Form}$ with $\gn{\varphi_x}\eq\N x$, $\gn{\varphi_y}\eq\N y$, and $\gn{\varphi_z}\eq\N z$. In particular, if any of the three numbers fails to encode a formula, its fiber is empty and $\fun{isMP}(x,y,z)$ is uninhabited.
 
-        \item Second, the innermost identity type $\varphi_y\eq{\fun{Form}}(\varphi_x\imp\varphi_z)$ asserts that the formula encoded by $y$ is the implication $\varphi_x\imp\varphi_z$, matching the signature of $\fun{mp}_{\varphi_x,\varphi_z}$.
+        \item Second, the innermost identity type $\varphi_y\eq{\fun{Form}}(\varphi_x\imp\varphi_z)$ asserts that the formula encoded by $y$ is the implication $\varphi_x\imp\varphi_z$, matching the premises of $\fun{mp}_{\varphi_x,\varphi_z}$.
     \end{itemize}
     Although $\Sigma$-types generally carry witness data, the uniqueness of decoding (since $\fun{gn}$ is an embedding) and the set structure of $\fun{Form}$ force $\fun{isMP}(x,y,z)$ to have at most one inhabitant, so it behaves strictly as a truth-valued predicate.
 
@@ -2148,19 +2164,22 @@ In this section we prove that the axioms and inference rules of Peano Arithmetic
 \end{thm}
 
 \begin{proof}
-    For $\fun{isMP}(x,y,z)$, by Lemma~\ref{lem:syntactic-fibers-decidable} each $\fun{fib}_{\fun{Form}}$ factor is a mere proposition, and $\varphi_y\eq{\fun{Form}}(\varphi_x\imp\varphi_z)$ is a mere proposition because $\fun{Form}$ is a set. Since mere propositions are closed under dependent sums, $\fun{isMP}(x,y,z)$ is a mere proposition.
-    
-    To establish the decidability of $\fun{isMP}(x,y,z)$, we apply three times the following
-    \begin{description}[font=\normalfont\scshape]
-        \item[$\to$ Fact:] \textit{If\/ $A$ is a decidable mere proposition and\/ $B\colon A\to\univ$ a decidable family, then\/ $\Sigma_AB$ is decidable {\upshape\citep[Chapter 3]{caniglia2025hott}}.}
+    Both proofs rely repeatedly on the following
+    \begin{description}
+        \item[Fact:] \textit{If $A$ is a decidable mere proposition and $B\colon A\to\univ$ a decidable family, then $\Sigma_AB$ is decidable {\upshape\citep[Chapter 3]{caniglia2025hott}}.}
     \end{description}
-    Using that $\fun{fib}_{\fun{Form}}(x)$, $\fun{fib}_{\fun{Form}}(y)$, and $\fun{fib}_{\fun{Form}}(z)$ are decidable mere propositions by Lemma~\ref{lem:syntactic-fibers-decidable}, we obtain:
+    
+    \textsc{Case $\fun{isMP}$.} For any $x,y,z\colon\N$, by Lemma~\ref{lem:syntactic-fibers-decidable} each $\fun{fib}_{\fun{Form}}$ factor is a mere proposition, and $\varphi_y\eq{\fun{Form}}(\varphi_x\imp\varphi_z)$ is a mere proposition because $\fun{Form}$ is a set. Since mere propositions are closed under dependent sums, $\fun{isMP}(x,y,z)$ is a mere proposition.
+    
+    To establish the decidability of $\fun{isMP}(x,y,z)$, we apply the stated fact three times using that $\fun{fib}_{\fun{Form}}(x)$, $\fun{fib}_{\fun{Form}}(y)$, and $\fun{fib}_{\fun{Form}}(z)$ are decidable mere propositions by Lemma~\ref{lem:syntactic-fibers-decidable}:
     \begin{enumerate}[1)]
         \item For fixed $\dep{\varphi_x,p}\colon\fun{fib}_{\fun{Form}}(x)$ and $\dep{\varphi_y,q}\colon\fun{fib}_{\fun{Form}}(y)$, the family
         \[
             \dep{\varphi_z,r}
             \mapsto
-            \bigl(\varphi_y\eq{\fun{Form}}(\varphi_x\imp\varphi_z)\bigr)
+            \bigl(
+                \varphi_y\eq{\fun{Form}}(\varphi_x\imp\varphi_z)
+            \bigr)
         \]
         over $\fun{fib}_{\fun{Form}}(z)$ is decidable by Theorem~\ref{thm:syntax-are-sets}. Thus, the dependent sum
         \[
@@ -2169,38 +2188,71 @@ In this section we prove that the axioms and inference rules of Peano Arithmetic
             \bigr)
             \defeq\!\!\!
             \sum_{
-                \dep{\varphi_z,r}\colon
-                    \fun{fib}_{\fun{Form}}(z)
+            \dep{\varphi_z,r}\colon
+                \fun{fib}_{\fun{Form}}(z)
             }\!\!\!
-                \varphi_y
-                \eq{\fun{Form}}
-                (\varphi_x\imp\varphi_z)
+            \varphi_y
+            \eq{\fun{Form}}
+            (\varphi_x\imp\varphi_z)
         \]
         is decidable.
-
+        
         \item Holding $\dep{\varphi_x,p}\colon\fun{fib}_{\fun{Form}}(x)$ fixed, $B_2\bigl(\dep{\varphi_x,p},\dummy\bigr)$ is a decidable family over $\fun{fib}_{\fun{Form}}(y)$. A second application of the stated fact yields the decidability of
         \[
             B_1\bigl(\dep{\varphi_x,p}\bigr)
             \defeq\!\!\!
             \sum_{
                 \dep{\varphi_y,q}\colon
-                    \fun{fib}_{\fun{Form}}(y)
+                \fun{fib}_{\fun{Form}}(y)
             }\!\!\!
-                B_2\bigl(
-                    \dep{\varphi_x,p},\dep{\varphi_y,q}
-                \bigr).
+            B_2\bigl(
+                \dep{\varphi_x,p},\dep{\varphi_y,q}
+            \bigr).
         \]
-
-        \item Finally, $B_1$ is a decidable family over $\fun{fib}_{\fun{Form}}(x)$, so a third application of or previous fact establishes the decidability of
+        
+        \item Finally, $B_1$ is a decidable family over $\fun{fib}_{\fun{Form}}(x)$, so a third application of our previous fact establishes the decidability of
         \[
             \sum_{
                 \dep{\varphi_x,p}\colon
-                    \fun{fib}_{\fun{Form}}(x)
+                \fun{fib}_{\fun{Form}}(x)
             }\!\!\!
-                B_1\bigl(\dep{\varphi_x,p}\bigr),
+            B_1\bigl(\dep{\varphi_x,p}\bigr),
         \]
         which is definitionally equal to $\fun{isMP}(x,y,z)$.
-    \end{enumerate}\qedhere
+    \end{enumerate}
+
+    \bigskip
+    
+    \textsc{Case $\fun{isGen}$.} For fixed formulas $\varphi_x,\varphi_z\colon\fun{Form}$, set
+    \[
+        G(\varphi_x,\varphi_z)
+        \defeq
+        \sum_{v\colon\fun{Var}}
+            \varphi_z
+            \eq{\fun{Form}}
+            \forall v\,\varphi_x.
+    \]
+    We first verify that $G(\varphi_x,\varphi_z)$ is a mere proposition.
+    
+    Let $\dep{v_1,e_1},\dep{v_2,e_2}\colon G(\varphi_x,\varphi_z)$. Concatenating $e_1^{-1}$ with $e_2$ yields a path
+    \[
+        \forall v_1\,\varphi_x\eq{\fun{Form}}\forall v_2\,\varphi_x,
+    \]
+    from which Theorem~\ref{thm:constructor-injectivity} extracts $v_1\eq{\fun{Var}}v_2$. Since $\fun{Form}$ is a set (Theorem~\ref{thm:syntax-are-sets}), each identity type $\varphi_z\eq{\fun{Form}}\forall v\,\varphi_x$ is a mere proposition, consequently, $\dep{v_1,e_1}\eq{}\dep{v_2,e_2}$. Because $\fun{fib}_{\fun{Form}}(x)$ and $\fun{fib}_{\fun{Form}}(z)$ are mere propositions by Lemma~\ref{lem:syntactic-fibers-decidable} and mere propositions are closed under dependent sums, $\fun{isGen}(x,z)$ is a mere proposition.
+    
+    To show that $G(\varphi_x,\varphi_z)$ is decidable, inspect $\varphi_z$ by structural case analysis:
+    \begin{itemize}
+        \item If $\varphi_z$ is not of the form $\forall w\,\psi$, then for any $\dep{v,e}\colon G(\varphi_x,\varphi_z)$, Theorem~\ref{thm:constructor-disjointness} applied to $e\colon\varphi_z\eq{\fun{Form}}\forall v\,\varphi_x$ yields an inhabitant of $\fun0$. Thus $\neg G(\varphi_x,\varphi_z)$ holds.
+        
+        \item If $\varphi_z\equiv\forall w\,\psi$, then we claim that $G(\varphi_x,\forall w\,\psi)$ and $\psi\eq{\fun{Form}}\varphi_x$ are logically equivalent:
+        \begin{itemize}
+            \item For the forwad map, given $\dep{v,e}\colon G(\varphi_x,\forall w\,\psi)$, Theorem~\ref{thm:constructor-injectivity} applied to $e\colon\forall w\,\psi\eq{\fun{Form}}\forall v\,\varphi_x$ extracts $\psi\eq{\fun{Form}}\varphi_x$.
+        
+            \item For the backward map, given $r\colon\psi\eq{\fun{Form}}\varphi_x$, Lemma~\ref{lem:constructor-congruence} applied to $\fun{refl}_w$ and $r$ yields $e\colon\forall w\,\psi\eq{\fun{Form}}\forall w\,\varphi_x$, so $\dep{w,e}$ is an inhabitant of $G(\varphi_x,\forall w\,\psi)$.
+        \end{itemize}
+        Since $\psi\eq{\fun{Form}}\varphi_x$ is decidable by Theorem~\ref{thm:syntax-are-sets}, $G(\varphi_x,\forall w\,\psi)$ is decidable as well.
+    \end{itemize}
+    Applying the stated fact twice, first over $\fun{fib}_{\fun{Form}}(z)$ and then over $\fun{fib}_{\fun{Form}}(x)$, yields the decidability of $\fun{isGen}(x,z)$.
 \end{proof}
 
 \subsection{Auxiliary Lemmas for Axiom Recognition}
@@ -2354,7 +2406,7 @@ Most axiom schemas of Peano Arithmetic can be recognized by direct pattern match
     
             \item For $\psi\equiv\forall y\,\phi$, the hypothesis $\fun{FV}(\psi)(v)$ reduces definitionally to $\fun{FV}(\phi)(v)\times\neg(v\eq{\fun{Var}}y)$.
             
-            By Lemma~\ref{lem:isFreeFor-forall-elim}, $\neg(v\eq{\fun{Var}}y)$ and $\fun{isFreeFor}(t,v,\psi)$ yield
+            By Lemma~\ref{lem:isFreeFor-forall}~b), $\neg(v\eq{\fun{Var}}y)$ and $\fun{isFreeFor}(t,v,\psi)$ yield
             \[
                 \neg\fun{FV}(t)(y)
                 \times
@@ -3461,14 +3513,17 @@ Most axiom schemas of Peano Arithmetic can be recognized by direct pattern match
             \eq{\fun{Form}}
             \bigl(\alpha'\imp(\beta'\imp\alpha')\bigr).
         \]
-        If $\varphi$ is not an implication (i.e., $\varphi$ is  the Disjunction of Constructors Theorem~\ref{thm:constructor-disjointness} applied to $p$ yields an inhabitant of $\fun0$.
+        If $\varphi$ is not an implication, Theorem~\ref{thm:constructor-disjointness} applied to $p$ yields an inhabitant of~$\fun0$.
         
-        If $\varphi\equiv(\alpha\imp\delta)$ and $\delta$ is not, then the Injectivity of Constructors Theorem~\ref{thm:constructor-injectivity} applied to $p$ extracts a path
+        If $\varphi\equiv(\alpha\imp\delta)$ where $\delta$ is not an implication, then Theorem~\ref{thm:constructor-injectivity} applied to $p$ extracts a path
         \[
-            p_2\colon\delta\eq{\fun{Form}}
-                (\beta'\imp\alpha').
+            p_2\colon\delta
+            \eq{\fun{Form}}
+            (\beta'\imp\alpha'),
         \]
-        Then, Theorem~\ref{thm:constructor-disjointness} applied to $p_2$ yields an inhabitant of $\fun0$. In both cases we obtain $\neg\fun{Ax}_{\fun{L1}}(\varphi)$, deciding $\fun{Ax}_{\fun{L1}}(\varphi)$ negatively.
+        and Theorem~\ref{thm:constructor-disjointness} applied to $p_2$ yields an inhabitant of $\fun0$.
+        
+        In both cases we obtain $\neg\fun{Ax}_{\fun{L1}}(\varphi)$, deciding $\fun{Ax}_{\fun{L1}}(\varphi)$ negatively.
 
         \item Otherwise, $\varphi\equiv\alpha\imp(\beta\imp\gamma)$. We claim that $\fun{Ax}_{\fun{L1}}(\varphi)$ and $\alpha\eq{\fun{Form}}\gamma$ are logically equivalent.
 
@@ -3720,7 +3775,7 @@ Most axiom schemas of Peano Arithmetic can be recognized by direct pattern match
 \end{thm}
 
 \begin{proof}
-    Immediate from Propositions~\ref{thm:decidable-inf-rules} and~\ref{prop:decidable-axioms}.
+    Immediate from Theorem~\ref{thm:decidable-inf-rules} and Proposition~\ref{prop:decidable-axioms}.
 \end{proof}
 
 \section{Arithmetization}\label{sec:arithmetization}
@@ -3941,18 +3996,18 @@ To bridge the inductive type family $\fun{Der}$ with the sequential representati
                 \bigr).
         \]
         Let $\varphi\defeq\forall x\,(0+x\doteq x)$. Applying the flattening function recursively, we get:
-        \begin{align*}
-            \fun{flatten}(\forall y\,\varphi)
+         \begin{align*}
+             \fun{flatten}(\forall y\,\varphi, d_2)
                 &\equiv
-                    \fun{flatten}(\varphi)
-                    \ct
-                    \forall y\,\varphi\\
+                 \fun{flatten}(\varphi, d_1)
+                 \ct
+                 \forall y\,\varphi\\
                 &\equiv
-                    \formseq{\forall x\,(0+x \doteq x)}
-                    \ct
-                    \forall y\,\forall x\,(0+x\doteq x).
-        \end{align*}
-        Evaluating the concatenation operator yields a sequence of length 2, represented as $\dep{2,f}$, where the indexing function $f\colon\fun{Fin}(2)\to\fun{Form}$ evaluates to:
+                 \formseq{\forall x\,(0+x \doteq x)}
+                 \ct
+                 \forall y\,\forall x\,(0+x\doteq x).
+         \end{align*}
+        Evaluating the concatenation operator yields a sequence of length $2$, represented as $\dep{2,f}$, where the indexing function $f\colon\fun{Fin}(2)\to\fun{Form}$ evaluates to:
         \begin{align*}
             f(0)\equiv\forall x\,(0+x\doteq x),\quad
             f(1)\equiv\forall y\,\forall x\,(0+x\doteq x).
@@ -4108,53 +4163,64 @@ To bridge the inductive type family $\fun{Der}$ with the sequential representati
         \]
         Since this family is decidable, we can consider a decision function
         \[
-            d_x\colon
+            \fun d_x\colon
                 \prod_{k\colon\N}P_{>x}(k)+\neg P_{>x}(k).
         \]
         The sequence of prime numbers $\fun{pr}\colon\N\to\N$ is defined by recursion on the index $i\colon\N$. For the base case $i\equiv0$, we set:
         \[
             \fun{pr}(0)\defeq2.
         \]
-        For the inductive step $i\equiv m+1$, assuming that $\fun{pr}(m)$ has been constructed, we use bounded minimalization and set:
+        For the inductive step $i\equiv\fun{succ}(m)$, assuming that $\fun{pr}(m)$ has been constructed, we use bounded minimalization and set:
         \[
-            \fun{pr}(m+1)\defeq\mu_{P_{>\fun{pr}(m)}}
-                (d_{\fun{pr}(m)})(2\fun{pr}(m)).
+            \fun{pr}(\fun{succ}(m))\defeq\mu_{P_{>\fun{pr}(m)}}
+                (\fun d_{\fun{pr}(m)})(2\fun{pr}(m)).
         \]
         With the notation established in Lemma~\ref{lem:muk<=n P(k)}, this is written as:
         \[
-            \fun{pr}(m+1)\defeq\mu k\le2\fun{pr}(m)\;
+            \fun{pr}(\fun{succ}(m))\defeq\mu k\le2\fun{pr}(m)\;
                 \bigl(
                     \fun{isPrime}(k)\times(k>\fun{pr}(m))
                 \bigr).
         \]
         
         \item[Sequence Dimension:]
-        Let $\fun{supp}(n)$ denote the set of prime numbers dividing~$n$. We wish to define a function $\fun{dim}\colon\N\to\N$ that computes the cardinality of $\fun{supp}(n)$. Because we intend to apply this function exclusively to Gödel numbers---whose support forms a finite initial segment of the sequence of primes---we can evaluate it as the smallest index $k\le n$ such that $\fun{pr}(k)$ does not divide $n$. Using the bounded minimalization operator, this is formally expressed as:\footnote{We use $\fun{dim}$ in analogy with the dimension of the vector of exponents in the prime factorization of~$n$.}
+        Let $\fun{supp}(n)$ denote the set of prime numbers dividing~$n$. We wish to define a function $\fun{dim}\colon\N\to\N$ that computes the cardinality of $\fun{supp}(n)$. Because we intend to apply this function exclusively to G\"odel sequence numbers, whose support forms a finite initial segment of the sequence of primes, we evaluate it for $n\equiv\fun{succ}(m)$ as the smallest index $k\le n$ such that $\fun{pr}(k)$ does not divide~$n$, and set $\fun{dim}(0)\defeq 0$. Using pattern matching on~$\N$ and the bounded minimalization operator, this is formally expressed as:\footnote{We use $\fun{dim}$ in analogy with the dimension of the vector of exponents in the prime factorization of~$n$.}
+        \begin{align*}
+          \fun{dim}(0)
+            &\defeq0,\\
+          \fun{dim}(\fun{succ}(m))
+            &\defeq\mu k\le\fun{succ}(m)\;\bigl(
+                \fun{pr}(k)\nmid\fun{succ}(m)
+            \bigr).
+        \end{align*}
+        To see that $\fun{dim}$ is well-defined, observe that divisibility in~$\N$ is a decidable relation, so its negation is a decidable family of mere propositions satisfying the hypotheses of Lemma~\ref{lem:muk<=n P(k)}. Moreover, for any $n\equiv\fun{succ}(m)\ge 1$ we have $\fun{pr}(n)>n$, so $\fun{pr}(n)\nmid n$ and the bounded search always finds the first non-dividing prime within $k\le n$ (in particular, $\fun{dim}(1)\equiv 0$ for the empty sequence).\footnote{Treating $n\equiv 0$ explicitly avoids the degenerate case where every prime divides~$0$, which would otherwise make the bounded minimalization return~$1$.}
+    
+      \item[G\"odel Sequence Number:]
+        Let $\varsigma\equiv\formseq{\varphi_0,\dots,\varphi_{k-1}}$ be a sequence of length~$k$. The \textsl{G\"odel sequence number} of $\varsigma$ is defined by induction on $k$ as the natural number
         \[
-            \fun{dim}(n)\defeq\mu k\le n\;(\fun{pr}(k)\nmid n).
+          \fun{gsn}(\varsigma)\defeq
+            \fun{pr}(0)^{\fun{gn}(\varphi_0)}
+            \cdots
+            \fun{pr}(k-1)^{\fun{gn}(\varphi_{k-1})}.
         \]
-        To prove that $\fun{dim}$ is well-defined, it suffices to observe that divisibility in~$\N$ is a decidable relation. Consequently, its negation---which forms a family of mere propositions---is also decidable, satisfying the requirements of the bounded minimalization operator.
-        
-        \item[Gödel Sequence Number] Let $\varsigma\equiv\formseq{\varphi_0,\dots,\varphi_{k-1}}$ be a sequence of length~$k$. The \textsl{Gödel sequence number} of $\varsigma$ is defined by induction on $k$ as the natural number
+    
+      \item[Exponent Extraction:]
+        The \textsl{exponent extraction} function
         \[
-             \fun{gsn}(\varsigma)\defeq
-                \fun{pr}(0)^{\fun{gn}(\varphi_0)}
-                \cdots
-                \fun{pr}(k-1)^{\fun{gn}(\varphi_{k-1})}.
+          \fun{exp}\colon\N\times\N\to\N
         \]
-
-        \item[Exponent Extraction] The \textsl{exponent extraction} function
-        \[
-            \fun{exp}\colon\N\times\N\to\N
-        \]
-        aims at returning the Gödel number of the element at index $i$ from a Gödel sequence number $n$.
-
-        The exponent of $\fun{pr}(i)$ in the prime factorization of $n$ is the smallest natural number $k \le n$ for which $\fun{pr}(i)^{k+1}$ does not divide $n$. Thus, we formally define:
-        \[
-            \fun{exp}(n,i)\defeq\mu k\le n\;
-                \bigl(\fun{pr}(i)^{k+1}\nmid n\bigr).
-        \]
-        If the prime $\fun{pr}(i)$ does not appear in the prime factorization of $n$, then $\fun{pr}(i)^{0+1}\nmid n$ and so $\mu$ computes to~$0$.
+        aims at returning the G\"odel number of the element at index $i$ from a G\"odel sequence number~$n$.
+    
+        For $n\equiv\fun{succ}(m)\ge 1$, the exponent of $\fun{pr}(i)$ in the prime factorization of~$n$ is the smallest natural number $k\le n$ for which $\fun{pr}(i)^{k+1}$ does not divide~$n$ (which always exists within $k\le n$ because $\fun{pr}(i)^{n+1}\ge 2^{n+1}>n$). Handling $n\equiv 0$ explicitly so that $\fun{exp}(0,i)$ does not evaluate to~$1$, we define:
+        \begin{align*}
+          \fun{exp}(0,i)
+            &\defeq0,\\
+          \fun{exp}(\fun{succ}(m),i)
+            &\defeq\mu k\le\fun{succ}(m)\;\bigl(
+                \fun{pr}(i)^{k+1}\nmid\fun{succ}(m)
+            \bigr).
+        \end{align*}
+        If $n\equiv 0$, or if $n\ge 1$ and the prime $\fun{pr}(i)$ does not appear in the prime factorization of~$n$ (so $\fun{pr}(i)^{0+1}\nmid n$), then $\fun{exp}(n,i)$ evaluates to~$0$.
     \end{description}
 \end{defns}
 
@@ -4168,17 +4234,18 @@ To bridge the inductive type family $\fun{Der}$ with the sequential representati
     defined, for $n,m\colon\N$, as:
     \begin{align*}
         \fun{Proof}(n,m)\defeq\;&(0<\fun{dim}(n))\\
-            &\times
-                \bigl(
-                    \fun{exp}(
-                        n,
-                        \fun{pred}(\fun{dim}(n))
-                    )
-                    \eq{\N}
-                    m
-                \bigr)\\
-            &\times\prod_{i\colon\N}
-                (i<\fun{dim}(n))\to\fun{ValidStep}(n,i).
+        &\times
+        \bigl(
+          \fun{exp}\bigl(
+            n,
+            \fun{pred}(\fun{dim}(n))
+          \bigr)
+          \eq{\N}
+          m
+        \bigr)\\
+        &\times
+        \prod_{i\colon\N}
+          (i<\fun{dim}(n))\to\fun{ValidStep}(n,i).
     \end{align*}
     Here, $\fun{ValidStep}(n,i)$ is the local validation predicate asserting that the $i$-th step is either an axiom or the valid result of an inference rule applied to strictly prior steps in the sequence:
     \[
@@ -4186,27 +4253,33 @@ To bridge the inductive type family $\fun{Der}$ with the sequential representati
     \]
     with
     \begin{align*}
-        \fun{vs}(n,i)\defeq\;
-            &\fun{isAx}(\fun{exp}(n,i))\\
-            &+\sum_{j\colon\N}\;\sum_{k\colon\N}
-                (j<i)
-                \times(k<i)
-                \times\fun{isMP}(
-                    \fun{exp}(n,j),
-                    \fun{exp}(n,k),
-                    \fun{exp}(n,i)
-                )\\
-            &+\sum_{j\colon\N}(j<i)
-                \times\fun{isGen}(
-                    \fun{exp}(n,j),
-                    \fun{exp}(n,i)
-                )
+        \fun{vs}(n,i)\defeq\;&\fun{isAx}(\fun{exp}(n,i))\\
+        &+\sum_{j\colon\N}
+          (j<i)
+          \times
+          \Bigl(
+            \sum_{k\colon\N}
+              (k<i)
+              \times
+              \fun{isMP}\bigl(
+                \fun{exp}(n,j),
+                \fun{exp}(n,k),
+                \fun{exp}(n,i)
+              \bigr)
+          \Bigr)\\
+        &+\sum_{j\colon\N}
+          (j<i)
+          \times
+          \fun{isGen}\bigl(
+            \fun{exp}(n,j),
+            \fun{exp}(n,i)
+          \bigr).
     \end{align*}
     The propositional truncation guarantees that the entire expression remains a mere proposition, as a single step could theoretically be justified in multiple ways.
 \end{defn}
 
 \begin{rem}
-    The type $\fun{vs}(n,i)$ needs to be truncated because is not a mere proposition. A dependent sum $\sum_{x\colon A}B(x)$ requires at most one witness $x$ satisfying $B(x)$ to be a mere proposition . Similarly, a coproduct $A+B$ is a mere proposition only if $A$ and $B$ are mutually exclusive mere propositions.
+    The type $\fun{vs}(n,i)$ needs to be truncated because is not a mere proposition. A dependent sum $\sum_AB$ requires at most one witness $x$ satisfying $B(x)$ to be a mere proposition. Similarly, a coproduct $A+B$ is a mere proposition only if $A$ and $B$ are mutually exclusive mere propositions.
     
     In a flattened proof sequence, none of these conditions is guaranteed:
     \begin{enumerate}[-]
@@ -4214,7 +4287,7 @@ To bridge the inductive type family $\fun{Der}$ with the sequential representati
         
         \item A single formula might be justified in multiple ways simultaneously. For instance, an axiom being also derived via Modus Ponens.
     \end{enumerate}
-    Because $\fun{vs}(n,i)$ records the specific indices and rules used, it acts as a type of all valid justification paths rather than a mere truth value. To express the simple property that the step at index $i$ is valid, regardless of how it is justified, we must erase this witness information by applying propositional truncation, yielding the mere proposition $\fun{ValidStep}(n,i)$.
+    Because $\fun{vs}(n,i)$ records the specific rules and prior indices used, it collects all valid justifications rather than acting as a mere truth value. To express only that the step at index~$i$ is valid, we erase this witness information by applying propositional truncation.
 \end{rem}
 
 \begin{thm}
@@ -4234,7 +4307,36 @@ To bridge the inductive type family $\fun{Der}$ with the sequential representati
 \end{thm}
 
 \begin{proof}
-    Proposition~\ref{prop:decidable-rules} and Theorem~\ref{thm:domain-bounded-sums-are-decidable} imply that $\fun{vs}(n,i)$ is a coproduct of decidable types, hence decidable itself. Thus, $\fun{ValidStep(n,i)}$ is decidable as well. Therefore, the conclusion follows from Theorem~\ref{thm:domain-bounded-products-are-decidable}.
+  For fixed $n,i\colon\N$, each summand of $\fun{vs}(n,i)$ is decidable:
+  \begin{itemize}
+    \item $\fun{isAx}(\fun{exp}(n,i))$ is decidable by Theorem~\ref{thm:decidable-rules}.
+    \item For fixed $j\colon\N$, the inner bounded sum
+      \[
+        \sum_{k\colon\N}
+          (k<i)
+          \times
+          \fun{isMP}\bigl(
+            \fun{exp}(n,j),
+            \fun{exp}(n,k),
+            \fun{exp}(n,i)
+          \bigr)
+      \]
+      is decidable by Theorems~\ref{thm:decidable-rules} and~\ref{thm:domain-bounded-sums-are-decidable}; a second application of Theorem~\ref{thm:domain-bounded-sums-are-decidable} shows that the outer bounded sum over~$j$ is decidable.
+    \item The third summand
+      \[
+        \sum_{j\colon\N}
+          (j<i)
+          \times
+          \fun{isGen}\bigl(
+            \fun{exp}(n,j),
+            \fun{exp}(n,i)
+          \bigr)
+      \]
+      is decidable by Theorems~\ref{thm:decidable-rules} and~\ref{thm:domain-bounded-sums-are-decidable}.
+  \end{itemize}
+  Since decidable types are closed under coproducts, $\fun{vs}(n,i)$ is decidable. Since propositional truncation preserves decidability, $\fun{ValidStep}(n,i)\equiv\lVert\fun{vs}(n,i)\rVert$ is decidable as well.
+
+  Finally, $\fun{Proof}(n,m)$ is decidable because it is a Cartesian product of three decidable types (the third one by Theorem~\ref{thm:domain-bounded-products-are-decidable}).
 \end{proof}
 
 \begin{defn}
@@ -4254,7 +4356,7 @@ To bridge the inductive type family $\fun{Der}$ with the sequential representati
 
 By Theorem~\ref{thm:gn-has-decidable-fibers}, there is a decision function
 \[
-    d_{\fun{gn}}\colon\prod_{n\colon\N}
+    \fun d_{\fun{gn}}\colon\prod_{n\colon\N}
         \fun{fib}_{\fun{gn}}(n)
         +
         \neg\fun{fib}_{\fun{gn}}(n)
@@ -4267,9 +4369,9 @@ that enables the following
         \fun{parse}\colon\N&\to\fun{Syntax}+\fun1\\
         n&\mapsto\begin{cases}
             \fun{inl}(s)
-                &\text{if }d_{\fun{gn}}(n)\eq{}\fun{inl}(\dep{s, p}),\\
+                &\text{if }\fun d_{\fun{gn}}(n)\eq{}\fun{inl}(\dep{s, p}),\\
             \fun{inr}(\fstar)
-                &\text{if }d_{\fun{gn}}(n)\eq{}\fun{inr}(\zeta).
+                &\text{if }\fun d_{\fun{gn}}(n)\eq{}\fun{inr}(\zeta).
         \end{cases}
     \end{align*}
 \end{defn}
@@ -4282,7 +4384,7 @@ that enables the following
                 \equiv\fun{inl}(\fun{inl}(s(0))).
         \]    
     
-        \item Consider the evaluation of $\fun{parse}(2^1\cdot5^1)$. The exponent of $2$ is $1$, which expects the pattern $2^1\cdot3^x$ for the variable constructor $\fun{var}(x)$. However, the factorization contains no factor of $3$, violating the rules of the G\"odel numbering. Therefore, the function yields the unit type:
+        \item Consider the evaluation of $\fun{parse}(2^1\cdot5^1)$. The exponent of $2$ is $1$, which expects the pattern $2^1\cdot3^x$ for the variable constructor $\fun{var}(x)$. However, the factorization contains no factor of $3$, violating the rules of the G\"odel numbering. Therefore, the function returns the right injection:
         \[
             \fun{parse}(2^1\cdot5^1)\equiv\fun{inr}(\fstar).
         \]
@@ -4290,23 +4392,23 @@ that enables the following
 \end{xmpls}
 
 \begin{rem}
-     By Proposition~\ref{prop:decidable-rules}, the function $\fun{gn}$ is an embedding, which implies that its fibers are mere propositions. Consequently, recovering a formula~$\varphi$ from its G\"odel number $\gn{\varphi}$ evaluates as follows:
+     By Lemma~\ref{lem:syntactic-fibers-decidable}, the function $\fun{gn}$ is an embedding, which implies that its fibers are mere propositions. Consequently, recovering a formula~$\varphi$ from its G\"odel number $\gn{\varphi}$ evaluates as follows:
     \begin{enumerate}[1.,font=\small]
-        \item The decision $d_{\fun{gn}}$ extracts a witness $\dep{s,p}\colon\fun{fib}_{\fun{gn}}(\gn{\varphi})$, where $s\colon\fun{Syntax}$ and $p\colon\gn{s}\eq{\N}\gn{\varphi}$.
+        \item The decision $\fun d_{\fun{gn}}$ extracts a witness $\dep{s,p}\colon\fun{fib}_{\fun{gn}}(\gn{\varphi})$, where $s\colon\fun{Syntax}$ and $p\colon\gn{s}\eq{\N}\gn{\varphi}$.
     
         \item Because the fiber is a mere proposition, we obtain $\dep{s,p}\eq{}\dep{\fun{inr}(\varphi),\fun{refl}_{\gn{\varphi}}}$.
     
         \item Applying $\fun{ap}_{\pi_1}$ to this equality yields $s\eq{\fun{Syntax}}\fun{inr}(\varphi)$, and the parsing function unambiguously recovers the original syntactic tree, meaning that
         \begin{equation}\label{eq:parse-gn-form}
             \fun{parse}(\gn{\varphi})
-                \eq{\fun{Syntax}}
+                \eq{\fun{Syntax}+\fun1}
                     \fun{inl}(\fun{inr}(\varphi))
         \end{equation}
         Similarly, if $t\colon\fun{Term}$, we have
             \begin{equation}\label{eq:parse-gn-term}
                 \fun{parse}(\gn{t})
-                    \eq{\fun{Syntax}}
-                        \fun{inl}(\fun{inl}(t))
+                    \eq{\fun{Syntax}+\fun1}
+                        \fun{inl}(\fun{inl}(t)).
             \end{equation}
     \end{enumerate}    
 \end{rem}
