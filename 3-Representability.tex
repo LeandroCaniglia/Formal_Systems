@@ -32,39 +32,62 @@ To internalize metatheoretic statements into the formal system of Peano Arithmet
             \equiv\fun{isClosed}(\num n),
     \]
     which is inhabited by the inductive hypothesis.
+    %
+    
 \end{proof}
 
 \begin{lem}\label{lem:num-is-embedding}
  The numeral encoding function is an embedding. Consequently, for any\/ $n,m\colon\N$, we have an equivalence:
  \[
- (\num{n}\eq{\fun{Term}}\num{m}) \simeq (n\eq{\N}m).
+ (\num{n}\eq{\fun{Term}}\num{m}) \simeq (n\eq\Nm).
  \]
 \end{lem}
 
 \begin{proof}
-    We proceed by double induction on $n,m\colon\N$.
-    
-    When $n\equiv0$ and $m\equiv0$, we have the constant map $x\mapsto\fun{refl}_0$. Since $\N$ is also a set, it suffices to construct a map $(\num{n}\eq{\fun{Term}}\num{m})\to(n\eq{\N}m)$. By Theorem~\ref{thm:syntax-are-sets}, $\fun{Term}$ is a set. Since $\N$ is also a set, the map is an equivalence.
-    
-    When $n\equiv0$ and $m\equiv\fun{succ}(m')$, the domain equality type becomes
+    By Theorem~\ref{thm:syntax-are-sets}, $\fun{Term}$ is a set. Since $\N$ is also a set, for all $n,m\colon\N$, the identity types $n\eq\Nm$ and $\num{n}\eq{\fun{Term}}\num{m}$ are mere propositions. Because the action on paths already supplies the map
     \[
-        0\eq{\fun{Term}}s(\num{m'}).
+        \fun{ap}_{\fun{num}}\colon(n\eq\N m)
+        \to
+        (\num{n}\eq{\fun{Term}}\num m),
     \]
-    By Theorem~\ref{thm:constructor-disjointness} this type is inhabited. Since $0\eq\N\fun{succ}(m')$ is also inhabited, both types are equivalent.
-
-    The symmetric case follows similarly.
+    showing that $\fun{ap}_{\fun{num}}$ is an equivalence with inverse equivalence $(\num{n}\eq{\fun{Term}}\num m)\simeq(n\eq\N m)$---reduces to constructing a map
+    \[
+        (\num n\eq{\fun{Term}}\num m)\to(n\eq\N m)
+    \]
+    for all $n,m\colon\N$. We proceed by double induction on $n,m\colon\N$.
     
-    When $n\equiv\fun{succ}(n')$ and $m\equiv\fun{succ}(m')$, Theorem~\ref{thm:constructor-injectivity} yields a map
-    \[
-        g\colon(s(\num{n'})\eq{\fun{Term}}s(\num{m'}))
-            \to(\num{n'}\eq{\fun{Term}}\num{m'}).
-    \]
-    Composing $g$ with the map given by the inductive hypothesis, we obtain a map
-    \[
-        (s(\num{n'})\eq{\fun{Term}}s(\num{m'}))
-            \to(n'\eq\N m').
-    \]
-    Following this with $\fun{ap}_{\fun{succ}}$ constructs a map with target $\fun{succ}(n')\eq{\N}\fun{succ}(m')$. This map is an equivalence because both equality types are sets.
+    \begin{itemize}
+        \item When $n\equiv 0$ and $m\equiv 0$, the required map $(0\eq{\fun{Term}}0)\to(0\eq \N0)$ is given by the constant function $\lambda p.\,\fun{refl}_0$.
+        
+        \item When $n\equiv 0$ and $m\equiv\fun{succ}(m')$, the domain is $0\eq{\fun{Term}}s(\num{m'})$, which is uninhabited by Theorem~\ref{thm:constructor-disjointness}. Composing the resulting negation witness with $\fun{rec}_{\fun0}(0\eq\N\fun{succ}(m'))$ yields a map
+        \[
+            (0\eq{\fun{Term}}s(\num{m'}))
+            \to
+            (0\eq\N\fun{succ}(m')).
+        \]
+        
+        \item The symmetric case $n\equiv\fun{succ}(n')$ and $m\equiv0$ follows similarly from Theorem~\ref{thm:constructor-disjointness} and symmetry of equality.
+        
+        \item When $n\equiv\fun{succ}(n')$ and $m\equiv\fun{succ}(m')$, Theorem~\ref{thm:constructor-injectivity} yields a map
+        \[
+            g\colon(s(\num{n'})\eq{\fun{Term}}s(\num{m'}))
+            \to
+            (\num{n'}\eq{\fun{Term}}\num{m'}).
+        \]
+        Composing $g$ with the map given by the inductive hypothesis produces a map
+        \[
+            (s(\num{n'})\eq{\fun{Term}}s(\num{m'}))
+            \to
+            (n'\eq\N m'),
+        \]
+        and following this with $\fun{ap}_{\fun{succ}}$ yields the required map
+        \[
+            (s(\num{n'})\eq{\fun{Term}}s(\num{m'}))
+            \to
+            (\fun{succ}(n')\eq\N\fun{succ}(m')).
+        \]
+    \end{itemize}
+    Using that $\fun{ap}_{\fun{num}}$ is an equivalence we deduce that $\fun{num}$ is an embedding.
     %
     
 \end{proof}
@@ -79,25 +102,22 @@ To internalize metatheoretic statements into the formal system of Peano Arithmet
 
 \begin{proof}
     We proceed by induction on $n\colon\N$.
-    
-    \textsc{Base case} $n\equiv0$. We must inhabit the type $\fun{Der}(\num0+\num m\doteq \num{0+m})$. Since $0+m\equiv m$ and $\num0\equiv0$, the goal reduces to inhabiting:
+
+    \textsc{Base case} $n\equiv 0$. Since $0+m\equiv m$ and $\num 0\equiv 0$, the goal reduces to inhabiting:
     \[
         \fun{Der}(0+\num m\doteq\num m).
     \]
-    Using Lemma~\ref{lem:universal-instantiation} on $\fun{ax}_{\fun{PA3}}\colon\fun{Der}(\forall x\,(0+x\doteq x))$, we obtain:
+    Because $\num{m}$ is closed (Proposition~\ref{prop:num-gives-closed-terms}), it is free for $x$ in $0+x\doteq x$. Applying Lemma~\ref{lem:universal-instantiation} to $\fun{ax}_{\fun{PA3}}\colon\fun{Der}(\forall x\,(0+x\doteq x))$, we obtain:
     \[
-        \fun{inst}_1(\fun{ax}_{\fun{PA3}},\num{n})\colon
-            \fun{Der}(0+\num m\doteq\num m).
+        \fun{inst}_1(\fun{ax}_{\fun{PA3}},\num{m})\colon
+        \fun{Der}(0+\num m\doteq\num m).
     \]
-    
+
     \textsc{Inductive step} $n\equiv\fun{succ}(n')$. By the inductive hypothesis, we have
     \[
-        d_{\fun{IH}}\colon\fun{Der}(\num{n'}+\num m
-            \doteq\num{n'+m}).
+        d_{\fun{IH}}\colon\fun{Der}(\num{n'}+\num m\doteq\num{n'+m}).
     \]
-    We must inhabit the type $\fun{Der}(\num{\fun{succ}(n')}+\num m\doteq\num{\fun{succ}(n')+m})$.
-    
-    By taking into account that
+    We must inhabit the type $\fun{Der}(\num{\fun{succ}(n')}+\num m\doteq\num{\fun{succ}(n')+m})$. Taking into account that
     \[
         \num{\fun{succ}(k)}\equiv s(\num{k})
         \quad\text{and}\quad
@@ -106,29 +126,37 @@ To internalize metatheoretic statements into the formal system of Peano Arithmet
     the goal becomes:
     \[
         \fun{Der}\bigl(
-            s(\num{n'})+\num m)\doteq s(\num{n'+m}
-        )\bigr).
+            s(\num{n'})+\num m\doteq s(\num{n'+m})
+        \bigr).
     \]
-    Applying $\fun{ax}_{\fun{PA4}}\colon\fun{Der}(\forall x\,\forall y\,(s(x)+y\doteq s(x+y)))$, and Lemmas~\ref{lem:constructor-congruence} and~\ref{lem:transitivity-equality}:
+    Set $u\defeq\num{n'}+\num m$ and $v\defeq\num{n'+m}$, and choose a variable $z\colon\fun{Var}$ occurring in neither $u$ nor $v$. Applying $\fun{ax}_{\fun{Eq2}}$ to the atomic template $\varphi\defeq\bigl(s(u)\doteq s(z)\bigr)$ alongside $\fun{ax}_{\fun{PA4}}$ and Lemma~\ref{lem:transitivity-equality} yields:
     \begin{align*}
         d_1&\colon\fun{Der}\bigl(
-            s(\num{n'})+\num m\doteq s(\num{n'}+\num m)
+            s(\num{n'})+\num m\doteq s(u)
         \bigr)
-            &&;\ \fun{inst}_2(\fun{ax}_{\fun{PA4}}, \num{n'}, \num m)\\
+                &&;\ \fun{inst}_2(\fun{ax}_{\fun{PA4}},\num{n'},\num m)\\
+        e_1&\colon\fun{Der}\bigl(
+            (u\doteq v)\imp\bigl((s(u)\doteq s(u))\imp(s(u)\doteq s(v))\bigr)
+        \bigr)
+                &&;\ \fun{ax}_{\fun{Eq2}}\\
+        e_2&\colon\fun{Der}\bigl(
+            (s(u)\doteq s(u))\imp\bigl((u\doteq v)\imp(s(u)\doteq s(v))\bigr)
+        \bigr)
+                &&;\ \fun{swap}(e_1)\\
+        r_1&\colon\fun{Der}(s(u)\doteq s(u))
+                &&;\ \fun{ax}_{\fun{Eq1}}\\
         d_2&\colon\fun{Der}\bigl(
-            \num{n'}+\num m\doteq\num{n'+m}
-            \imp
-            s(\num{n'}+\num m)\doteq s(\num{n'+m})
+            (u\doteq v)\imp(s(u)\doteq s(v))
         \bigr)
-            &&;\ \text{Lem.~\ref{lem:constructor-congruence}}\\
+                &&;\ \fun{mp}(e_2,r_1)\\
         d_3&\colon\fun{Der}\bigl(
-            s(\num{n'}+\num m)\doteq s(\num{n'+m})
+            s(u)\doteq s(v)
         \bigr)
-            &&;\ \fun{mp}(d_{\fun{IH}}, d_2)\\
+                &&;\ \fun{mp}(d_2,d_{\fun{IH}})\\
         d_4&\colon\fun{Der}\bigl(
-            s(\num{n'})+\num m)\doteq s(\num{n'+m})
+            s(\num{n'})+\num m\doteq s(\num{n'+m})
         \bigr)
-            &&;\ \fun{trans}(d_1,d_3).
+                &&;\ \fun{trans}(d_1,d_3).
     \end{align*}
 \end{proof}
 
@@ -141,14 +169,47 @@ To internalize metatheoretic statements into the formal system of Peano Arithmet
 \end{lem}
 
 \begin{proof}
-    The proof is analogous to that of Lemma~\ref{lem:numeral-addition}, except that the inductive step relies on the derivation of numeral addition.
+    The proof is analogous to that of Lemma~\ref{lem:numeral-addition}, proceeding by induction on $n\colon\N$ via $\fun{ax}_{\fun{PA5}}$ and $\fun{ax}_{\fun{PA6}}$ and applying Lemma~\ref{lem:numeral-addition} in the inductive step.
+    %
+    
 \end{proof}
 
 \begin{defn}\label{defn:inequality}
-    The \textsl{inequality formula} $\varphi_{<}(x,y)$ is defined as:
+    Let
     \[
-        \varphi_{<}(x,y)\equiv\exists z\,(s(z)+x\doteq y).
+        \fun{DistVar}_2
+        \defeq
+        \sum_{x\colon\fun{Var}}\,
+        \sum_{y\colon\fun{Var}}
+        \neg(x\eq{\fun{Var}}y)
     \]
+    be the dependent type of ordered pairs of distinct variables. The \textsl{inequality formula}
+    \[
+        \varphi_{<}\colon\fun{DistVar}_2\to\fun{Form}
+    \]
+    is defined on each $\dep{x,\dep{y,\zeta}}\colon\fun{DistVar}_2$ by setting $z\defeq\fun{fresh}\bigl(\max(x,y)\bigr)$ and
+    \[
+        \varphi_{<}\bigl(\dep{x,\dep{y,\zeta}}\bigr)
+        \defeq
+        \exists z\,(s(z)+x\doteq y).
+    \]
+    By Lemma~\ref{lem:freshness}~a), $\neg(z\eq{\fun{Var}}x)$ and $\neg(z\eq{\fun{Var}}y)$, so $x$, $y$, and $z$ are pairwise distinct. Because $\neg(x\eq{\fun{Var}}y)$ is a mere proposition, we suppress the witness~$\zeta$ and write simply $\varphi_{<}(x,y)$.
+
+    Fixing $\dep{x,\dep{y,\zeta}}\colon\fun{DistVar}_2$ with $z\defeq\fun{fresh}\bigl(\max(x,y)\bigr)$, for any terms $t_1,t_2\colon\fun{Term}$ in which $z$ does not occur free we write $\varphi_{<}(t_1,t_2)$ as shorthand for 
+    \[
+        \exists z\,(s(z)+t_1\doteq t_2).
+    \]
+    Since numerals are closed by Proposition~\ref{prop:num-gives-closed-terms}, Proposition~\ref{prop:substitution-properties}~c), and Lemmas~\ref{lem:term-substitution}~b), \ref{lem:subst-equality}~a), and~\ref{lem:constructor-congruence} yield paths
+    \[
+        \varphi_{<}(x,y)[\num{n}/x][\num{m}/y]
+        \eq{\fun{Form}}
+        \varphi_{<}(\num{n},\num{m})
+        \quad\text{and}\quad
+        \varphi_{<}(x,\num{m})[\num{n}/x]
+        \eq{\fun{Form}}
+        \varphi_{<}(\num{n},\num{m})
+    \]
+    for all $n,m\colon\N$.
 \end{defn}
 
 \begin{thm}[Numeral Bounding]
@@ -169,7 +230,7 @@ To internalize metatheoretic statements into the formal system of Peano Arithmet
 \end{thm}
 
 \begin{proof}
-    We proceed by induction on $m\colon\N$.
+    Assume the bound variable $z$ in $\varphi_<(x,y)$ is chosen distinct from $x$. We proceed by induction on $m\colon\N$.
 
     \textsc{Base case $m\equiv 0$.} In this case \eqref{eq:bound} becomes
     \[
@@ -177,41 +238,39 @@ To internalize metatheoretic statements into the formal system of Peano Arithmet
             \forall x\,(\varphi_{<}(x,0)\imp\neg(0\doteq 0))
         \bigr).
     \]
-    Set $\psi\defeq s(z)+x\doteq 0$, so that $\varphi_{<}(x,0)\equiv\exists z\,\psi$. We first assemble the required unconditional derivations in $\fun{Der}$:
+    Set $\psi\defeq s(z)+x\doteq 0$, so that $\varphi_{<}(x,0)\equiv\exists z\,\psi$. We first assemble the required unconditional derivations in $\fun{Der}$:\footnote{For the definitions of $\fun{repl}_L$ and $\fun{expl}$ see Lemmas~\ref{lem:internal-equality} and~\ref{lem:explosion}.}
     \begin{align*}
         a_1&\colon\fun{Der}\bigl(s(z)+x\doteq s(z+x)\bigr)
-            &&;\ \fun{inst}_2\\
-        a_2&\colon\fun{Der}\bigl(s(z+x)\doteq s(z)+x\bigr)
-            &&;\ \fun{sym}(a_1)\\
+        &&;\ \fun{inst}_2(\fun{ax}_{\fun{PA4}},z,x)\\
         t_1&\colon\fun{Der}\bigl((s(z)+x\doteq 0)\imp(s(z+x)\doteq 0)\bigr)
-            &&;\ \fun{mp}(\fun{trans},a_2)\\
+        &&;\ \fun{mp}(\fun{repl}_L,a_1)\\
         a_3&\colon\fun{Der}\bigl(\neg(s(z+x)\doteq 0)\bigr)
-            &&;\ \fun{inst}_1\\
+        &&;\ \fun{inst}_1(\fun{ax}_{\fun{PA1}},z+x)\\
         e_1&\colon\fun{Der}\bigl((s(z+x)\doteq 0)\imp\neg(0\doteq 0)\bigr)
-            &&;\ \fun{mp}(\fun{expl},a_3).
+        &&;\ \fun{mp}(\fun{expl},a_3).
     \end{align*}
-    Working under the witness assumption $\psi$, we now build a hypothetical derivation of $\neg(0\doteq 0)$ in $\fun{HypDer}(\psi,\dummy)$:
+    Working under the witness assumption $\psi$, we obtain:
     \begin{align*}
-        h_0&\colon\fun{HypDer}(\psi,s(z)+x\doteq0)
-            &&;\ \fun{hyp\_assum}\\
+        h_0&\colon\fun{HypDer}(\psi,s(z)+x\doteq 0)
+        &&;\ \fun{hyp\_assum}\\
         h_1&\colon\fun{HypDer}\bigl(
-            \psi,(s(z)+x\doteq0)\imp(s(z+x)\doteq0)
+            \psi,(s(z)+x\doteq 0)\imp(s(z+x)\doteq 0)
         \bigr)
-            &&;\ \fun{hyp\_ax}(t_1)\\
+        &&;\ \fun{hyp\_ax}(t_1)\\
         h_2&\colon\fun{HypDer}\bigl(
-            \psi,s(z+x)\doteq0
+            \psi,s(z+x)\doteq 0
         \bigr)
-            &&;\ \fun{hyp\_mp}(h_1,h_0)\\
+        &&;\ \fun{hyp\_mp}(h_1,h_0)\\
         h_3&\colon\fun{HypDer}\bigl(
-            \psi,(s(z+x)\doteq0)\imp\neg(0\doteq0)
+            \psi,(s(z+x)\doteq 0)\imp\neg(0\doteq 0)
         \bigr)
-            &&;\ \fun{hyp\_ax}(e_1)\\
+        &&;\ \fun{hyp\_ax}(e_1)\\
         h_4&\colon\fun{HypDer}\bigl(
-            \psi,\neg(0\doteq0)
+            \psi,\neg(0\doteq 0)
         \bigr)
-            &&;\ \fun{hyp\_mp}(h_3,h_2).
+        &&;\ \fun{hyp\_mp}(h_3,h_2).
     \end{align*}
-    Given a trivial witness $\zeta\colon\neg\fun{FV}(\neg(0\doteq0))(z)$, we discharge the existential assumption back into $\fun{Der}$ and generalize over $x$:
+    Given the trivial witness $\zeta\colon\neg\fun{FV}(\neg(0\doteq 0))(z)$, we discharge the existential assumption back into $\fun{Der}$ and generalize over $x$:
     \begin{align*}
         d_1&\colon\fun{Der}\Bigl(
             \explain[\varphi_{<}(x,0)]{
@@ -220,17 +279,20 @@ To internalize metatheoretic statements into the formal system of Peano Arithmet
             \imp
             \neg(0\doteq 0)
         \Bigr)
-            &&;\ \fun{discharge}_\exists(h_4,\zeta)\\
+        &&;\ \fun{discharge}_\exists(h_4,\zeta)\\
         d_2&\colon\fun{Der}\bigl(
             \forall x\,(\varphi_{<}(x,0)\imp\neg(0\doteq 0))
         \bigr)
-            &&;\ \fun{gen}(d_1,x).
-    \end{align*}    
-    
+        &&;\ \fun{gen}(d_1,x).
+    \end{align*}
+
     \textsc{Inductive step $m\equiv\fun{succ}(m')$.} Assume the inductive hypothesis
     \[
         \fun{ih}\colon\fun{Der}\bigl(
-            \forall x\,(\varphi_{<}(x,\num{m'})\imp\fun{Bound}(x,m'))
+            \forall x\,
+            (\varphi_{<}(x,\num{m'})
+            \imp
+            \fun{Bound}(x,m'))
         \bigr).
     \]
     Since $\num{\fun{succ}(m')}\equiv s(\num{m'})$, we must inhabit
@@ -241,69 +303,67 @@ To internalize metatheoretic statements into the formal system of Peano Arithmet
     \]
     To keep the notation compact, set
     \begin{align*}
-        B'&\defeq\fun{Bound}(x,m'),\\
+        B'&\defeq\fun{Bound}(x,m'), &
         B&\defeq\fun{Bound}(x,\fun{succ}(m'))\equiv B'\lor(x\doteq\num{m'}),\\
-        \psi&\defeq s(z)+x\doteq s(\num{m'}),\\
+        \psi&\defeq s(z)+x\doteq s(\num{m'}), &
         \gamma&\defeq(z+x\doteq\num{m'})\imp B.
     \end{align*}
     In particular, $\varphi_{<}(x,s(\num{m'}))\equiv\exists z\,\psi$.
-    
-    Choose the variable $w\colon\fun{Var}$ distinct from both $x$ and $z$, and fix two witnesses $\zeta_z\colon\neg\fun{FV}(B)(z)$ and $\zeta_w\colon\neg\fun{FV}(\gamma)(w)$.
 
-    Using Lemma~\ref{lem:cong-add}, we deduce
+    Choose a variable $w\colon\fun{Var}$ distinct from both $x$ and $z$. Since $z$ and $w$ are distinct from $x$ and numerals are closed (Proposition~\ref{prop:num-gives-closed-terms}), we have witnesses $\zeta_z\colon\neg\fun{FV}(B)(z)$ and $\zeta_w\colon\neg\fun{FV}(\gamma)(w)$.
+
+    Using $\fun{ax}_{\fun{PA4}}$, $\fun{ax}_{\fun{PA2}}$, and Lemma~\ref{lem:internal-equality}, we deduce
     \begin{align*}
         a_1&\colon\fun{Der}\bigl(s(z)+x\doteq s(z+x)\bigr)
-            &&;\ \fun{inst}_2\\
-        a_2&\colon\fun{Der}\bigl(s(z+x)\doteq s(z)+x\bigr)
-            &&;\ \fun{sym}(a_1)\\
+        &&;\ \fun{inst}_2(\fun{ax}_{\fun{PA4}},z,x)\\
         t_1&\colon\fun{Der}\bigl(\psi\imp(s(z+x)\doteq s(\num{m'}))\bigr)
-            &&;\ \fun{mp}(\fun{trans},a_2)\\
+        &&;\ \fun{mp}(\fun{repl}_L,a_1)\\
         j_1&\colon\fun{Der}\bigl((s(z+x)\doteq s(\num{m'}))\imp(z+x\doteq\num{m'})\bigr)
-            &&;\ \fun{inst}_2\\
+        &&;\ \fun{inst}_2(\fun{ax}_{\fun{PA2}},z+x,\num{m'})\\
         r&\colon\fun{Der}\bigl(\psi\imp(z+x\doteq\num{m'})\bigr)
-            &&;\ \fun{trans}_{\imp}(t_1,j_1).
+        &&;\ \fun{trans}_{\imp}(t_1,j_1).
     \end{align*}
     Next, we derive $\gamma$ by splitting on $z$ via Lemma~\ref{lem:predecesor}.
 
-    \textbf{Case $z\doteq0$.}
+    \textbf{Case $z\doteq 0$.} Applying Lemma~\ref{lem:cong-add} and $\fun{ax}_{\fun{PA3}}$,
     \begin{align*}
         k_1&\colon\fun{Der}\bigl(
             (z\doteq 0)\imp(z+x\doteq 0+x)
         \bigr)
-            &&;\ \fun{cong}_+\\
+        &&;\ \fun{cong}_+\\
         k_2&\colon\fun{Der}(0+x\doteq x)
-            &&;\ \fun{inst}_1(\fun{ax}_{\fun{PA3}})\\
+        &&;\ \fun{inst}_1(\fun{ax}_{\fun{PA3}},x)\\
         k_3&\colon\fun{Der}\bigl(
             (z+x\doteq 0+x)\imp(z+x\doteq x)
         \bigr)
-            &&;\ \fun{mp}(\fun{repl}_R,k_2)\\
+        &&;\ \fun{mp}(\fun{repl}_R,k_2)\\
         k_4&\colon\fun{Der}\bigl(
             (z\doteq 0)\imp(z+x\doteq x)
         \bigr)
-            &&;\ \fun{trans}_{\imp}(k_1,k_3)\\
+        &&;\ \fun{trans}_{\imp}(k_1,k_3)\\
         k_5&\colon\fun{Der}\bigl(
             (z\doteq 0)
             \imp
             ((z+x\doteq\num{m'})\imp(x\doteq\num{m'}))
         \bigr)
-            &&;\ \fun{trans}_{\imp}(k_4,\fun{repl}_L)\\
+        &&;\ \fun{trans}_{\imp}(k_4,\fun{repl}_L)\\
         i_2&\colon\fun{Der}\bigl(
             (x\doteq\num{m'})\imp B
         \bigr)
-            &&;\ \fun{ax}_{\fun{L1}}\\
+        &&;\ \fun{ax}_{\fun{L1}}\\
         p_1&\colon\fun{Der}\bigl(
             ((z+x\doteq\num{m'})\imp(x\doteq\num{m'}))
             \imp
             \gamma
         \bigr)
-            &&;\ \fun{mp}(\fun{pref},i_2)\\
+        &&;\ \fun{mp}(\fun{pref},i_2)\\
         c_1&\colon\fun{Der}\bigl(
             (z\doteq 0)\imp\gamma
         \bigr)
-            &&;\ \fun{trans}_{\imp}(k_5,p_1).
+        &&;\ \fun{trans}_{\imp}(k_5,p_1).
     \end{align*}
 
-    \textbf{Case} $\exists w\,(z\doteq s(w))$. 
+    \textbf{Case} $\exists w\,(z\doteq s(w))$. We proceed in several steps:
 
     Step 1:
     \begin{align*}
@@ -314,53 +374,53 @@ To internalize metatheoretic statements into the formal system of Peano Arithmet
             \imp
             \forall z\,\neg(s(z)+x\doteq\num{m'})
         \bigr)
-            &&;\ \fun{dne}\\
+        &&;\ \fun{dne}\\
         e_1&\colon\fun{Der}\bigl(
             \forall z\,\neg(s(z)+x\doteq\num{m'})
             \imp
             \neg(s(w)+x\doteq\num{m'})
         \bigr)
-            &&;\ \fun{ax}_{\fun{L4}}\\
+        &&;\ \fun{ax}_{\fun{L4}}\\
         e_2&\colon\fun{Der}\bigl(
             \neg\varphi_<(x,\num{m'})
             \imp
             \neg(s(w)+x\doteq\num{m'})
         \bigr)
-            &&;\ \fun{trans}_{\imp}\\
+        &&;\ \fun{trans}_{\imp}(e_0,e_1)\\
         e_3&\colon\fun{Der}\bigl(
             (
                 \neg\varphi_<(x,\num{m'})
                 \imp
                 \neg(s(w)+x\doteq\num{m'})
             )\\
-            &\quad\quad\quad\imp
+        &\qquad\imp
             (
                 (s(w)+x\doteq\num{m'})
                 \imp
                 \varphi_<(x,\num{m'})
             )
         \bigr)
-            &&;\ \fun{ax}_{\fun{L3}}\\
+        &&;\ \fun{ax}_{\fun{L3}}\\
         e_4&\colon\fun{Der}\bigl(
             (s(w)+x\doteq\num{m'})\imp\varphi_<(x,\num{m'})
         \bigr)
-            &&;\ \fun{mp}(e_2,e_3).
+        &&;\ \fun{mp}(e_3,e_2).
     \end{align*}
-    
-    Step 2:
+
+    Step 2 (using Proposition~\ref{prop:substitution-properties}~a) to transport $\fun{inst}_1(\fun{ih},x)$):
     \begin{align*}
         q_1&\colon\fun{Der}\bigl(
             \varphi_<(x,\num{m'})\imp B'
         \bigr)
-            &&;\ \fun{inst}_1(\fun{ih})\\
+        &&;\ \fun{inst}_1(\fun{ih},x)\\
         q_2&\colon\fun{Der}\bigl(
             (s(w)+x\doteq\num{m'})\imp B'
         \bigr)
-            &&;\ \fun{trans}_{\imp}(e_4,q_1)\\
+        &&;\ \fun{trans}_{\imp}(e_4,q_1)\\
         i_0&\colon\fun{Der}\bigl(
             \neg B'\imp(B'\imp(x\doteq\num{m'}))
         \bigr)
-            &&;\ \fun{expl}\\
+        &&;\ \fun{expl}\\
         i_1&\colon\fun{Der}\bigl(
             B'\imp(
                 \explain[B]{
@@ -368,53 +428,53 @@ To internalize metatheoretic statements into the formal system of Peano Arithmet
                 }
             )
         \bigr)
-            &&;\ \fun{swap}\\
+        &&;\ \fun{swap}(i_0)\\
         q_3&\colon\fun{Der}\bigl(
             (s(w)+x\doteq\num{m'})\imp B
         \bigr)
-            &&;\ \fun{trans}_{\imp}.
+        &&;\ \fun{trans}_{\imp}(q_2,i_1).
     \end{align*}
-    
+
     Step 3:
     \begin{align*}
-        p_1&\colon\fun{Der}\bigl(
+        p_1'&\colon\fun{Der}\bigl(
             ((s(w)+x\doteq\num{m'})\imp B)\\
-            &\qquad\imp(
+        &\qquad\imp(
                 (
                     (z+x\doteq\num{m'})
                     \imp
                     (s(w)+x\doteq\num{m'})
                 )\\
-                &\quad\quad\quad\quad\quad\imp(
+        &\qquad\qquad\imp(
                     \explain[\gamma]{
                         (z+x\doteq\num{m'})\imp B
                     }
                 )
             )
         \bigr)
-            &&;\ \fun{pref}\\
+        &&;\ \fun{pref}\\
         p_2&\colon\fun{Der}\bigl(
             ((z+x\doteq\num{m'})\imp(s(w)+x\doteq\num{m'}))
             \imp
             \gamma
         \bigr)
-            &&;\ \fun{mp}(q_3,p_1).
+        &&;\ \fun{mp}(p_1',q_3).
     \end{align*}
-    
+
     Step 4: Set $\psi_w\defeq(z\doteq s(w))$.
     \begin{align*}
         m_1&\colon\fun{Der}\bigl(
             \psi_w\imp(z+x\doteq s(w)+x)
         \bigr)
-            &&;\ \fun{cong}_+\\
+        &&;\ \fun{cong}_+\\
         m_2&\colon\fun{Der}\bigl(
             (z+x\doteq s(w)+x)\\
-            &\qquad\imp(
+        &\qquad\imp(
                 (z+x\doteq\num{m'})
                 \imp(s(w)+x\doteq\num{m'})
             )
         \bigr)
-            &&;\ \fun{repl}_L\\
+        &&;\ \fun{repl}_L\\
         m_3&\colon\fun{Der}\bigl(
             \psi_w
             \imp(
@@ -423,116 +483,57 @@ To internalize metatheoretic statements into the formal system of Peano Arithmet
                 (s(w)+x\doteq\num{m'})
             )
         \bigr)
-            &&;\ \fun{trans}_{\imp}(m_1,m_2)\\
+        &&;\ \fun{trans}_{\imp}(m_1,m_2)\\
         m_4&\colon\fun{Der}(\psi_w\imp\gamma)
-            &&;\ \fun{trans}_{\imp}(m_3,p_2).
+        &&;\ \fun{trans}_{\imp}(m_3,p_2).
     \end{align*}
 
-    Step 5:
+    Step 5: Because $\zeta_w\colon\neg\fun{FV}(\gamma)(w)$, Lemma~\ref{lem:existential-elimination} applies directly to $m_4$:
     \begin{align*}
-        h_{w0}&\colon\fun{HypDer}(\psi_w,\psi_w)
-            &&;\ \fun{hyp\_assum}\\
-        h_{w1}&\colon\fun{HypDer}(\psi_w,\psi_w\imp\gamma)
-            &&;\ \fun{hyp\_ax}(m_4)\\
-        h_{w2}&\colon\fun{HypDer}(\psi_w,\gamma)
-            &&;\ \fun{hyp\_mp}(h_{w0},h_{w1})\\
         c_2&\colon\fun{Der}\bigl(
             \exists w\,(z\doteq s(w))\imp\gamma
         \bigr)
-            &&;\ \fun{discharge}_\exists(h_{w2},\zeta_w).
+        &&;\ \fun{exists\_elim}(m_4).
     \end{align*}
 
-    Step 6: Using Lemma~\ref{lem:elim-or}, we obtain
+    Step 6: Using Lemmas~\ref{lem:predecesor} and~\ref{lem:elim-or} (and transporting $\fun{inst}_1(u_0,z)$ via Proposition~\ref{prop:substitution-properties}~a)), we obtain
     \begin{align*}
         u_0&\colon\fun{Der}\Bigl(
             \forall z\,\bigl(z\doteq 0\lor\exists w\,(z\doteq s(w))\bigr)
         \Bigr)
-            &&;\ \text{Lem.~\ref{lem:predecesor}}\\
+        &&;\ \text{Lem.~\ref{lem:predecesor}}\\
         u&\colon\fun{Der}\bigl(
             z\doteq 0\lor\exists w\,(z\doteq s(w))
         \bigr)
-            &&;\ \fun{inst}_1(u_0)\\
+        &&;\ \fun{inst}_1(u_0,z)\\
         c&\colon\fun{Der}\Bigl(
             \explain[\gamma]{(z+x\doteq\num{m'})\imp B}
         \Bigr)
-            &&;\ \fun{elim}_\lor(u,c_1,c_2)\\
+        &&;\ \fun{elim}_\lor(u,c_1,c_2)\\
         d_0&\colon\fun{Der}(\psi\imp B)
-            &&;\ \fun{trans}_{\imp}(r,c).
+        &&;\ \fun{trans}_{\imp}(r,c).
     \end{align*}
 
-    Step 7:
+    Step 7: Because $\zeta_z\colon\neg\fun{FV}(B)(z)$, applying Lemma~\ref{lem:existential-elimination} to $d_0$ and generalizing over $x$ yields
     \begin{align*}
-        h_0&\colon\fun{HypDer}(\psi,\psi)
-            &&;\ \fun{hyp\_assum}\\
-        h_1&\colon\fun{HypDer}(\psi,\psi\imp B)
-            &&;\ \fun{hyp\_ax}(d_0)\\
-        h_2&\colon\fun{HypDer}(\psi,B)
-            &&;\ \fun{hyp\_mp}(h_0,h_1)\\
-        d_1&\colon\fun{Der}(
+        d_1&\colon\fun{Der}\bigl(
             \explain[\varphi_{<}(x,s(\num{m'}))]{
                 \exists z\,\psi
             }
             \imp
             B
-        )
-            &&;\ \fun{discharge}_\exists(h_2,\zeta_z)\\
+        \bigr)
+        &&;\ \fun{exists\_elim}(d_0)\\
         d_2&\colon\fun{Der}\bigl(
             \forall x\,(\varphi_{<}(x,s(\num{m'}))\imp B)
         \bigr)
-            &&;\ \fun{gen}(d_1,x).
+        &&;\ \fun{gen}(d_1,x).
     \end{align*}
 \end{proof}
 
-\begin{thm}
-    \label{thm:representability-inequality}
-    For any natural numbers\/ $n,m\colon\N$, the strict inequality relation is representable in Peano Arithmetic. Formally, there are functions:
-    \begin{align*}
-        \fun{rep}_{<}^+ &\colon (n < m) \to \fun{Der}(\varphi_<(\num{n}, \num{m}))\\
-        \fun{rep}_{<}^- &\colon \neg(n < m) \to \fun{Der}(\neg\varphi_<(\num{n}, \num{m}))
-    \end{align*}
-    where\/ $\varphi_<(x,y) \equiv \exists z\,(x + s(z) \doteq y)$.
-\end{thm}
-
-\begin{proof}
-    For the positive condition, assume we have a proof $p\colon n < m$. By the definition of strict inequality in the metatheory, there exists $k\colon\N$ such that $n + \fun{succ}(k) \equiv m$. By Lemma~\ref{lem:numeral-addition} (Numeral Addition), we have an inhabited derivation:
-    \[
-        d_1\colon\fun{Der}(\num{n} + \num{\fun{succ}(k)} \doteq \num{n + \fun{succ}(k)}).
-    \]
-    Since $n + \fun{succ}(k) \equiv m$ and $\num{\fun{succ}(k)} \equiv s(\num{k})$, this is definitionally:
-    \[
-        d_1\colon\fun{Der}(\num{n} + s(\num{k}) \doteq \num{m}).
-    \]
-    Applying the logical rule of existential introduction (which is admissible in our metatheory for the abbreviation $\exists$) with the witness term $\num{k}$, we obtain:
-    \[
-        \fun{rep}_{<}^+(p)\colon\fun{Der}(\exists z\,(\num{n} + s(z) \doteq \num{m})),
-    \]
-    which is exactly the type $\fun{Der}(\varphi_<(\num{n}, \num{m}))$.
-
-    For the negative condition, assume a metatheoretic proof $q\colon \neg(n < m)$, which implies $m \le n$. We must inhabit the type $\fun{Der}(\neg\varphi_<(\num{n}, \num{m}))$. 
-    By Lemma~\ref{thm:numeral-bounding} (Bounding of Numerals), we have an instantiated derivation:
-    \[
-        d_2\colon\fun{Der}(\varphi_<(\num{n}, \num{m}) \imp \fun{Bound}(\num{n}, m)).
-    \]
-    Recall that $\fun{Bound}(\num{n}, m)$ expands to the finite disjunction $\num{n} \doteq \num{0} \lor \dots \lor \num{n} \doteq \num{m-1}$.
-    Because $m \le n$, the metatheoretic natural number $n$ is distinct from all $i < m$. By the previously established representability of equality, Peano Arithmetic formally refutes each disjunct:
-    \[
-        d_{3,i}\colon\fun{Der}(\neg(\num{n} \doteq \num{i})) \quad \text{for all } i < m.
-    \]
-    Through iterated application of the propositional rule for disjunctive syllogism, these refutations collectively derive the negation of the bound:
-    \[
-        d_4\colon\fun{Der}(\neg\fun{Bound}(\num{n}, m)).
-    \]
-    Finally, applying the admissible rule of Modus Tollens to $d_2$ and $d_4$ yields the desired derivation:
-    \[
-        \fun{rep}_{<}^-(q)\colon\fun{Der}(\neg\varphi_<(\num{n}, \num{m})).
-    \]
-\end{proof}
-
-
-
+\needspace{3\baselineskip}
 \section{Consistency}
-
-\begin{defns}\ 
+\begin{defns}\label{defn:evalT-evalF}\ 
     \begin{enumerate}[-]
         \item The \textsl{environment} type is $\fun{Env}\defeq\fun{Var}\to\N$.
     
@@ -554,24 +555,39 @@ To internalize metatheoretic statements into the formal system of Peano Arithmet
         \item The \textsl{formula interpretation} $\fun{evalF}\colon\fun{Form}\to\fun{Env}\to\fun{Prop}_\univ$ is defined by structural induction on $\fun{Form}$:
         \begin{align*}
             &\fun{evalF}(t_1\doteq t_2,\rho) 
-                \defeq \fun{evalT}(t_1, \rho) \eq{\N} \fun{evalT}(t_2, \rho)\\
-            &\fun{evalF}(\neg\varphi, \rho) 
-                \defeq \neg\fun{evalF}(\varphi, \rho)\\
-            &\fun{evalF}(\varphi\imp\psi, \rho) 
-                \defeq \fun{evalF}(\varphi, \rho) \to \fun{evalF}(\psi, \rho)\\
-            &\fun{evalF}(\forall x\,\varphi, \rho) 
-                \defeq \prod_{n\colon\N} \fun{evalF}(\varphi, \rho[n/x])
+                \defeq
+                    \fun{evalT}(t_1,\rho)
+                    \eq\N
+                    \fun{evalT}(t_2,\rho)\\
+            &\fun{evalF}(\neg\varphi,\rho) 
+                \defeq
+                    \neg\fun{evalF}(\varphi,\rho)\\
+            &\fun{evalF}(\varphi\imp\psi,\rho) 
+                \defeq
+                    \fun{evalF}(\varphi,\rho)
+                    \to
+                    \fun{evalF}(\psi,\rho)\\
+            &\fun{evalF}(\forall x\,\varphi,\rho) 
+                \defeq
+                    \prod_{n\colon\N}
+                        \fun{evalF}(\varphi,\rho[n/x])
         \end{align*}
         where $\rho[n/x]$ denotes the environment $\rho$ modified so that $x$ maps to $n$, i.e.,
         \[
-            \rho[n/x](y)\defeq\fun{rec}_{
-                (y\eq{\fun{Var}}x)+\neg(y\eq{\fun{Var}}x)
+            \rho[n/x](y)
+            \defeq
+            \fun{rec}_{
+                (y\eq{\fun{Var}}x)
+                +
+                \neg(y\eq{\fun{Var}}x)
             }\bigl(
-                \lambda p.\,n, 
-                \lambda\zeta.\,\rho(y)
-            \bigr)(d(y,x))
+                \N,
+                \lambda p.\,n,
+                \lambda\zeta.\,\rho(y),
+                \fun d_{\fun{Var}}(y,x)
+            \bigr)
         \]
-        for the decidability witness $d(y,x)\colon(y\eq{\fun{Var}}x)+\neg(y\eq{\fun{Var}}x)$.
+        for the decidability witness $\fun d_{\fun{Var}}\colon(y\eq{\fun{Var}}x)+\neg(y\eq{\fun{Var}}x)$.
     \end{enumerate}
 \end{defns}
 
@@ -598,6 +614,731 @@ The following proposition proves that $\fun{evalF}$ is well-defined.
     \end{itemize}
 \end{proof}
 
+\begin{rem}
+    The interpretations $\fun{evalT}$ and $\fun{evalF}$ evaluate the syntax of Peano Arithmetic in the \textsl{standard model} $(\N,0,\fun{succ},+,{}\cdot{})$, whose domain is the metatheoretic type of natural numbers equipped with its actual zero, successor, addition, and multiplication operations. A formula $\varphi\colon\fun{Form}$ is said to be \textsl{true in the standard model} if it holds under every variable assignment, that is, if the type
+    \[
+        \prod_{\rho\colon\fun{Env}}\fun{evalF}(\varphi,\rho)
+    \]
+    is inhabited.
+\end{rem}
+
+\begin{lem}[Double-Negation Stability of $\fun{evalF}$]
+    \label{lem:evalf-dn-stable}
+    For any formula\/ $\varphi\colon\fun{Form}$ and environment\/ $\rho\colon\fun{Env}$, the type\/ $\fun{evalF}(\varphi,\rho)$ is double-negation stable. Formally, the following type is inhabited:
+    \[
+        \prod_{\varphi\colon\fun{Form}}\;
+        \prod_{\rho\colon\fun{Env}}
+            \neg\neg\fun{evalF}(\varphi,\rho)
+            \to
+            \fun{evalF}(\varphi,\rho).
+    \]
+\end{lem}
+
+\begin{proof}
+    We proceed by structural induction on $\varphi\colon\fun{Form}$ with motive
+    \[
+        P(\varphi)
+        \defeq
+        \prod_{\rho\colon\fun{Env}}\;
+        \bigl(
+            \neg\neg\fun{evalF}(\varphi,\rho)
+            \to
+            \fun{evalF}(\varphi,\rho)
+        \bigr).
+    \]
+    \begin{itemize}
+        \item \textsc{Case} $t_1\doteq t_2$. Fix $\rho\colon\fun{Env}$ and set $A\defeq\bigl(\fun{evalT}(t_1,\rho)\eq\N\fun{evalT}(t_2,\rho)\bigr)$. Because equality on $\N$ is decidable, we have a map $\neg\neg A\to A$.
+
+        \item \textsc{Case} $\neg\psi$. Fix $\rho\colon\fun{Env}$. Recall that (1)~given any type $A$, there is always a map $A\to\neg\neg A$, and~(2)~every map $A\to B$ yields a map $\neg B\to\neg A$. Setting $A\defeq\fun{evalF}(\psi,\rho)$ and applying~(2) to the map $A\to\neg\neg A$ provided by~(1) yields a map $\neg\neg\neg A\to\neg A$, which is definitionally
+        \[
+            \neg\neg\fun{evalF}(\neg\psi,\rho)
+            \to
+            \fun{evalF}(\neg\psi,\rho).
+        \]
+
+        \item \textsc{Case} $\psi_1\imp\psi_2$. Fix $\rho\colon\fun{Env}$. We must define a map
+        \[
+            \neg\neg\bigl(
+                \fun{evalF}(\psi_1,\rho)
+                \to
+                \fun{evalF}(\psi_2,\rho)
+            \bigr)
+            \to
+            \bigl(
+                \fun{evalF}(\psi_1,\rho)
+                \to
+                \fun{evalF}(\psi_2,\rho)
+            \bigr).
+        \]
+        Fix
+        $
+            u\colon\neg\neg\bigl(
+                \fun{evalF}(\psi_1,\rho)
+                \to
+                \fun{evalF}(\psi_2,\rho)
+            \bigr)
+        $
+        and $a\colon\fun{evalF}(\psi_1,\rho)$. From them we must produce an inhabitant of $\fun{evalF}(\psi_2,\rho)$.
+
+        Since the inductive hypothesis for $\psi_2$ yields a map
+        \[
+            s_2\colon\neg\neg\fun{evalF}(\psi_2,\rho)
+            \to
+            \fun{evalF}(\psi_2,\rho),
+        \]
+        it suffices to construct an inhabitant of $\neg\neg\fun{evalF}(\psi_2,\rho)$.
+
+        For each $\zeta\colon\neg\fun{evalF}(\psi_2,\rho)$, consider
+        \begin{align*}
+            e_\zeta\colon\bigl(
+                \fun{evalF}(\psi_1,\rho)
+                \to
+                \fun{evalF}(\psi_2,\rho)
+            \bigr)
+                &\to\fun0\\
+            f&\mapsto\zeta(f(a)).
+        \end{align*}
+        Then $u(e_\zeta)\colon\fun0$, so we can define
+        \begin{align*}
+            d\colon\neg\fun{evalF}(\psi_2,\rho)&\to\fun0\\
+            \zeta&\mapsto u(e_\zeta),
+        \end{align*}
+        which inhabits $\neg\neg\fun{evalF}(\psi_2,\rho)$. Thus, $s_2(d)$ is the required inhabitant of $\fun{evalF}(\psi_2,\rho)$.
+
+        \item \textsc{Case} $\forall x\,\psi$. Fix $\rho\colon\fun{Env}$. We must define a map
+        \[
+            \neg\neg\Bigl(
+                \prod_{n\colon\N}
+                    \fun{evalF}(\psi,\rho[n/x])
+            \Bigr)
+            \to
+            \prod_{n\colon\N}
+                \fun{evalF}(\psi,\rho[n/x]).
+        \]
+        For every $n\colon\N$, the inductive hypothesis for $\psi$ evaluated at $\rho[n/x]$ supplies a map
+        \[
+            s_n\colon\neg\neg\fun{evalF}(\psi,\rho[n/x])
+            \to
+            \fun{evalF}(\psi,\rho[n/x]).
+        \]
+        Fix
+        \[
+            u\colon\neg\neg\Bigl(
+                \prod_{n\colon\N}
+                    \fun{evalF}(\psi,\rho[n/x])
+            \Bigr)
+            \quad\text{and}\quad
+            k\colon\N.
+        \]
+        For each $\zeta\colon\neg\fun{evalF}(\psi,\rho[k/x])$, consider
+        \begin{align*}
+            e_\zeta\colon\Bigl(
+                \prod_{n\colon\N}
+                    \fun{evalF}(\psi,\rho[n/x])
+            \Bigr)
+                &\to\fun0\\
+            f&\mapsto\zeta(f(k)).
+        \end{align*}
+        Then $u(e_\zeta)\colon\fun0$, so we can define
+        \begin{align*}
+            d\colon
+                \neg\fun{evalF}(\psi,\rho[k/x])
+                &\to
+                \fun0\\
+            \zeta&\mapsto u(e_\zeta).
+        \end{align*}
+        Thus, $s_k(d)$ is the required inhabitant of $\fun{evalF}(\psi,\rho[k/x])$.
+    \end{itemize}
+\end{proof}
+
+\begin{lem}[Environment Coincidence]\label{lem:eval-coincidence}
+    Let\/ $\rho_1,\rho_2\colon\fun{Env}$ be environments.
+    \begin{enumerate}[a),font=\upshape]
+        \item For any term\/ $t\colon\fun{Term}$, if\/ $\rho_1(y)\eq\N\rho_2(y)$ for every variable\/ $y\colon\fun{Var}$ satisfying\/ $\fun{FV}(t)(y)$, i.e., there is a map
+        \begin{align*}
+            \prod_{y\colon\fun{Var}}
+                \fun{FV}(t)(y)
+                \to
+                \rho_1(y)\eq\N\rho_2(y),
+        \end{align*}
+        then
+        \[
+            \fun{evalT}(t,\rho_1)\eq\N\fun{evalT}(t,\rho_2).
+        \]
+
+        \item For any formula\/ $\varphi\colon\fun{Form}$, if\/ $\rho_1(y)\eq\N\rho_2(y)$ for every variable\/ $y\colon\fun{Var}$ satisfying\/ $\fun{FV}(\varphi)(y)$, i.e., there is a map
+        \begin{align*}
+            \prod_{y\colon\fun{Var}}
+                \fun{FV}(\varphi)(y)
+                \to
+                \rho_1(y)\eq\N\rho_2(y),
+        \end{align*}
+        then there is an equivalence
+        \[
+            \fun{evalF}(\varphi,\rho_1)\simeq\fun{evalF}(\varphi,\rho_2).
+        \]
+    \end{enumerate}
+\end{lem}
+
+\begin{proof}\ 
+    \begin{enumerate}[a),font=\upshape]
+        \item We proceed by structural induction on $t\colon\fun{Term}$ with motive
+        \[
+            \Bigl(
+                \prod_{y\colon\fun{Var}}
+                \fun{FV}(t)(y)\to\rho_1(y)\eq\N\rho_2(y)
+            \Bigr)
+            \to
+            \fun{evalT}(t,\rho_1)
+            \eq\N
+            \fun{evalT}(t,\rho_2).
+        \]
+        \begin{itemize}
+            \item \textsc{Case} $\fun{var}(x)$. Here we must define a map
+            \[
+                \Bigl(\!
+                    \prod_{y\colon\fun{Var}}\!
+                        (y\eq{\fun{Var}}x)
+                        \to
+                        \rho_1(y)\eq\N\rho_2(y)
+                \Bigr)
+                \to
+                \fun{evalT}(x,\rho_1)
+                \eq\N
+                \fun{evalT}(x,\rho_2).
+            \]
+            Given $h$ in the domain type, we have
+            \[
+                h(x)(\fun{refl}_x)\colon
+                    \rho_1(x)\eq\N\rho_2(x),
+            \]
+            which is definitionally $\fun{evalT}(x,\rho_1)\eq\N\fun{evalT}(x,\rho_2)$.
+
+            \item \textsc{Case} $0$. Both sides of the target equality reduce definitionally to $0$, so the constant map $\lambda h.\,\fun{refl}_0$ fulfills the requirement.
+
+            \item \textsc{Case} $s(t')$. Given a witness $h$ for $s(t')$, since $\fun{FV}(s(t'))\equiv\fun{FV}(t')$, the induction hypothesis applied to $h$ yields a path
+            \[
+                p\colon\fun{evalT}(t',\rho_1)
+                \eq\N
+                \fun{evalT}(t',\rho_2),
+            \]
+            and $\fun{ap}_{\fun{succ}}(p)$ gives the required path.
+
+            \item \textsc{Case} $t_1+t_2$. Let
+            \[
+                h\colon\prod_{y\colon\fun{Var}}
+                \lVert\fun{FV}(t_1)(y)+\fun{FV}(t_2)(y)\rVert
+                \to
+                \rho_1(y)eq\N\rho_2(y).
+            \]
+            For each $y\colon\fun{Var}$, composing $h(y)$ with $\lambda u.\,\lvert\fun{inl}(u)\rvert$ and $\lambda v.\,\lvert\fun{inr}(v)\rvert$ restricts $h$ to $\fun{FV}(t_1)$ and $\fun{FV}(t_2)$. The induction hypotheses supply paths
+            \[
+                p_i\colon
+                    \fun{evalT}(t_i,\rho_1)
+                    \eq\N
+                    \fun{evalT}(t_i,\rho_2)
+            \]
+            for $i=1,2$. By Lemma~\ref{lem:binap} applied to addition on $\N$, we obtain
+            \[
+                \fun{binap}_{+}(p_1,p_2)
+                \colon
+                \fun{evalT}(t_1+t_2,\rho_1)
+                \eq\N
+                \fun{evalT}(t_1+t_2,\rho_2).
+            \]
+
+            \item \textsc{Case} $t_1\cdot t_2$. Analogous to addition, using $\fun{binap}_{\cdot}$.
+        \end{itemize}
+
+        \item By Proposition~\ref{prop:evalf-is-prop}, $\fun{evalF}(\varphi,\rho_1)$ and $\fun{evalF}(\varphi,\rho_2)$ are mere propositions, so any two maps in opposite directions between them form an equivalence. Because the coincidence hypothesis is symmetric in $\rho_1$ and $\rho_2$ (by path inversion), it suffices to construct the forward map by structural induction on $\varphi\colon\fun{Form}$ with motive
+        \[
+            \prod_{\rho_1,\rho_2\colon\fun{Env}}
+            \Bigl(\!
+                \prod_{y\colon\fun{Var}}\!\!
+                \fun{FV}(\varphi)(y)
+                \to
+                \rho_1(y)\eq\N\rho_2(y)
+            \Bigr)
+            \to
+            \fun{evalF}(\varphi,\rho_1)
+            \to
+            \fun{evalF}(\varphi,\rho_2).
+        \]
+        In each case below, fix $\rho_1,\rho_2\colon\fun{Env}$ and a \textsl{coincidence witness}
+        \[
+            h\colon\prod_{y\colon\fun{Var}}
+                \fun{FV}(\varphi)(y)
+                \to
+                \rho_1(y)\eq\N\rho_2(y).
+        \]
+        \begin{itemize}
+            \item \textsc{Case} $t_1\doteq t_2$. Restricting $h$ to $\fun{FV}(t_1)$ and $\fun{FV}(t_2)$ via $\lvert\fun{inl}(\dummy)\rvert$ and $\lvert\fun{inr}(\dummy)\rvert$, part~a) supplies paths
+            \[
+                p_i\colon\fun{evalT}(t_i,\rho_1)
+                \eq\N
+                \fun{evalT}(t_i,\rho_2)
+            \]
+            for $i=1,2$. Given $q\colon\fun{evalT}(t_1,\rho_1)\eq\N\fun{evalT}(t_2,\rho_1)$, the concatenated path $p_1^{-1}\ct q\ct p_2$ inhabits $\fun{evalF}(t_1\doteq t_2,\rho_2)$.
+
+            \item \textsc{Case} $\neg\psi$. We must define a map
+            \[
+                \neg\fun{evalF}(\psi,\rho_1)
+                \to
+                \neg\fun{evalF}(\psi,\rho_2).
+            \]
+            Since $\fun{FV}(\neg\psi)\equiv\fun{FV}(\psi)$, we can define
+            \begin{align*}
+                h'\colon\prod_{y\colon\fun{Var}}\fun{FV}(\psi)(y)
+                    &\to\rho_2(y)\eq\N\rho_1(y)\\
+                h'(y)(u)&\defeq h(y)(u)^{-1}.
+            \end{align*}
+            Applying the induction hypothesis to $\rho_2,\rho_1$, and $h'$ yields a map
+            \[
+                \fun{evalF}(\psi,\rho_2)
+                \to
+                \fun{evalF}(\psi,\rho_1),
+            \]
+            which negation reverses into the required map.
+
+            \item \textsc{Case} $\psi_1\imp\psi_2$. Since
+            \[
+                \fun{FV}(\psi_1\imp\psi_2)(y)
+                    \equiv\lVert
+                        \fun{FV}(\psi_1)(y)
+                        +
+                        \fun{FV}(\psi_2)(y)
+                    \rVert
+            \]
+            for every $y\colon\fun{Var}$, we can restrict $h$ to $\fun{FV}(\psi_1)$ and $\fun{FV}(\psi_2)$ via $\lvert\fun{inl}(\dummy)\rvert$ and $\lvert\fun{inr}(\dummy)\rvert$ to obtain witnesses
+            \[
+                h_i\colon\prod_{y\colon\fun{Var}}
+                    \fun{FV}(\psi_i)(y)
+                    \to
+                    \rho_1(y)\eq\N\rho_2(y)
+            \]
+            for $i=1,2$. Setting $h_1'\defeq\lambda y.\,\lambda u.\,h_1(y)(u)^{-1}$ and applying the induction hypotheses to $(\rho_2,\rho_1,h_1')$ and $(\rho_1,\rho_2,h_2)$ yields maps
+            \begin{align*}
+                f_1&\colon
+                    \fun{evalF}(\psi_1,\rho_2)
+                    \to
+                    \fun{evalF}(\psi_1,\rho_1),\\
+                f_2&\colon
+                    \fun{evalF}(\psi_2,\rho_1)
+                    \to
+                    \fun{evalF}(\psi_2,\rho_2).
+            \end{align*}
+            Mapping any $g\colon\fun{evalF}(\psi_1,\rho_1)\to\fun{evalF}(\psi_2,\rho_1)$ to $f_2\circ g\circ f_1$ inhabits $\fun{evalF}(\psi_1\imp\psi_2,\rho_2)$.
+
+            \item \textsc{Case} $\forall x\,\psi$. Given
+            \[
+                g\colon\prod_{n\colon\N}
+                    \fun{evalF}(\psi,\rho_1[n/x]),
+            \]
+            fix $n\colon\N$. We first construct a witness
+            \[
+                h_n\colon\prod_{y\colon\fun{Var}}
+                    \fun{FV}(\psi)(y)\to\rho_1[n/x](y)\eq\N\rho_2[n/x](y).
+            \]
+            Given $y\colon\fun{Var}$ and $u\colon\fun{FV}(\psi)(y)$, split on $\fun d_{\fun{Var}}(y,x)$:
+            \begin{enumerate}[i)]
+                \item If $\fun d_{\fun{Var}}(y,x)\equiv\fun{inl}(p)$, then both $\rho_1[n/x](y)$ and $\rho_2[n/x](y)$ reduce definitionally to $n$, witnessed by $\fun{refl}_n$.
+
+                \item If $\fun d_{\fun{Var}}(y,x)\equiv\fun{inr}(\zeta)$ with $\zeta\colon\neg(y\eq{\fun{Var}}x)$, then $\rho_i[n/x](y)\equiv\rho_i(y)$ for $i=1,2$. Moreover,
+                \[
+                    (u,\zeta)\colon
+                        \fun{FV}(\psi)(y)
+                        \times
+                        \neg(y\eq{\fun{Var}}x)
+                        \equiv
+                        \fun{FV}(\forall x\,\psi)(y),
+                \]
+                so $h(y)(u,\zeta)$ yields $\rho_1(y)\eq\N\rho_2(y)$.
+            \end{enumerate}
+            Applying the induction hypothesis for $\psi$ to $\rho_1[n/x]$, $\rho_2[n/x]$, $h_n$, and $g(n)$ produces an inhabitant of $\fun{evalF}(\psi,\rho_2[n/x])$. Abstracting over $n\colon\N$, we obtain an inhabitant of $\fun{evalF}(\forall x\,\psi,\rho_2)$.
+        \end{itemize}
+    \end{enumerate}
+\end{proof}
+
+\begin{lem}[Semantic Substitution]\label{lem:eval-substitution}
+    Fix a term\/ $t\colon\fun{Term}$ and a variable\/ $x\colon\fun{Var}$.
+    \begin{enumerate}[a),font=\upshape]
+        \item For any term\/ $\tau\colon\fun{Term}$ and environment\/ $\rho\colon\fun{Env}$,
+        \[
+            \fun{evalT}(\tau[t/x],\rho)
+            \eq{\N}
+            \fun{evalT}\bigl(\tau,\rho[\fun{evalT}(t,\rho)/x]\bigr).
+        \]
+
+        \item For any formula\/ $\varphi\colon\fun{Form}$ and environment\/ $\rho\colon\fun{Env}$, if\/ $\fun{isFreeFor}(t,x,\varphi)$ holds, then there is an equivalence
+        \[
+            \fun{evalF}(\varphi[t/x],\rho)
+            \simeq
+            \fun{evalF}\bigl(\varphi,\rho[\fun{evalT}(t,\rho)/x]\bigr).
+        \]
+    \end{enumerate}
+\end{lem}
+
+\begin{proof}\ 
+    \begin{enumerate}[a),font=\upshape]
+        \item Fix $\rho\colon\fun{Env}$ and set $v\defeq\fun{evalT}(t,\rho)$. We proceed by structural induction on $\tau\colon\fun{Term}$.
+        \needspace{2\baselineskip}
+        \begin{itemize}
+            \item \textsc{Case} $\fun{var}(y)$. Split on $\fun d_{\fun{Var}}(x,y)$ and $\fun d_{\fun{Var}}(y,x)$:
+            \begin{enumerate}[i)]
+                \item If $\fun d_{\fun{Var}}(x,y)\equiv\fun{inl}(\dummy)$ and $\fun d_{\fun{Var}}(y,x)\equiv\fun{inl}(\dummy)$, then
+                \[
+                    \fun{var}(y)[t/x]\equiv t
+                    \quad\text{and}\quad
+                    \rho[v/x](y)\equiv v,
+                \]
+                so
+                \begin{align*}
+                    \lhs
+                        &\equiv\fun{evalT}(t,\rho)
+                        \equiv v,\\[2mm]
+                    \rhs
+                        &\equiv\fun{evalT}\bigl(\fun{var}(y),\rho[v/x]\bigr)
+                        \equiv\rho[v/x](y)
+                        \equiv v,
+                \end{align*}
+                and the equality is witnessed by $\fun{refl}_v$.
+
+                \item If $\fun d_{\fun{Var}}(x,y)\equiv\fun{inr}(\dummy)$ and $\fun d_{\fun{Var}}(y,x)\equiv\fun{inr}(\dummy)$, then
+                \[
+                    \fun{var}(y)[t/x]\equiv\fun{var}(y)
+                    \quad\text{and}\quad
+                    \rho[v/x](y)\equiv\rho(y),
+                \]
+                so
+                \begin{align*}
+                    \lhs
+                        &\equiv\fun{evalT}\bigl(\fun{var}(y),\rho\bigr)
+                        \equiv\rho(y),\\[2mm]
+                    \rhs
+                        &\equiv\fun{evalT}\bigl(\fun{var}(y),\rho[v/x]\bigr)
+                        \equiv\rho[v/x](y)
+                        \equiv\rho(y),
+                \end{align*}
+                and the equality is witnessed by $\fun{refl}_{\rho(y)}$.
+
+                \item In the two mixed branches, symmetry of equality on $\fun{Var}$ yields an inhabitant of $\fun0$, from which $\fun{rec}_{\fun0}$ supplies the required path.
+            \end{enumerate}
+
+            \item \textsc{Case} $0$. Both sides reduce definitionally to $0$, witnessed by $\fun{refl}_0$.
+
+            \item \textsc{Case} $s(\tau')$. We have
+            \begin{align*}
+                \lhs
+                    &\equiv\fun{evalT}\bigl(s(\tau'[t/x]),\rho\bigr)
+                    \equiv\fun{succ}\bigl(\fun{evalT}(\tau'[t/x],\rho)\bigr),\\[2mm]
+                \rhs
+                    &\equiv\fun{evalT}\bigl(s(\tau'),\rho[v/x]\bigr)
+                    \equiv\fun{succ}\bigl(\fun{evalT}(\tau',\rho[v/x])\bigr).
+            \end{align*}
+            Applying $\fun{ap}_{\fun{succ}}$ to the path supplied by the induction hypothesis for~$\tau'$ yields the required path.
+
+            \item \textsc{Case} $\tau_1+\tau_2$. Applying Lemma~\ref{lem:binap} ($\fun{binap}_{+}$) to the paths supplied by the induction hypotheses for $\tau_1$ and $\tau_2$ yields
+            \[
+                \fun{evalT}\bigl((\tau_1+\tau_2)[t/x],\rho\bigr)
+                \eq{\N}
+                \fun{evalT}(\tau_1+\tau_2,\rho[v/x]).
+            \]
+
+            \item \textsc{Case} $\tau_1\cdot\tau_2$. Analogous to addition, using $\fun{binap}$ for multiplication.
+        \end{itemize}
+
+        \item Note first that by Proposition~\ref{prop:evalf-is-prop}, $\fun{evalF}(\chi,\varrho)$ is a mere proposition for every $\chi\colon\fun{Form}$ and $\varrho\colon\fun{Env}$, so constructing maps in both directions between two such types establishes an equivalence. In particular, any path $p\colon\alpha\eq{\fun{Form}}\beta$ induces an equivalence $\fun{evalF}(\alpha,\varrho)\simeq\fun{evalF}(\beta,\varrho)$ via transport along $p$ and $p^{-1}$.
+
+        We proceed by structural induction on $\varphi\colon\fun{Form}$ with motive
+        \[
+            \prod_{\rho\colon\fun{Env}}\;
+            \fun{isFreeFor}(t,x,\varphi)
+            \to
+            \bigl(
+                \fun{evalF}(\varphi[t/x],\rho)
+                \simeq
+                \fun{evalF}(
+                    \varphi,\rho[\fun{evalT}(t,\rho)/x]
+                )
+            \bigr).
+        \]
+        In each of the cases that follow,
+        \begin{equation}\label{eq:ntn}
+        \begin{aligned}
+            \text{fix }
+                \rho&\colon\fun{Env},\\
+            \text{set }
+                v&\defeq\fun{evalT}(t,\rho),\text{ and}\\
+            \text{assume }
+                f&\colon\fun{isFreeFor}(t,x,\varphi).
+        \end{aligned}
+        \end{equation}
+        \begin{itemize}
+            \item \textsc{Case} $t_1\doteq t_2$. By definition, we have
+            \begin{align*}
+                \fun{evalF}\bigl(
+                    (t_1\doteq t_2)[t/x],\rho
+                \bigr)
+                &\equiv
+                \fun{evalF}\bigl(
+                    t_1[t/x]\doteq t_2[t/x],\rho
+                \bigr)\\
+                &\equiv
+                    \fun{evalT}(t_1[t/x],\rho)
+                    \eq\N
+                    \fun{evalT}(t_2[t/x],\rho)
+            \end{align*}
+            and
+            \[
+                \fun{evalF}(t_1\doteq t_2,\rho[v/x])
+                \equiv
+                    \fun{evalT}(t_1,\rho[v/x])
+                    \eq\N
+                    \fun{evalT}(t_2,\rho[v/x]).
+            \]
+            By part~a), we have paths
+            \[
+                p_i\colon
+                    \fun{evalT}(t_i[t/x],\rho)
+                    \eq\N
+                    \fun{evalT}(t_i,\rho[v/x])
+            \]
+            for $i=1,2$.
+            
+            We construct maps in both directions between the two identity types above:
+            \begin{itemize}
+                \item Given a path $r\colon\fun{evalT}(t_1[t/x],\rho)\eq{\N}\fun{evalT}(t_2[t/x],\rho)$, the composite path
+                \[
+                    p_1^{-1}\ct r\ct p_2
+                    \colon
+                    \fun{evalT}(t_1,\rho[v/x])
+                    \eq{\N}
+                    \fun{evalT}(t_2,\rho[v/x])
+                \]
+                inhabits $\fun{evalF}(t_1\doteq t_2,\rho[v/x])$.
+
+                \item Conversely, given a path 
+                \[
+                    r'\colon\fun{evalT}(t_1,\rho[v/x])
+                    \eq\N
+                    \fun{evalT}(t_2,\rho[v/x]),
+                \]
+                the composite path
+                \[
+                    p_1\ct r'\ct p_2^{-1}
+                    \colon
+                    \fun{evalT}(t_1[t/x],\rho)
+                    \eq{\N}
+                    \fun{evalT}(t_2[t/x],\rho)
+                \]
+                inhabits $\fun{evalF}\bigl((t_1\doteq t_2)[t/x],\rho\bigr)$.
+            \end{itemize}
+            Since both types are mere propositions, the maps $r\mapsto p_1^{-1}\ct r\ct p_2$ and $r'\mapsto p_1\ct r'\ct p_2^{-1}$ establish the required equivalence.
+
+            \item \textsc{Case} $\neg\psi$. By definition $\fun{isFreeFor}(t,x,\neg\psi)\equiv\fun{isFreeFor}(t,x,\psi)$ and $(\neg\psi)[t/x]\equiv\neg(\psi[t/x])$. Then the induction hypothesis gives an equivalence
+            \[
+                \fun{evalF}(\psi[t/x],\rho)\simeq\fun{evalF}(\psi,\rho[v/x]),
+            \]
+            which yields the required equivalence between $\neg\fun{evalF}(\psi[t/x],\rho)$ and $\neg\fun{evalF}(\psi,\rho[v/x])$.
+
+            \item \textsc{Case} $\psi_1\imp\psi_2$. Projecting
+            \[
+                f\colon\fun{isFreeFor}(t,x,\psi_1)\times\fun{isFreeFor}(t,x,\psi_2)
+            \]
+            gives admissibility witnesses for $\psi_1$ and $\psi_2$, so the induction hypotheses yield equivalences
+            \[
+                \fun{evalF}(\psi_i[t/x],\rho)\simeq\fun{evalF}(\psi_i,\rho[v/x])
+            \]
+            for $i=1,2$. Then pre- and post-composition give maps in both directions between $\fun{evalF}\bigl((\psi_1\imp\psi_2)[t/x],\rho\bigr)$ and $\fun{evalF}(\psi_1\imp\psi_2,\rho[v/x])$.
+
+            \item \textsc{Case} $\forall y\,\psi$. Split on $\fun d_{\fun{Var}}(x,y)$:
+            \begin{enumerate}[i)]
+                \item If $\fun d_{\fun{Var}}(x,y)\equiv\fun{inl}(e)$ with $e\colon x\eq{\fun{Var}}y$, then $\neg\fun{FV}(\forall y\,\psi)(x)$ holds: by definition, $\fun{FV}(\forall y\,\psi)(x)\equiv\fun{FV}(\psi)(x)\times\neg(x\eq{\fun{Var}}y)$, and any pair $(r,\eta)$ in this product gives $\eta(e)\colon\fun0$. By Proposition~\ref{prop:substitution-properties}~b), we obtain a path $(\forall y\,\psi)[t/x]\eq{\fun{Form}}\forall y\,\psi$, inducing an equivalence
+                \[
+                    \fun{evalF}\bigl((\forall y\,\psi)[t/x],\rho\bigr)
+                    \simeq
+                    \fun{evalF}(\forall y\,\psi,\rho).
+                \]
+                Moreover, $\rho$ and $\rho[v/x]$ agree on all free variables of $\forall y\,\psi$: given $w\colon\fun{Var}$ and $u\colon\fun{FV}(\psi)(w)\times\neg(w\eq{\fun{Var}}y)$, split on $\fun d_{\fun{Var}}(w,x)$. If $\fun d_{\fun{Var}}(w,x)\equiv\fun{inl}(p)$, then $\pi_2(u)(p\ct e)\colon\fun0$, so $\fun{rec}_{\fun0}$ yields $\rho(w)\eq{\N}\rho[v/x](w)$; if $\fun d_{\fun{Var}}(w,x)\equiv\fun{inr}(\dummy)$, then $\rho[v/x](w)\equiv\rho(w)$, witnessed by $\fun{refl}_{\rho(w)}$. Hence Lemma~\ref{lem:eval-coincidence}~b) gives
+                \[
+                    \fun{evalF}(\forall y\,\psi,\rho)
+                    \simeq
+                    \fun{evalF}(\forall y\,\psi,\rho[v/x]).
+                \]
+                Composing the two equivalences completes this branch.
+
+                \item If $\fun d_{\fun{Var}}(x,y)\equiv\fun{inr}(\zeta)$ with $\zeta\colon\neg(x\eq{\fun{Var}}y)$, we want to construct an equivalence
+                \begin{equation}\label{eq:desired-simeq}\tag{$\dag$}
+                    \fun{evalF}(
+                        (\forall y\,\psi)[t/x],\rho
+                    )
+                    \simeq
+                    \fun{evalF}(\forall y\,\psi,\rho[v/x]).
+                \end{equation}
+                We proceed in five steps.
+                
+                \textsc{Step 1.} Lemma~\ref{lem:isFreeFor-forall}~b) applied to $\zeta$ and $f$ extracts two witnesses:
+                \[
+                    \xi\colon\neg\fun{FV}(t)(y)
+                    \quad\text{and}\quad
+                    f'\colon\fun{isFreeFor}(t,x,\psi).
+                \]
+                Proposition~\ref{prop:substitution-properties}~c) then supplies a path
+                \[
+                    q\colon(\forall y\,\psi)[t/x]
+                    \eq{\fun{Form}}
+                    \forall y\,(\psi[t/x]).
+                \]
+                Transport along $q$ and $q^{-1}$ in the family $\lambda\chi.\,\fun{evalF}(\chi,\rho)$ yields an equivalence
+                \begin{align*}
+                    \fun{evalF}\bigl(
+                        (\forall y\,\psi)[t/x],\rho
+                    \bigr)
+                    &\simeq
+                    \fun{evalF}\bigl(
+                        \forall y\,(\psi[t/x]),\rho
+                    \bigr)\\
+                    &\equiv
+                    \prod_{n\colon\N}
+                        \fun{evalF}(\psi[t/x],\rho[n/y]).
+                \end{align*}
+                    
+                On the target type, the definition of $\fun{evalF}$ unfolds definitionally as
+                \[
+                    \fun{evalF}(\forall y\,\psi,\rho[v/x])
+                    \equiv
+                    \prod_{n\colon\N}
+                        \fun{evalF}\bigl(
+                            \psi,\rho[v/x][n/y]
+                        \bigr).
+                \]
+                Therefore, to construct the equivalence \eqref{eq:desired-simeq}, it suffices to provide, for each fixed $n\colon\N$, an equivalence between the fibers
+                \begin{equation}\label{eq:desired-simeq-n}
+                    \tag{$\ddag$}
+                    \fun{evalF}(\psi[t/x],\rho[n/y])
+                    \simeq
+                    \fun{evalF}(\psi,\rho[v/x][n/y]).
+                \end{equation}
+                    
+                
+                \textsc{Step 2.} Fix $n\colon\N$ and set
+                \begin{equation}\label{eq:ntn'}
+                \begin{aligned}
+                    v'
+                        &\defeq\fun{evalT}(t,\rho[n/y]),\\
+                    \rho_1
+                        &\defeq\rho[n/y][v'/x],\\
+                    \rho_2
+                        &\defeq\rho[v/x][n/y].
+                \end{aligned}
+                \end{equation}
+                Applying the induction hypothesis for $\psi$ to the environment $\rho[n/y]$ and the witness $f'\colon\fun{isFreeFor}(t,x,\psi)$ of \textsc{Step~1} gives an equivalence
+                \begin{equation}\label{eq:ste2-equiv}
+                    \begin{aligned}
+                    \fun{evalF}(\psi[t/x],\rho[n/y])
+                    &\simeq
+                    \fun{evalF}(
+                        \psi,\rho[n/y][v'/x]
+                    )\\
+                    &\equiv
+                    \fun{evalF}(\psi,\rho_1).
+                    \end{aligned}
+                \end{equation}
+                To prove \eqref{eq:desired-simeq-n} it remains to bridge $\fun{evalF}(\psi,\rho_1)$ and $\fun{evalF}(\psi,\rho_2)$.
+                
+                \textsc{Step 3.} To compare $\rho_1$ and $\rho_2$ at $x$, we first construct a witness
+                \[
+                    h_t\colon\prod_{w\colon\fun{Var}}
+                        \fun{FV}(t)(w)
+                        \to
+                        \bigl(\rho[n/y](w)\eq{\N}\rho(w)\bigr).
+                \]
+                Given $w\colon\fun{Var}$ and $u\colon\fun{FV}(t)(w)$, split on $\fun d_{\fun{Var}}(w,y)$:
+                \begin{itemize}
+                    \item If $\fun d_{\fun{Var}}(w,y)\equiv\fun{inl}(p)$ with $p\colon w\eq{\fun{Var}}y$, transporting $u$ along $p$ in the family $\fun{FV}(t)$ yields an inhabitant $u'\colon\fun{FV}(t)(y)$, in contradiction with $\xi\colon\neg\fun{FV}(t)(y)$ from \textsc{Step~1}.
+                
+                    \item If $\fun d_{\fun{Var}}(w,y)\equiv\fun{inr}(\eta)$, then the update $[n/y]$ bypasses $w$, so $\rho[n/y](w)\equiv\rho(w)$, witnessed by $\fun{refl}_{\rho(w)}$.
+                \end{itemize}
+                Applying Lemma~\ref{lem:eval-coincidence}~a) to $t$, $\rho[n/y]$, $\rho$, and $h_t$ yields a path
+                \[
+                    q\colon v'\stackrel{\ref{eq:ntn'}}
+                        \equiv\fun{evalT}(t,\rho[n/y])
+                        \eq\N\fun{evalT}
+                        (t,\rho)\stackrel{\ref{eq:ntn}}
+                        \equiv v.
+                \]
+                
+                \textsc{Step 4.} Next, we construct a witness
+                \[
+                    e\colon\prod_{w\colon\fun{Var}}
+                        \rho_1(w)\eq\N\rho_2(w).
+                \]
+                Given $w\colon\fun{Var}$, recall that
+                \[
+                    \rho_1(w)\stackrel{\ref{eq:ntn'}}
+                        \equiv\rho[n/y][v'/x](w)
+                \]
+                tests $\fun d_{\fun{Var}}(w,x)$ first and $\fun d_{\fun{Var}}(w,y)$ second, whereas 
+                \[
+                    \rho_2(w)\stackrel{\ref{eq:ntn'}}
+                        \equiv\rho[v/x][n/y](w)
+                \]
+                tests $\fun d_{\fun{Var}}(w,y)$ first and $\fun d_{\fun{Var}}(w,x)$ second.
+                
+                Split on $\fun d_{\fun{Var}}(w,x)$ and $\fun d_{\fun{Var}}(w,y)$:
+                \begin{itemize}
+                    \item If $\fun d_{\fun{Var}}(w,x)\equiv\fun{inl}(p_x)$ and $\fun d_{\fun{Var}}(w,y)\equiv\fun{inl}(p_y)$, then
+                    \[
+                        p_x^{-1}\ct p_y\colon
+                            x
+                            \eq{\fun{Var}}
+                            y,
+                    \]
+                    in contradiction with our witness $\zeta\colon\neg(x\eq{\fun{Var}}y)$.
+                
+                    \item If $\fun d_{\fun{Var}}(w,x)\equiv\fun{inl}(\dummy)$ and $\fun d_{\fun{Var}}(w,y)\equiv\fun{inr}(\dummy)$, then
+                    \[
+                        \rho_1(w)\equiv v', 
+                    \]
+                    because the inner environment is not applied.
+                    
+                    In $\rho_2$ the outer update $[n/y]$ is bypassed and so
+                    \[
+                        \rho_2(w)\equiv\rho[v/x](w)\equiv v.
+                    \]
+                    Therefore, $q\colon v'\eq\N v$ from Step~3 witnesses $\rho_1(w)\eq{\N}\rho_2(w)$.
+                
+                    \item If $\fun d_{\fun{Var}}(w,x)\equiv\fun{inr}(\dummy)$ and $\fun d_{\fun{Var}}(w,y)\equiv\fun{inl}(\dummy)$, then in $\rho_1$ the outer update $[v'/x]$ is bypassed and we get
+                    \[
+                        \rho_1(w)\equiv\rho[n/y](w)\equiv n.
+                    \]
+                    The outer update of $\rho_2$ gives $\rho_2(w)\equiv n$. Thus $\fun{refl}_n$ witnesses $\rho_1(w)\eq{\N}\rho_2(w)$.
+                
+                    \item If $\fun d_{\fun{Var}}(w,x)\equiv\fun{inr}(\dummy)$ and $\fun d_{\fun{Var}}(w,y)\equiv\fun{inr}(\dummy)$, then both updates are bypassed in both environments, so
+                    \begin{align*}
+                        \rho_1(w)
+                            &\equiv
+                                \rho[n/y](w)
+                            \equiv\rho(w)\text{ and}\\
+                        \rho_2(w)
+                            &\equiv\rho[v/x](w)
+                            \equiv\rho(w),
+                    \end{align*}
+                    witnessed by $\fun{refl}_{\rho(w)}$.
+                \end{itemize}
+                The restriction $\lambda w.\,\lambda r.\,e(w)$ of $e$ to $\fun{FV}(\psi)$ and Lemma~\ref{lem:eval-coincidence}~b) applied to $\psi$, $\rho_1$, and $\rho_2$ produce an equivalence
+                \begin{equation}\label{eq:step4-equiv}
+                    \fun{evalF}(\psi,\rho_1)
+                    \simeq
+                    \fun{evalF}(\psi,\rho_2).
+                \end{equation}
+                Composing \eqref{eq:ste2-equiv} with \eqref{eq:step4-equiv} yields \eqref{eq:desired-simeq-n} for every $n\colon\N$, completing the proof as noted at the end of \textsc{Step~1}.
+            \end{enumerate}
+        \end{itemize}
+    \end{enumerate}
+\end{proof}
+
+
 \begin{thm}[Soundness]
     \label{thm:pa-soundness}
     If a formula\/ $\varphi\colon\fun{Form}$ is derivable, it is true in the standard model. Formally, there is a dependent function:
@@ -612,18 +1353,30 @@ The following proposition proves that $\fun{evalF}$ is well-defined.
 \end{thm}
 
 \begin{proof}
-    We proceed by structural induction on the derivation $d\colon\fun{Der}(\varphi)$.
+    We proceed by structural induction on the derivation $d\colon\fun{Der}(\varphi)$ with motive
+    \[
+        \prod_{\rho\colon\fun{Env}}\fun{evalF}(\varphi,\rho).
+    \]
+    Note first that, for any environment $\rho\colon\fun{Env}$, variable $x\colon\fun{Var}$, and natural number $n\colon\N$, splitting on $\fun d_{\fun{Var}}(x,x)$ in Definition~\ref{defn:evalT-evalF} gives a path
+    \begin{equation}\label{eqn:p_rho_x_n}\tag{$*$}
+        p_{\rho,x,n}\colon\rho[n/x](x)\eq{\N}n.
+    \end{equation}
+    In each of the cases that follow, fix an arbitrary environment $\rho\colon\fun{Env}$.
     \begin{itemize}
-        \item \textsc{Case} $\fun{mp}(d_1,d_2)$ where $d_1\colon\fun{Der}(\psi\imp\varphi)$ and $d_2\colon\fun{Der}(\psi)$. By the inductive hypothesis, we have inhabitants
+        \item \textsc{Case} $\fun{mp}(d_1,d_2)$, where $d_1\colon\fun{Der}(\psi\imp\varphi)$ and $d_2\colon\fun{Der}(\psi)$. The inductive hypotheses evaluated at $\rho$ give
         \begin{align*}
-            \fun{ih}_1&\colon\fun{evalF}(\psi, \rho)\to\fun{evalF}(\varphi, \rho)\\
-            \fun{ih}_2&\colon\fun{evalF}(\psi, \rho).
+            h_1(\rho)&\colon
+                \fun{evalF}(\psi,\rho)
+                \to
+                \fun{evalF}(\varphi,\rho),\\
+            h_2(\rho)&\colon
+                \fun{evalF}(\psi,\rho).
         \end{align*}
-        Then $\fun{ih}_1(\fun{ih}_2)$ yields the desired inhabitant of $\fun{evalF}(\varphi,\rho)$.
-        
-        \item \textsc{Case} $\fun{gen}(d)$ where $d\colon\fun{Der}(\psi)$ and $\varphi\equiv\forall x\,\psi$. By the inductive hypothesis, for any environment $\varrho$ we have an inhabitant $\fun{ih}(\varrho)\colon\fun{evalF}(\psi,\varrho)$. Then, $\lambda n.\,\fun{ih}(\rho[n/x])$ defines the required dependent function.
-        
-        \item \textsc{Case} $\fun{ax}_{\fun{L1}}(\psi, \chi)$. The type $\fun{evalF}(\psi\imp(\chi\imp\psi),\rho)$ definitionally evaluates to
+        Then $h_1(\rho)\bigl(h_2(\rho)\bigr)$ inhabits $\fun{evalF}(\varphi,\rho)$.
+
+        \item \textsc{Case} $\fun{gen}(d')$, where $d'\colon\fun{Der}(\psi)$ and $\varphi\equiv\forall x\,\psi$. The inductive hypothesis supplies $h(\varrho)\colon\fun{evalF}(\psi,\varrho)$ for every $\varrho\colon\fun{Env}$, so $\lambda n.\,h(\rho[n/x])$ inhabits $\fun{evalF}(\forall x\,\psi,\rho)$.
+
+        \item \textsc{Case} $\fun{ax}_{\fun{L1}}(\psi,\chi)$. The type $\fun{evalF}\bigl(\psi\imp(\chi\imp\psi),\rho\bigr)$ evaluates definitionally to
         \[
             \fun{evalF}(\psi,\rho)\to\bigl(
                 \fun{evalF}(\chi,\rho)
@@ -631,31 +1384,385 @@ The following proposition proves that $\fun{evalF}$ is well-defined.
                 \fun{evalF}(\psi,\rho)
             \bigr),
         \]
-        which is inhabited by the constant map $\lambda u.\,\lambda v.\,u$.
-        
-        \item \textsc{Case} $\fun{ax}_{\fun{PA1}}$. The type $\fun{evalF}(\forall x\,\neg(s(x)\doteq0)$ definitionally evaluates to
+        which is inhabited by $\lambda u.\,\lambda v.\,u$.
+
+        \item \textsc{Case} $\fun{ax}_{\fun{L3}}(\psi,\chi)$. Given
         \[
-            \prod_{n\colon\N}\neg(\fun{succ}(n)\eq{\N}0),
+            f\colon\neg\fun{evalF}(\psi,\rho)
+            \to
+            \neg\fun{evalF}(\chi,\rho),
         \]
-        which is known to be inhabited \citep[Chapter~1]{caniglia2025hott}.
+        negation yields a map $\neg\neg\fun{evalF}(\chi,\rho)\to\neg\neg\fun{evalF}(\psi,\rho)$. Precomposing with double-negation introduction $\fun{evalF}(\chi,\rho)\to\neg\neg\fun{evalF}(\chi,\rho)$ and postcomposing with Lemma~\ref{lem:evalf-dn-stable} yields the required map
+        \[
+            \fun{evalF}(\chi,\rho)
+            \to
+            \fun{evalF}(\psi,\rho).
+        \]
+
+        \item \textsc{Case} $\fun{ax}_{\fun{L4}}(\psi,x,t,f)$, where $f\colon\fun{isFreeFor}(t,x,\psi)$. Given
+        \[
+            g\colon\prod_{n\colon\N}
+                \fun{evalF}(\psi,\rho[n/x]),
+        \]
+        evaluating at $v\defeq\fun{evalT}(t,\rho)$ produces $g(v)\colon\fun{evalF}(\psi,\rho[v/x])$. Applying the backward map of Lemma~\ref{lem:eval-substitution}~b) (using $f$) yields an inhabitant of $\fun{evalF}(\psi[t/x],\rho)$. Abstracting over $g$ inhabits the required type.
+
+        \item \textsc{Case} $\fun{ax}_{\fun{L5}}(\psi,\chi,x,\xi)$, where $\xi\colon\neg\fun{FV}(\psi)(x)$. By definition of $\fun{evalF}$, the type
+        \[
+            \fun{evalF}\bigl(
+                (\forall x\,(\psi\imp\chi))
+                \imp
+                (\psi\imp\forall x\,\chi),
+                \rho
+            \bigr)
+        \]
+        evaluates definitionally to
+        \begin{align*}
+            &\Bigl(
+                \prod_{n\colon\N}
+                    \fun{evalF}(\psi,\rho[n/x])
+                    \to
+                    \fun{evalF}(\chi,\rho[n/x])
+            \Bigr)\\
+            &\qquad\to
+            \Bigl(
+                \fun{evalF}(\psi,\rho)
+                \to
+                \prod_{n\colon\N}
+                \fun{evalF}(\chi,\rho[n/x])
+            \Bigr).
+        \end{align*}
+        Fix $g$ in the domain of the function above, together with $u\colon\fun{evalF}(\psi,\rho)$ and $n\colon\N$. We must produce an inhabitant of $\fun{evalF}(\chi,\rho[n/x])$. Since $g(n)$ expects an argument of type $\fun{evalF}(\psi,\rho[n/x])$ whereas $u$ inhabits $\fun{evalF}(\psi,\rho)$, we first construct a coincidence witness
+        \[
+            h\colon\prod_{y\colon\fun{Var}}
+                \fun{FV}(\psi)(y)
+                \to
+                \bigl(\rho(y)\eq{\N}\rho[n/x](y)\bigr).
+        \]
+        Given $y\colon\fun{Var}$ and $w\colon\fun{FV}(\psi)(y)$, split on $\fun d_{\fun{Var}}(y,x)$:
+        \begin{enumerate}[i)]
+            \item If $\fun d_{\fun{Var}}(y,x)\equiv\fun{inl}(p)$ with $p\colon y\eq{\fun{Var}}x$, transporting $w$ along $p$ in the family $\fun{FV}(\psi)$ yields an inhabitant $w'\colon\fun{FV}(\psi)(x)$. Then $\xi(w')\colon\fun0$, so $\fun{rec}_{\fun0}\bigl(\rho(y)\eq{\N}\rho[n/x](y),\xi(w')\bigr)$ inhabits $\rho(y)\eq{\N}\rho[n/x](y)$.
+
+            \item If $\fun d_{\fun{Var}}(y,x)\equiv\fun{inr}(\zeta)$ with $\zeta\colon\neg(y\eq{\fun{Var}}x)$, then $\rho[n/x](y)$ reduces definitionally to $\rho(y)$, so $\fun{refl}_{\rho(y)}$ witnesses $\rho(y)\eq{\N}\rho[n/x](y)$.
+        \end{enumerate}
+        Applying Lemma~\ref{lem:eval-coincidence}~b) to $\psi$, $\rho$, $\rho[n/x]$, and $h$ yields an equivalence
+        \[
+            \fun{evalF}(\psi,\rho)
+            \simeq
+            \fun{evalF}(\psi,\rho[n/x]).
+        \]
+        Applying its forward map to $u$ gives an inhabitant $u_n\colon\fun{evalF}(\psi,\rho[n/x])$, and hence
+        \[
+            g(n)(u_n)\colon\fun{evalF}(\chi,\rho[n/x]).
+        \]
+        Abstracting over $n\colon\N$ produces $\lambda n.\,g(n)(u_n)\colon\fun{evalF}(\forall x\,\chi,\rho)$, and abstracting over $g$ and $u$ inhabits the required type.
+
+        \item \textsc{Case} $\fun{ax}_{\fun{Eq2}}(\psi,x,t_1,t_2,f_1,f_2)$, where $f_i\colon\fun{isFreeFor}(t_i,x,\psi)$ for $i=1,2$. By definition of $\fun{evalF}$, the type
+        \[
+            \fun{evalF}\bigl(
+                (t_1\doteq t_2)
+                \imp
+                (\psi[t_1/x]\imp\psi[t_2/x]),
+                \rho
+            \bigr)
+        \]
+        evaluates definitionally to
+        \[
+            \bigl(
+                \fun{evalT}(t_1,\rho)
+                \eq{\N}
+                \fun{evalT}(t_2,\rho)
+            \bigr)
+            \to
+            \bigl(
+                \fun{evalF}(\psi[t_1/x],\rho)
+                \to
+                \fun{evalF}(\psi[t_2/x],\rho)
+            \bigr).
+        \]
+        Set $v_1\defeq\fun{evalT}(t_1,\rho)$ and $v_2\defeq\fun{evalT}(t_2,\rho)$, and fix
+        \[
+            p\colon v_1\eq{\N}v_2
+            \quad\text{and}\quad
+            u\colon\fun{evalF}(\psi[t_1/x],\rho).
+        \]
+        We must produce an inhabitant of $\fun{evalF}(\psi[t_2/x],\rho)$.
+
+        Applying Lemma~\ref{lem:eval-substitution}~b) to $t_1$, $x$, $\psi$, $\rho$, and $f_1$ yields an equivalence
+        \[
+            \fun{evalF}(\psi[t_1/x],\rho)
+            \simeq
+            \fun{evalF}(\psi,\rho[v_1/x]).
+        \]
+        Applying its forward map to $u$ gives an inhabitant
+        \[
+            u_1\colon\fun{evalF}(\psi,\rho[v_1/x]).
+        \]
+        Next, consider the type family $Q(k)\defeq\fun{evalF}(\psi,\rho[k/x])$ indexed by $k\colon\N$. Transporting $u_1\colon Q(v_1)$ along the path $p\colon v_1\eq{\N}v_2$ yields an inhabitant
+        \[
+            u_2\colon\fun{evalF}(\psi,\rho[v_2/x]).
+        \]
+        Finally, applying Lemma~\ref{lem:eval-substitution}~b) to $t_2$, $x$, $\psi$, $\rho$, and $f_2$ yields an equivalence
+        \[
+            \fun{evalF}(\psi[t_2/x],\rho)
+            \simeq
+            \fun{evalF}(\psi,\rho[v_2/x]).
+        \]
+        Applying its backward map to $u_2$ produces $u_3\colon\fun{evalF}(\psi[t_2/x],\rho)$. Abstracting over $p$ and $u$ inhabits the required type.
+
+        \item \textsc{Case} $\fun{ax}_{\fun{PA1}}$. By definition of $\fun{evalF}$ and $\fun{evalT}$, we have
+        \begin{align*}
+            \fun{evalF}\bigl(\forall x\,\neg(s(x)\doteq 0),\rho\bigr)
+            &\equiv
+            \prod_{n\colon\N}\fun{evalF}\bigl(\neg(s(x)\doteq 0),\rho[n/x]\bigr)\\
+            &\equiv
+            \prod_{n\colon\N}\neg\bigl(
+                \fun{evalT}(s(x),\rho[n/x])
+                \eq{\N}
+                \fun{evalT}(0,\rho[n/x])
+            \bigr)\\
+            &\equiv
+            \prod_{n\colon\N}\neg\bigl(
+                \fun{succ}(\rho[n/x](x))
+                \eq{\N}
+                0
+            \bigr).
+        \end{align*}
+        Fix $n\colon\N$ and assume
+        \[
+            q\colon\fun{succ}\bigl(\rho[n/x](x)\bigr)\eq{\N}0.
+        \]
+        We must produce an inhabitant of $\fun0$. Recall the lookup path $p_{\rho,x,n}$ from~\eqref{eqn:p_rho_x_n}. Applying $\fun{ap}_{\fun{succ}}$ to $p_{\rho,x,n}$ yields a path
+        \[
+            \fun{ap}_{\fun{succ}}(p_{\rho,x,n})
+            \colon
+            \fun{succ}\bigl(\rho[n/x](x)\bigr)
+            \eq{\N}
+            \fun{succ}(n).
+        \]
+        Inverting this path and concatenating with $q$ produces a path
+        \[
+            \fun{ap}_{\fun{succ}}(p_{\rho,x,n})^{-1}\ct q
+            \colon
+            \fun{succ}(n)\eq{\N}0.
+        \]
+        Since $0$ is not the successor of any natural number,\footnote{\citep[Chapter~1]{caniglia2025hott}.} we have a map
+        \[
+            z_n\colon\neg(\fun{succ}(n)\eq{\N}0).
+        \]
+        Evaluating $z_n$ at the path above yields an inhabitant of $\fun0$. Abstracting over $q$ and $n$ therefore produces
+        \[
+            \lambda n.\,\lambda q.\,z_n\bigl(\fun{ap}_{\fun{succ}}(p_{\rho,x,n})^{-1}\ct q\bigr)
+            \colon
+            \fun{evalF}\bigl(\forall x\,\neg(s(x)\doteq 0),\rho\bigr),
+        \]
+        as required.
+
+        \item \textsc{Case} $\fun{ax}_{\fun{Ind}}(\psi,x)$. Abbreviate
+        \[
+            \alpha\defeq\psi[0/x]
+            \quad\text{and}\quad
+            \beta\defeq\forall x\,\bigl(\psi\imp\psi[s(x)/x]\bigr).
+        \]
+        Recall that $\alpha\land\beta\equiv\neg(\alpha\imp\neg\beta)$. By definition of $\fun{evalF}$, the type
+        \[
+            \fun{evalF}\bigl(
+                (\alpha\land\beta)\imp\forall x\,\psi,\rho
+            \bigr)
+        \]
+        evaluates definitionally as $\fun{evalF}(\alpha\land\beta,\rho)\to\fun{evalF}(\forall x\,\psi,\rho)$, which unfolds definitionally to
+        \[
+            \neg\bigl(
+                \fun{evalF}(\alpha,\rho)
+                \to
+                \neg\fun{evalF}(\beta,\rho)
+            \bigr)
+            \to
+            \prod_{n\colon\N}\fun{evalF}(\psi,\rho[n/x]).
+        \]
+        Fix $h$ in the domain of the function type above. We must construct an inhabitant of the target type
+        \[
+            \prod_{n\colon\N}\fun{evalF}(\psi,\rho[n/x]).
+        \]
+        First, we unpack the encoded conjunction $\alpha\land\beta$:
+        \begin{itemize}
+            \item By Lemma~\ref{lem:evalf-dn-stable} applied to $\alpha$ and $\rho$, to obtain an inhabitant
+            \begin{equation}\label{eq:b}\tag{$1$}
+                b\colon\fun{evalF}(\psi[0/x],\rho),
+            \end{equation}
+            it suffices to define a map $\neg\fun{evalF}(\alpha,\rho)\to\fun0$. Given $\zeta\colon\neg\fun{evalF}(\alpha,\rho)$, the map
+            \begin{align*}
+                e_\zeta\colon\fun{evalF}(\alpha,\rho)
+                    &\to\neg\fun{evalF}(\beta,\rho)\\
+                    a&\mapsto\fun{rec}_{\fun0}\bigl(
+                        \neg\fun{evalF}(\beta,\rho),\zeta(a)
+                    \bigr)
+            \end{align*}
+            satisfies $h(e_\zeta)\colon\fun0$. Hence $\lambda\zeta.\,h(e_\zeta)$ fulfills our requirement.
+
+            \item Similarly, for each $\xi\colon\neg\fun{evalF}(\beta,\rho)$, the constant map $\lambda a.\,\xi$ inhabits
+            \[
+                \fun{evalF}(\alpha,\rho)
+                \to
+                \neg\fun{evalF}(\beta,\rho),
+            \]
+            and so $h(\lambda a.\,\xi)\colon\fun0$. Thus $\lambda\xi.\,h(\lambda a.\,\xi)$ inhabits $\neg\neg\fun{evalF}(\beta,\rho)$, which by Lemma~\ref{lem:evalf-dn-stable} yields an inhabitant
+            \begin{equation}\label{eq:g}\tag{$2$}
+                g\colon\fun{evalF}(\beta,\rho)
+                \equiv
+                \prod_{k\colon\N}\bigl(
+                    \fun{evalF}(\psi,\rho[k/x])
+                    \to
+                    \fun{evalF}(\psi[s(x)/x],\rho[k/x])
+                \bigr).
+            \end{equation}
+        \end{itemize}
+        To construct an inhabitant of
+        \[
+            \prod_{n\colon\N}\fun{evalF}(\psi,\rho[n/x]),
+        \]
+        we proceed by (metatheoretic) induction on $n\colon\N$:
+        \begin{itemize}
+            \item \textsc{Base case $n\equiv 0$.} Let $f_0\colon\fun{isFreeFor}(0,x,\psi)$ be a witness given by Lemma~\ref{lem:isFreeFor-decidable}~b). Since $\fun{evalT}(0,\rho)\equiv 0$, applying Lemma~\ref{lem:eval-substitution}~b) to $0$, $x$, $\psi$, $\rho$, and $f_0$ yields an equivalence
+            \[
+                \fun{evalF}(\psi[0/x],\rho)
+                \simeq
+                \fun{evalF}(\psi,\rho[0/x]).
+            \]
+            Applying its forward map to the witness $b$ from~\eqref{eq:b} produces an inhabitant of $\fun{evalF}(\psi,\rho[0/x])$.
+
+            \item \textsc{Inductive step $n\mapsto\fun{succ}(n)$.} Assume the inductive hypothesis $u\colon\fun{evalF}(\psi,\rho[n/x])$. We must produce an inhabitant of
+            \[
+                \fun{evalF}(\psi,\rho[\fun{succ}(n)/x]).
+            \]
+            Evaluating the dependent function $g$ from~\eqref{eq:g} at $n$ and $u$ gives
+            \begin{equation}\label{eq:g(n)(u)}\tag{$3$}
+                g(n)(u)\colon\fun{evalF}(\psi[s(x)/x],\rho[n/x]).
+            \end{equation}
+            Next, we construct a witness $f_s\colon\fun{isFreeFor}(s(x),x,\psi)$ by structural induction on $\psi\colon\fun{Form}$ (with $x\colon\fun{Var}$ fixed):
+            \begin{itemize}
+                \item \textsc{Case} $t_1\doteq t_2$. This case is trivial because atomic formulas contain no quantifiers, and so $\fun{isFreeFor}(s(x),x,t_1\doteq t_2)$ evaluates definitionally to $\fun1$.
+
+                \item \textsc{Case} $\neg\chi$. By definition,
+                \[
+                    \fun{isFreeFor}(s(x),x,\neg\chi)
+                    \equiv
+                    \fun{isFreeFor}(s(x),x,\chi),
+                \]
+                so the induction hypothesis for $\chi$ directly provides the required witness.
+
+                \item \textsc{Case} $\chi_1\imp\chi_2$. By definition, $\fun{isFreeFor}(s(x),x,\chi_1\imp\chi_2)$ computes to
+                \[
+                    \fun{isFreeFor}(s(x),x,\chi_1)
+                    \times
+                    \fun{isFreeFor}(s(x),x,\chi_2).
+                \]
+                The induction hypotheses yield witnesses
+                \[
+                    w_i\colon\fun{isFreeFor}(s(x),x,\chi_i)
+                \]
+                for $i=1,2$, so the pair $(w_1,w_2)$ inhabits the product.
+
+                \item \textsc{Case} $\forall y\,\chi$. Split on $\fun d_{\fun{Var}}(x,y)$:
+                \begin{enumerate}[i)]
+                    \item If $\fun d_{\fun{Var}}(x,y)\equiv\fun{inl}(p)$ with $p\colon x\eq{\fun{Var}}y$, then, since
+                    \[
+                        \fun{FV}(\forall y\,\chi)(x)
+                        \equiv
+                        \fun{FV}(\chi)(x)
+                        \times
+                        \neg(x\eq{\fun{Var}}y),
+                    \]
+                    we deduce $\neg\fun{FV}(\forall y\,\chi)(x)$. Because $\forall y$ binds $x$, substituting $s(x)$ for $x$ leaves $\forall y\,\chi$ unchanged without substituting inside~$\chi$. Thus, no variable of~$s(x)$ can be captured, and $\fun{isFreeFor}(s(x),x,\forall y\,\chi)$ is inhabited by definition.
+
+                    \item If $\fun d_{\fun{Var}}(x,y)\equiv\fun{inr}(\zeta)$ with $\zeta\colon\neg(x\eq{\fun{Var}}y)$, we must verify both $\neg\fun{FV}(s(x))(y)$ and $\fun{isFreeFor}(s(x),x,\chi)$. By definition of $\fun{FV}$,
+                    \[
+                        \fun{FV}(s(x))(y)
+                        \equiv
+                        \fun{FV}(x)(y)
+                        \equiv
+                        (y\eq{\fun{Var}}x).
+                    \]
+                    For any $q\colon y\eq{\fun{Var}}x$, its inverse $q^{-1}$ satisfies $\zeta(q^{-1})\colon\fun0$. Thus $\lambda q.\,\zeta(q^{-1})$ inhabits $\neg\fun{FV}(s(x))(y)$. Combining this witness with the induction hypothesis $w\colon\fun{isFreeFor}(s(x),x,\chi)$ produces the required inhabitant of $\fun{isFreeFor}(s(x),x,\forall y\,\chi)$.
+                \end{enumerate}
+            \end{itemize}
+
+            {\small
+            \textsc{Discussion:} To pass from $g(n)(u)$ (see~\eqref{eq:g(n)(u)}) to the target type of the induction step $\fun{evalF}(\psi,\rho[\fun{succ}(n)/x])$, we split the transition into two steps. Applying Lemma~\ref{lem:eval-substitution}~b) to $\psi[s(x)/x]$ in the current environment $\rho[n/x]$ does not land directly in $\fun{evalF}(\psi,\rho[\fun{succ}(n)/x])$: it first evaluates $s(x)$ under $\rho[n/x]$ to obtain a value $v_n$, and then overwrites the binding of $x$ in $\rho[n/x]$ with~$v_n$, forming an intermediate, doubly updated environment $\rho_1$. Because $\rho[n/x](x)$ is only propositionally equal to $n$, $v_n$ is not definitionally equal to $\fun{succ}(n)$, so $\rho_1$ does not reduce definitionally to the target environment $\rho_2$. Introducing $v_n$, $\rho_1$, and $\rho_2$ allows us to move to $\fun{evalF}(\psi,\rho_1)$ and then to our target $\fun{evalF}(\psi,\rho_2)$.\par}
+
+            Set
+            \begin{align*}
+                v_n
+                    &\defeq\fun{evalT}(s(x),\rho[n/x])
+                    \equiv\fun{succ}\bigl(
+                        \rho[n/x](x)
+                    \bigr),\\
+                \rho_1
+                    &\defeq(\rho[n/x])[v_n/x],\\
+                \rho_2
+                    &\defeq\rho[\fun{succ}(n)/x].
+            \end{align*}
+            Applying Lemma~\ref{lem:eval-substitution}~b) to $s(x)$, $x$, $\psi$, the environment $\rho[n/x]$, and $f_s$ yields an equivalence
+            \[
+                \fun{evalF}(\psi[s(x)/x],\rho[n/x])
+                \simeq
+                \fun{evalF}(\psi,\rho_1).
+            \]
+            Applying its forward map to $g(n)(u)$ (see~\eqref{eq:g(n)(u)}) gives an inhabitant $w\colon\fun{evalF}(\psi,\rho_1)$.
+
+            To pass from $\rho_1$ to $\rho_2$, we construct a pointwise coincidence witness
+            \[
+                e\colon\prod_{y\colon\fun{Var}}
+                    \bigl(\rho_1(y)\eq{\N}\rho_2(y)\bigr).
+            \]
+            \needspace{2\baselineskip}
+            Given $y\colon\fun{Var}$, split on $\fun d_{\fun{Var}}(y,x)$:
+            \begin{enumerate}[i)]
+                \item If $\fun d_{\fun{Var}}(y,x)\equiv\fun{inl}(p)$, then $\rho_1(y)$ reduces definitionally to $v_n$ and $\rho_2(y)$ reduces definitionally to $\fun{succ}(n)$. Applying $\fun{ap}_{\fun{succ}}$ to the path $p_{\rho,x,n}\colon\rho[n/x](x)\eq{\N}n$ yields
+                \[
+                    \fun{ap}_{\fun{succ}}(p_{\rho,x,n})
+                    \colon
+                    \rho_1(y)\eq{\N}\rho_2(y).
+                \]
+
+                \item If $\fun d_{\fun{Var}}(y,x)\equiv\fun{inr}(\zeta)$, then every update at $x$ bypasses $y$, so
+                \[
+                    \rho_1(y)\equiv\rho[n/x](y)\equiv\rho(y)\equiv\rho_2(y),
+                \]
+                witnessed by $\fun{refl}_{\rho(y)}$.
+            \end{enumerate}
+            Restricting $e$ to $\fun{FV}(\psi)$ via $\lambda y.\,\lambda r.\,e(y)$ and applying Lemma~\ref{lem:eval-coincidence}~b) to $\psi$, $\rho_1$, and $\rho_2$ yields an equivalence
+            \[
+                \fun{evalF}(\psi,\rho_1)
+                \simeq
+                \fun{evalF}(\psi,\rho_2)
+                \equiv
+                \fun{evalF}(\psi,\rho[\fun{succ}(n)/x]).
+            \]
+            Applying its forward map to $w\colon\fun{evalF}(\psi,\rho_1)$, obtained from $g(n)(u)$, produces an inhabitant of
+            \[
+                \fun{evalF}(\psi,\rho[\fun{succ}(n)/x]),
+            \]
+            completing the induction on $n\colon\N$.
+        \end{itemize}
+        Abstracting over $h$ produces the required inhabitant of $\fun{evalF}\bigl((\alpha\land\beta)\imp\forall x\,\psi,\rho\bigr)$.
     \end{itemize}
-    The remaining axioms are validated analogously.
+    The remaining axioms ($\fun{ax}_{\fun{L2}}$, $\fun{ax}_{\fun{Eq1}}$, and $\fun{ax}_{\fun{PA2}}$--$\fun{ax}_{\fun{PA6}}$) are validated directly in the same manner as $\fun{ax}_{\fun{L1}}$ and $\fun{ax}_{\fun{PA1}}$, using $p_{\rho,x,n}$ together with reflexivity and the defining arithmetic properties of $\N$.
 \end{proof}
 
 \begin{thm}[Consistency]
     \label{thm:pa-consistency}
     Peano Arithmetic is consistent; it cannot derive a contradiction. Formally, the following type is uninhabited:
     \[
-        \fun{Der}(\neg(0\doteq 0)).
+        \fun{Der}(\neg(0\doteq0)).
     \]
 \end{thm}
 
 \begin{proof}
     Suppose we have a derivation $d\colon\fun{Der}(\neg(0\doteq 0))$. By Theorem~\ref{thm:pa-soundness}, applying $\fun{soundness}$ to $d$ and an arbitrary environment $\rho$ yields an inhabitant of:
     \[
-        \fun{evalF}(\neg(0\doteq 0),\rho).
+        \fun{evalF}(\neg(0\doteq0),\rho).
     \]
-    By the definitional reduction of $\fun{evalF}$ and $\fun{evalT}$, this type evaluates definitionally to:
+    By the definitions of $\fun{evalF}$ and $\fun{evalT}$, this type evaluates definitionally to:
     \[
         \neg(0\eq\N0).
     \]
@@ -674,7 +1781,7 @@ For a given $k\colon\N$, a metatheoretic relation of \textsl{arity} $k$ on $\N$ 
 \]
 It evaluates actual, external natural numbers and returns a truth value in the metatheory. The proof predicate $\fun{Proof}(n,m)$ introduced in Definition~\ref{dfn:Proof} is an example of such a relation.
 
-By contrast, an \textsl{object-level relation} is purely syntactic. It is represented by a well-formed formula $\varphi\colon\fun{Form}$ containing free variables. Representability bridges these two distinct kinds of relations.
+By contrast, an \textsl{object-level relation} is purely syntactic. It is expressed by a well-formed formula $\varphi\colon\fun{Form}$ containing free variables. Representability bridges these two distinct kinds of relations.
 
 \begin{defn} 
     A metatheoretic relation $R\colon\N^k\to\fun{Prop}_\univ$ is \textsl{representable} in Peano Arithmetic if there exists a formula $\varphi\colon\fun{Form}$ with $k$ distinct free variables $x_1,\dots,x_k\colon\fun{Var}$ such that the following dependent types are inhabited:
@@ -695,7 +1802,7 @@ By contrast, an \textsl{object-level relation} is purely syntactic. It is repres
 
 \end{defn}
 
-\begin{prop}
+\begin{prop}\label{prop:representability-equality}
     The metatheoretic relation
     \begin{align*}
         E\colon\N\times\N&\to\fun{Prop}_\univ\\
@@ -703,14 +1810,14 @@ By contrast, an \textsl{object-level relation} is purely syntactic. It is repres
     \end{align*}
     is representable in Peano Arithmetic by the atomic formula
     \[
-        \varphi \equiv x_1 \doteq x_2.
+        \varphi\equiv x_1\doteq x_2.
     \]    
 \end{prop}
 
 \begin{proof}
     To verify this, we must check both conditions of representability for any natural numbers $n,m\colon\N$:
     \begin{enumerate}[a),font=\upshape]
-        \item Suppose $E(n,m)$ holds, meaning $n \eq{\N} m$. Then, the sequence of substitutions evaluates as follows:
+        \item Suppose $E(n,m)$ holds, meaning $n\eq\N m$. Then, the sequence of substitutions evaluates as follows:
         \begin{align*}
             \varphi[\num{n}/x_1][\num{m}/x_2]
                 &\equiv(x_1\doteq x_2)[\num{n}/x_1]
@@ -722,14 +1829,16 @@ By contrast, an \textsl{object-level relation} is purely syntactic. It is repres
                 \doteq x_2[\num{m}/x_2]\\
             &\equiv\num{n}\doteq\num{m},
         \end{align*}
-        where $\num{n}[\num{m}/x_2]\equiv\num{n}$ follows from Proposition~\ref{prop:substitution-properties} because closed numerals contain no free variables. 
+        where $\num{n}[\num{m}/x_2]\equiv\num{n}$ follows from Proposition~\ref{prop:substitution-properties}~b) because, by Proposition~\ref{prop:num-gives-closed-terms}, closed numerals contain no free variables. 
 
-        Because we assumed $n \eq{\N} m$, Lemma~\ref{lem:num-is-embedding} implies $\num{n}\eq{\fun{Term}}\num{m}$. By the congruence of constructors (Lemma~\ref{lem:constructor-congruence}), this induces a propositional equality between the resulting formulas:
+        Since $n\eq \N m$, Lemma~\ref{lem:num-is-embedding} implies $\num n\eq{\fun{Term}}\num m$. By the congruence of constructors (Lemma~\ref{lem:constructor-congruence}), this induces a propositional equality between the resulting formulas:
         \[
-            p\colon(\num{n}\doteq\num{n})
-            \eq{\fun{Form}}(\num{n}\doteq\num{m}).
+            p\colon
+                (\num n\doteq\num n)
+                \eq{\fun{Form}}
+                (\num n\doteq\num m).
         \]
-        The \lhs poven by the axiom of equality:
+        The \lhs is proven by the axiom of equality:
         \[
             \fun{ax}_{\fun{Eq1}}(\num{n})\colon
                 \fun{Der}(\num{n}\doteq\num{n}).
@@ -743,14 +1852,14 @@ By contrast, an \textsl{object-level relation} is purely syntactic. It is repres
             \colon\fun{Der}(\num{n}\doteq\num{m}).
         \]
         
-        \item Suppose $\neg E(n,m)$ holds, meaning $\neg(n\eq \N m)$. As above, the substitution evaluates definitionally to $\neg(\num n\doteq\num m)$. To construct an inhabitant of $\fun{Der}(\neg(\num{n}\doteq\num{m}))$, we proceed by double induction on $n,m\colon\N$.
+        \item Suppose $\neg E(n,m)$ holds, meaning $\neg(n\eq\N m)$. As above, the substitution evaluates definitionally to $\neg(\num n\doteq\num m)$. To construct an inhabitant of $\fun{Der}(\neg(\num n\doteq\num m))$, we proceed by double induction on $n,m\colon\N$.
         \begin{itemize}
-            \item Case $n\equiv0$ and $m\equiv0$. The premise $\neg(0\eq{\N}0)$ applied to $\fun{refl}_0$ yields an inhabitant of $\fun0$, which $\fun{rec}_{\fun0}(\fun{Der}(\neg(0\doteq0)))$ maps to the desired inhabitant.
+            \item Case $n\equiv0$ and $m\equiv0$. The premise $\neg(0\eq\N0)$ applied to $\fun{refl}_0$ yields an inhabitant of $\fun0$, which $\fun{rec}_{\fun0}(\fun{Der}(\neg(0\doteq0)))$ maps to the desired inhabitant.
             
             \item Case $n\equiv\fun{succ}(n')$ and $m\equiv0$. We must construct a derivation of $\neg(s(\num{n'})\doteq0)$. We have the axiom
             $
                 \fun{ax}_{\fun{PA1}}\colon\fun{Der}(
-                    \forall x\,\neg(s(x)\doteq 0)
+                    \forall x\,\neg(s(x)\doteq0)
                 ).
             $
             Then,
@@ -811,7 +1920,7 @@ By contrast, an \textsl{object-level relation} is purely syntactic. It is repres
             \[
                 \neg(\fun{succ}(n')\eq\N\fun{succ}(m'))
             \]
-            logically implies $\neg(n'\eq{\N} m')$. The inductive hypothesis gives
+            logically implies $\neg(n'\eq\N m')$. The inductive hypothesis gives
             \[
                 d_{\fun{IH}}\colon\fun{Der}\bigl(
                     \neg(\num{n'}\doteq\num{m'})
@@ -821,7 +1930,9 @@ By contrast, an \textsl{object-level relation} is purely syntactic. It is repres
             {\small
             \begin{align*}
                 d_1&\colon\fun{Der}\bigl(
-                    \forall x\,\forall y\,(s(x)\doteq s(y)\imp x\doteq y)
+                    \forall x\,\forall y\,(
+                        s(x)\doteq s(y)\imp x\doteq y
+                    )
                 \bigr)
                     &&;\ \fun{ax}_{\fun{PA2}}\\
                 d_2&\colon\fun{Der}\bigl(
@@ -859,9 +1970,133 @@ By contrast, an \textsl{object-level relation} is purely syntactic. It is repres
     \end{enumerate}
 \end{proof}
 
+\begin{lem}\label{lem:neg-bound}
+    For any variable\/ $x\colon\fun{Var}$ and natural numbers\/ $n,m\colon\N$, the following type is inhabited:
+    \[
+        \neg(n<m)\to\fun{Der}\bigl(
+            \neg(\fun{Bound}(x,m)[\num{n}/x])
+        \bigr),
+    \]
+    where\/ $\fun{Bound}(x,m)$ is the formula defined in\/ {\upshape Theorem~\ref{thm:numeral-bounding}}.
+\end{lem}
+
+\begin{proof}
+    Fix $x\colon\fun{Var}$ and $n\colon\N$. We proceed by induction on $m\colon\N$.
+    \begin{itemize}
+        \item \textsc{Base case $m\equiv 0$.} Here $\fun{Bound}(x,0)[\num{n}/x]\equiv\neg(0\doteq 0)$. Using axiom $\fun{ax}_{\fun{Eq1}}(0)\colon\fun{Der}(0\doteq 0)$ and the Double Negation Lemma~\ref{lem:double-negation}, we obtain
+        \[
+            \fun{mp}\bigl(
+                \fun{dni}(0\doteq 0),\fun{ax}_{\fun{Eq1}}(0)
+            \bigr)
+            \colon
+            \fun{Der}\bigl(\neg\neg(0\doteq 0)\bigr).
+        \]
+
+        \item \textsc{Inductive step $m\equiv\fun{succ}(m')$.} Assume $q\colon\neg(n<\fun{succ}(m'))$. Since both $n<m'$ and $n\eq\Nm'$ imply $n<\fun{succ}(m')$, we obtain witnesses of both $\neg(n<m')$ and $\neg(n\eq\Nm')$. Set $\alpha\defeq\fun{Bound}(x,m')[\num{n}/x]$ and $\beta\defeq(\num{n}\doteq\num{m'})$, and abbreviate $C\defeq(\alpha\lor\beta)\equiv(\neg\alpha\imp\beta)$. The inductive hypothesis gives $b_1\colon\fun{Der}(\neg\alpha)$, and Proposition~\ref{prop:representability-equality} gives $b_2\colon\fun{Der}(\neg\beta)$. Then:
+            \begin{align*}
+                s_0&\colon\fun{Der}\bigl(
+                    C\imp(\neg\alpha\imp\beta)
+                \bigr)
+                    &&;\ \fun{id}(C)\\
+                s_1&\colon\fun{Der}\bigl(
+                    \neg\alpha\imp(C\imp\beta)
+                \bigr)
+                    &&;\ \fun{swap}(s_0)\\
+                s_2&\colon\fun{Der}(C\imp\beta)
+                    &&;\ \fun{mp}(s_1,b_1)\\
+                s_3&\colon\fun{Der}\bigl(
+                    (C\imp\beta)\imp(\neg\beta\imp\neg C)
+                \bigr)
+                    &&;\ \text{Lem.~\ref{lem:contrapositive}}\\
+                s_4&\colon\fun{Der}(\neg\beta\imp\neg C)
+                    &&;\ \fun{mp}(s_3,s_2)\\
+                s_5&\colon\fun{Der}(\neg C)
+                    &&;\ \fun{mp}(s_4,b_2).
+            \end{align*}
+            Because $\num{m'}[\num{n}/x]\eq{\fun{Term}}\num{m'}$ by Proposition~\ref{prop:num-gives-closed-terms} and Lemma~\ref{lem:term-substitution}~b), Lemma~\ref{lem:constructor-congruence} yields, according to the definition of $\fun{Bound}$ in Theorem~\ref{thm:numeral-bounding}, a path
+            \[
+                \neg C
+                \eq{\fun{Form}}
+                \neg\bigl(\fun{Bound}(x,\fun{succ}(m'))[\num{n}/x]\bigr).
+            \]
+            Transporting $s_5$ along this path completes the induction.
+    \end{itemize}
+\end{proof}
+
+\begin{thm}\label{thm:representability-inequality}
+    The strict inequality relation\/ $(n,m)\mapsto(n<m)$ is representable in Peano Arithmetic by the formula\/ $\varphi_{<}(x,y)$ of\/ {\upshape Definition~\ref{defn:inequality}}.
+    
+    More precisely, for any natural numbers\/ $n,m\colon\N$, there are functions:
+    \begin{align*}
+        \fun{rep}_{<}^+&\colon
+            (n < m)
+            \to
+            \fun{Der}\bigl(
+                \varphi_{<}(\num{n}, \num{m})
+            \bigr),\\
+        \fun{rep}_{<}^- &\colon
+            \neg(n < m)
+            \to
+            \fun{Der}\bigl(
+                \neg\varphi_{<}(\num{n}, \num{m})
+            \bigr).
+    \end{align*}
+\end{thm}
+
+\begin{proof}
+    By Definition~\ref{defn:inequality}, $\varphi_{<}(x,y)[\num{n}/x][\num{m}/y]\eq{\fun{Form}}\varphi_{<}(\num{n},\num{m})$, so transporting along this path shows that constructing $\fun{rep}_{<}^+$ and $\fun{rep}_{<}^-$ establishes representability.
+
+    \textsc{Positive condition.} Assume $p\colon n<m$. By the definition of strict inequality and commutativity of addition, there exist $k\colon\N$ and a path $q\colon\fun{succ}(k)+n\eq\Nm$. By Lemma~\ref{lem:numeral-addition} (Numeral Addition), we have a derivation
+    \[
+        d_1\colon\fun{Der}\bigl(\num{\fun{succ}(k)}+\num{n}\doteq\num{\fun{succ}(k)+n}\bigr),
+    \]
+    which is definitionally $\fun{Der}\bigl(s(\num{k})+\num{n}\doteq\num{\fun{succ}(k)+n}\bigr)$. Applying $\fun{ap}_{\fun{num}}(q)$ gives $\num{\fun{succ}(k)+n}\eq{\fun{Term}}\num{m}$, and Lemma~\ref{lem:constructor-congruence} induces this to a path
+    \[
+        r_1\colon\bigl(s(\num{k})+\num{n}\doteq\num{\fun{succ}(k)+n}\bigr)
+        \eq{\fun{Form}}
+        \bigl(s(\num{k})+\num{n}\doteq\num{m}\bigr).
+    \]
+    Transporting $d_1$ along $r_1$ in $\fun{Der}$ yields
+    \[
+        d_2\colon\fun{Der}\bigl(s(\num{k})+\num{n}\doteq\num{m}\bigr).
+    \]
+    Since $\num{n}$ and $\num{m}$ are closed (Proposition~\ref{prop:num-gives-closed-terms}), Lemmas~\ref{lem:term-substitution}~b) and~\ref{lem:constructor-congruence} provide a path
+    \[
+        r_2\colon\bigl(s(\num{k})+\num{n}\doteq\num{m}\bigr)
+        \eq{\fun{Form}}
+        \bigl(s(z)+\num{n}\doteq\num{m}\bigr)[\num{k}/z].
+    \]
+    Transporting $d_2$ along $r_2$ in $\fun{Der}$, and applying the Existential Introduction Lemma~\ref{lem:intro-exists} with the closed witness term $\num{k}$ yields
+    \[
+        \fun{rep}_{<}^+(p)\colon
+        \fun{Der}\bigl(\exists z\,(s(z)+\num{n}\doteq\num{m})\bigr)
+        \equiv
+        \fun{Der}\bigl(\varphi_{<}(\num{n},\num{m})\bigr).
+    \]
+
+    \textsc{Negative condition.} Let $q\colon\neg(n<m)$, and set $B_n\defeq\fun{Bound}(x,m)[\num{n}/x]$. Lemma~\ref{lem:neg-bound} supplies a derivation $d_4\colon\fun{Der}(\neg B_n)$. On the other hand, applying $\fun{inst}_1$ (Lemma~\ref{lem:universal-instantiation}) with the closed term $\num{n}$ to the Numeral Bounding Theorem~\ref{thm:numeral-bounding} and transporting along the path $\varphi_{<}(x,\num{m})[\num{n}/x]\eq{\fun{Form}}\varphi_{<}(\num{n},\num{m})$ from Definition~\ref{defn:inequality} produces
+    \[
+        d_2\colon\fun{Der}\bigl(\varphi_{<}(\num{n},\num{m})\imp B_n\bigr).
+    \]
+    Finally, applying Lemma~\ref{lem:contrapositive} yields the required derivation:
+    \begin{align*}
+        c_1&\colon\fun{Der}\Bigl(
+            \bigl(\varphi_{<}(\num{n},\num{m})\imp B_n\bigr)
+            \imp
+            \bigl(\neg B_n\imp\neg\varphi_{<}(\num{n},\num{m})\bigr)
+        \Bigr)
+        &&;\ \text{Lem.~\ref{lem:contrapositive}}\\
+        c_2&\colon\fun{Der}\bigl(\neg B_n\imp\neg\varphi_{<}(\num{n},\num{m})\bigr)
+        &&;\ \fun{mp}(c_1,d_2)\\
+        \fun{rep}_{<}^-(q)&\colon\fun{Der}\bigl(\neg\varphi_{<}(\num{n},\num{m})\bigr)
+        &&;\ \fun{mp}(c_2,d_4).
+    \end{align*}
+\end{proof}
+
+
 \begin{prop}[Representability Implies Decidability]
     \label{prop:representable-decidable}
-    Let $R\colon\N^k\to\fun{Prop}_\univ$ be a metatheoretic relation. If $R$ is representable, then it is decidable. Formally, for any tuple $\vec{n}\colon\N^k$, the following coproduct type is inhabited:
+    Let $R\colon\N^k\to\fun{Prop}_\univ$ be a metatheoretic relation. If $R$ is representable, then it is decidable. Formally, for any tuple $\vec n\colon\N^k$, the following coproduct type is inhabited:
     \[
         R(\vec n)+\neg R(\vec n).
     \]

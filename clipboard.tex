@@ -1,0 +1,45 @@
+\begin{thm}
+    \label{thm:representability-inequality}
+    For any natural numbers\/ $n,m\colon\N$, the strict inequality relation is representable in Peano Arithmetic. Formally, there are functions:
+    \begin{align*}
+        \fun{rep}_{<}^+ &\colon (n < m) \to \fun{Der}(\varphi_<(\num{n}, \num{m}))\\
+        \fun{rep}_{<}^- &\colon \neg(n < m) \to \fun{Der}(\neg\varphi_<(\num{n}, \num{m}))
+    \end{align*}
+    where\/ $\varphi_<(x,y) \equiv \exists z\,(x + s(z) \doteq y)$.
+\end{thm}
+
+\begin{proof}
+    For the positive condition, assume we have a proof $p\colon n < m$. By the definition of strict inequality in the metatheory, there exists $k\colon\N$ such that $n + \fun{succ}(k) \equiv m$. By Lemma~\ref{lem:numeral-addition} (Numeral Addition), we have an inhabited derivation:
+    \[
+        d_1\colon\fun{Der}(\num{n} + \num{\fun{succ}(k)} \doteq \num{n + \fun{succ}(k)}).
+    \]
+    Since $n + \fun{succ}(k) \equiv m$ and $\num{\fun{succ}(k)} \equiv s(\num{k})$, this is definitionally:
+    \[
+        d_1\colon\fun{Der}(\num{n} + s(\num{k}) \doteq \num{m}).
+    \]
+    Applying the logical rule of existential introduction (which is admissible in our metatheory for the abbreviation $\exists$) with the witness term $\num{k}$, we obtain:
+    \[
+        \fun{rep}_{<}^+(p)\colon\fun{Der}(\exists z\,(\num{n} + s(z) \doteq \num{m})),
+    \]
+    which is exactly the type $\fun{Der}(\varphi_<(\num{n}, \num{m}))$.
+
+    For the negative condition, assume a metatheoretic proof $q\colon \neg(n < m)$, which implies $m \le n$. We must inhabit the type $\fun{Der}(\neg\varphi_<(\num{n}, \num{m}))$. 
+    By Lemma~\ref{thm:numeral-bounding} (Bounding of Numerals), we have an instantiated derivation:
+    \[
+        d_2\colon\fun{Der}(\varphi_<(\num{n}, \num{m}) \imp \fun{Bound}(\num{n}, m)).
+    \]
+    Recall that $\fun{Bound}(\num{n}, m)$ expands to the finite disjunction $\num{n} \doteq \num{0} \lor \dots \lor \num{n} \doteq \num{m-1}$.
+    Because $m \le n$, the metatheoretic natural number $n$ is distinct from all $i < m$. By the previously established representability of equality, Peano Arithmetic formally refutes each disjunct:
+    \[
+        d_{3,i}\colon\fun{Der}(\neg(\num{n} \doteq \num{i})) \quad \text{for all } i < m.
+    \]
+    Through iterated application of the propositional rule for disjunctive syllogism, these refutations collectively derive the negation of the bound:
+    \[
+        d_4\colon\fun{Der}(\neg\fun{Bound}(\num{n}, m)).
+    \]
+    Finally, applying the admissible rule of Modus Tollens to $d_2$ and $d_4$ yields the desired derivation:
+    \[
+        \fun{rep}_{<}^-(q)\colon\fun{Der}(\neg\varphi_<(\num{n}, \num{m})).
+    \]
+\end{proof}
+
