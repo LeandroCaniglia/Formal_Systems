@@ -1758,98 +1758,144 @@ The following proposition proves that $\fun{evalF}$ is well-defined.
 \end{thm}
 
 \begin{proof}
-    Suppose we have a derivation $d\colon\fun{Der}(\neg(0\doteq 0))$. By Theorem~\ref{thm:pa-soundness}, applying $\fun{soundness}$ to $d$ and an arbitrary environment $\rho$ yields an inhabitant of:
+    Suppose we have a derivation $d\colon\fun{Der}(\neg(0\doteq 0))$, and fix an arbitrary environment $\rho\colon\fun{Env}$. By Theorem~\ref{thm:pa-soundness}, applying $\fun{soundness}$ to $\neg(0\doteq 0)$, $d$, and $\rho$ yields an inhabitant of
     \[
         \fun{evalF}(\neg(0\doteq0),\rho).
     \]
-    By the definitions of $\fun{evalF}$ and $\fun{evalT}$, this type evaluates definitionally to:
+    By the definitions of $\fun{evalF}$ and $\fun{evalT}$, this type evaluates definitionally to
     \[
         \neg(0\eq\N0).
     \]
-    Thus, $\fun{soundness}(d)\colon(0\eq\N0)\to\fun0$, which maps $\fun{refl}_0$ to a witness of $\fun0$.
-    %
-    
+    Thus, $\fun{soundness}\bigl(\neg(0\doteq0),d,\rho\bigr)\colon(0\eq\N0)\to\fun0$, which maps $\fun{refl}_0$ to an inhabitant of $\fun0$.
 \end{proof}
 
 \section{Representability}
 
 A \textsl{metatheoretic relation} is a mathematical property defined within the framework of Homotopy Type Theory, rather than internally in the formal syntax of Peano Arithmetic.
  
-For a given $k\colon\N$, a metatheoretic relation of \textsl{arity} $k$ on $\N$ is a function
+For a given $k\colon\N$, a \textsl{metatheoretic relation of arity\/ $k$ on\/ $\N$} is a function
 \[
     R\colon\N^k\to\fun{Prop}_\univ.
 \]
 It evaluates actual, external natural numbers and returns a truth value in the metatheory. The proof predicate $\fun{Proof}(n,m)$ introduced in Definition~\ref{dfn:Proof} is an example of such a relation.
 
-By contrast, an \textsl{object-level relation} is purely syntactic. It is expressed by a well-formed formula $\varphi\colon\fun{Form}$ containing free variables. Representability bridges these two distinct kinds of relations.
+By contrast, an \textsl{object-level relation} is purely syntactic. It is expressed by a well-formed formula $\varphi\colon\fun{Form}$ containing free variables. The following definition bridges these two distinct kinds of relations.
 
-\begin{defn} 
-    A metatheoretic relation $R\colon\N^k\to\fun{Prop}_\univ$ is \textsl{representable} in Peano Arithmetic if there exists a formula $\varphi\colon\fun{Form}$ with $k$ distinct free variables $x_1,\dots,x_k\colon\fun{Var}$ such that the following dependent types are inhabited:
+\begin{defn}\label{defn:representable-relation}
+    A metatheoretic relation $R\colon\N^k\to\fun{Prop}_\univ$ is \textsl{representable} (in Peano Arithmetic) if there exist pairwise distinct variables $x_1,\dots,x_k\colon\fun{Var}$ and a formula $\varphi\colon\fun{Form}$ satisfying
+    \[
+        \prod_{y\colon\fun{Var}}
+            \fun{FV}(\varphi)(y)
+            \to
+            \bigl(
+                (y\eq{\fun{Var}}x_1)
+                +\cdots+
+                (y\eq{\fun{Var}}x_k)
+            \bigr)
+    \]
+    such that the following dependent types are inhabited:
     \begin{align*}
-        &\prod_{n_1,\dots,n_k\colon\N}R(n_1,\dots,n_k) 
-        \to 
-        \fun{Der}\bigl(
-            \varphi[\num n_1/x_1]\cdots[\num n_k/x_k]
-        \bigr)\\
+        &\prod_{n_1,\dots,n_k\colon\N}
+            R(n_1,\dots,n_k) 
+            \to 
+            \fun{Der}\bigl(
+                \varphi[\num n_1/x_1]\cdots[\num n_k/x_k]
+            \bigr),\\
         &\prod_{n_1,\dots,n_k\colon\N}
             \neg R(n_1,\dots,n_k) 
             \to 
             \fun{Der}\bigl(
-                \neg\varphi[\num n_1/x_1]
-                    \cdots[\num n_k/x_k]
-        \bigr)
+            \neg(
+                \varphi[\num n_1/x_1]\cdots[\num n_k/x_k]
+            )
+            \bigr).
     \end{align*}
-
 \end{defn}
 
-\begin{prop}\label{prop:representability-equality}
-    The metatheoretic relation
+\begin{rem}
+    The two conditions of the definition above are written formally as follows
     \begin{align*}
-        E\colon\N\times\N&\to\fun{Prop}_\univ\\
+        \prod_{i,j\colon\fun{Fin}(k)}
+            \bigl(x(i)\eq{\fun{Var}}x(j)\bigr)
+            \to
+            (i\eq{\fun{Fin}(k)}j),\\[2mm]
+        \prod_{y\colon\fun{Var}}
+            \fun{FV}(\varphi)(y)
+            \to
+            \sum_{i\colon\fun{Fin}(k)}
+                y\eq{\fun{Var}}x(i).
+    \end{align*}
+    Since equality in $\fun{Var}$ is decidable, the second one is equivalent to
+    \[
+        \prod_{y\colon\fun{Var}}
+            \Bigl(
+                \prod_{i\colon\fun{Fin}(k)}\neg(
+                    y\eq{\fun{Var}}x(i)
+                )
+            \Bigr)
+        \to
+        \neg\fun{FV}(\varphi)(y).
+    \]
+    Note also that this condition implies that each substituted formula
+    \[
+        \varphi[\num n_1/x_1]\cdots[\num n_k/x_k]
+    \]
+    is closed.
+\end{rem}
+
+\begin{prop}\label{prop:representability-equality}
+    For any distinct variables\/ $x_1,x_2\colon\fun{Var}$ with\/ $\neg(x_1\eq{\fun{Var}}x_2)$, the metatheoretic relation
+    \begin{align*}
+        E\colon
+            \N\times\N&\to\fun{Prop}_\univ\\
         (n,m)&\mapsto n\eq\N m
     \end{align*}
-    is representable in Peano Arithmetic by the atomic formula
+    is representable by the atomic formula
     \[
-        \varphi\equiv x_1\doteq x_2.
-    \]    
+    \varphi\equiv x_1\doteq x_2.
+    \]
 \end{prop}
 
 \begin{proof}
     To verify this, we must check both conditions of representability for any natural numbers $n,m\colon\N$:
     \begin{enumerate}[a),font=\upshape]
         \item Suppose $E(n,m)$ holds, meaning $n\eq\N m$. Then, the sequence of substitutions evaluates as follows:
+
+        Using $\neg(x_1\eq{\fun{Var}}x_2)$ together with Lemma~\ref{lem:term-substitution}~b), Lemma~\ref{lem:constructor-congruence}, and Proposition~\ref{prop:num-gives-closed-terms}, we obtain a path
         \begin{align*}
             \varphi[\num{n}/x_1][\num{m}/x_2]
-                &\equiv(x_1\doteq x_2)[\num{n}/x_1]
-                    [\num{m}/x_2]\\
-            &\equiv(x_1[\num{n}/x_1]\doteq x_2[\num{n}/x_1])
-                [\num{m}/x_2]\\
-            &\equiv(\num{n}\doteq x_2)[\num{m}/x_2]\\
-            &\equiv\num{n}[\num{m}/x_2]
-                \doteq x_2[\num{m}/x_2]\\
-            &\equiv\num{n}\doteq\num{m},
+                &\equiv(
+                    x_1[\num{n}/x_1]\doteq x_2[\num{n}/x_1]
+                )[\num{m}/x_2]\\
+                &\equiv
+                    \num{n}[\num{m}/x_2]
+                    \doteq
+                    x_2[\num{m}/x_2]\\
+                &\eq{\fun{Form}}\num{n}\doteq\num{m}.
         \end{align*}
-        where $\num{n}[\num{m}/x_2]\equiv\num{n}$ follows from Proposition~\ref{prop:substitution-properties}~b) because, by Proposition~\ref{prop:num-gives-closed-terms}, closed numerals contain no free variables. 
-
-        Since $n\eq \N m$, Lemma~\ref{lem:num-is-embedding} implies $\num n\eq{\fun{Term}}\num m$. By the congruence of constructors (Lemma~\ref{lem:constructor-congruence}), this induces a propositional equality between the resulting formulas:
+        Since $n\eq\N m$, Lemma~\ref{lem:num-is-embedding} gives $\num n\eq{\fun{Term}}\num m$. By Lemma~\ref{lem:constructor-congruence}, this yields a propositional equality between the resulting formulas:
         \[
             p\colon
                 (\num n\doteq\num n)
                 \eq{\fun{Form}}
                 (\num n\doteq\num m).
         \]
-        The \lhs is proven by the axiom of equality:
+        The \lhs is proved by the reflexivity axiom:
         \[
             \fun{ax}_{\fun{Eq1}}(\num{n})\colon
                 \fun{Der}(\num{n}\doteq\num{n}).
         \]
-        Since $\fun{Der}\colon\fun{Form}\to\univ$ is a type family, we obtain the desired derivation by transport:
+        Transporting along $p$ in $\fun{Der}\colon\fun{Form}\to\univ$ yields
         \[
             \fun{transport}^{\fun{Der}}\bigl(
                 p,
                 \fun{ax}_{\fun{Eq1}}(\num{n})
             \bigr)
-            \colon\fun{Der}(\num{n}\doteq\num{m}).
+            \colon\fun{Der}(\num{n}\doteq\num{m}),
+        \]
+        and transporting back along the substitution path above inhabits
+        \[
+            \fun{Der}(\varphi[\num{n}/x_1][\num{m}/x_2]).
         \]
         
         \item Suppose $\neg E(n,m)$ holds, meaning $\neg(n\eq\N m)$. As above, the substitution evaluates definitionally to $\neg(\num n\doteq\num m)$. To construct an inhabitant of $\fun{Der}(\neg(\num n\doteq\num m))$, we proceed by double induction on $n,m\colon\N$.
@@ -1874,10 +1920,12 @@ By contrast, an \textsl{object-level relation} is purely syntactic. It is expres
                 d_2&\colon\fun{Der}\bigl(
                     \neg(s(\num{n'})\doteq0)
                 \bigr)
-                    &&;\ \fun{mp}(\fun{ax}_{\fun{PA1}},d_1).
+                    &&;\ \fun{mp}(\fun{ax}_{d_1,\fun{PA1}},).
             \end{align*}}
             
-            \item Case $n\equiv0$ and $m\equiv\fun{succ}(m')$. We must construct a derivation of $\neg(0\doteq s(\num{m'}))$. Following the exact steps of the previous case, we construct the derivation as follows:
+            \item Case $n\equiv0$ and $m\equiv\fun{succ}(m')$. We must construct a derivation of $\neg(0\doteq s(\num{m'}))$. We construct a derivation of $\neg(0\doteq s(\num{m'}))$ as follows:
+            
+            \vspace{-1.5\baselineskip}
             {\small
             \begin{align*}
                 d_1&\colon\fun{Der}\bigl(
@@ -1909,23 +1957,31 @@ By contrast, an \textsl{object-level relation} is purely syntactic. It is expres
                     \imp
                     \neg(0\doteq s(\num{m'}))
                 \bigr)
-                    &&;\ \fun{mp}(d_2,d_3)\\
+                    &&;\ \fun{mp}(d_3,d_2)\\
                 d_5&\colon\fun{Der}\bigl(
                     \neg(0\doteq s(\num{m'}))
                 \bigr)
-                    &&;\ \fun{mp}(d_1,d_4).
+                    &&;\ \fun{mp}(d_4,d_1).
             \end{align*}}
             
-            \item Case $n\equiv\fun{succ}(n')$ and $m\equiv\fun{succ}(m')$. The assumption 
+            \item Case $n\equiv\fun{succ}(n')$ and $m\equiv\fun{succ}(m')$. The assumption
+
+            \vspace{-0.5\baselineskip}
+            {\small
             \[
                 \neg(\fun{succ}(n')\eq\N\fun{succ}(m'))
-            \]
+            \]}
+            
             logically implies $\neg(n'\eq\N m')$. The inductive hypothesis gives
+            
+            \vspace{-0.5\baselineskip}
+            {\small
             \[
                 d_{\fun{IH}}\colon\fun{Der}\bigl(
                     \neg(\num{n'}\doteq\num{m'})
                 \bigr).
-            \]
+            \]}
+            
             To inhabit $\fun{Der}(\neg(s(\num{n'})\doteq s(\num{m'})))$, we proceed as follows:
             {\small
             \begin{align*}
@@ -1960,11 +2016,11 @@ By contrast, an \textsl{object-level relation} is purely syntactic. It is expres
                     \imp
                     \neg(s(\num{n'})\doteq s(\num{m'}))
                 \bigr)
-                    &&;\ \fun{mp}(d_2,d_3)\\
+                    &&;\ \fun{mp}(d_3,d_2)\\
                 d_5&\colon\fun{Der}\bigl(
                     \neg(s(\num{n'})\doteq s(\num{m'}))
                 \bigr)
-                    &&;\ \fun{mp}(d_{\fun{IH}},d_4).
+                    &&;\ \fun{mp}(d_4,d_{\fun{IH}}).
             \end{align*}}
         \end{itemize}\qedhere
     \end{enumerate}
@@ -1974,7 +2030,7 @@ By contrast, an \textsl{object-level relation} is purely syntactic. It is expres
     For any variable\/ $x\colon\fun{Var}$ and natural numbers\/ $n,m\colon\N$, the following type is inhabited:
     \[
         \neg(n<m)\to\fun{Der}\bigl(
-            \neg(\fun{Bound}(x,m)[\num{n}/x])
+            \neg(\fun{Bound}(x,m)[\num n/x])
         \bigr),
     \]
     where\/ $\fun{Bound}(x,m)$ is the formula defined in\/ {\upshape Theorem~\ref{thm:numeral-bounding}}.
@@ -1992,41 +2048,51 @@ By contrast, an \textsl{object-level relation} is purely syntactic. It is expres
             \fun{Der}\bigl(\neg\neg(0\doteq 0)\bigr).
         \]
 
-        \item \textsc{Inductive step $m\equiv\fun{succ}(m')$.} Assume $q\colon\neg(n<\fun{succ}(m'))$. Since both $n<m'$ and $n\eq\Nm'$ imply $n<\fun{succ}(m')$, we obtain witnesses of both $\neg(n<m')$ and $\neg(n\eq\Nm')$. Set $\alpha\defeq\fun{Bound}(x,m')[\num{n}/x]$ and $\beta\defeq(\num{n}\doteq\num{m'})$, and abbreviate $C\defeq(\alpha\lor\beta)\equiv(\neg\alpha\imp\beta)$. The inductive hypothesis gives $b_1\colon\fun{Der}(\neg\alpha)$, and Proposition~\ref{prop:representability-equality} gives $b_2\colon\fun{Der}(\neg\beta)$. Then:
-            \begin{align*}
-                s_0&\colon\fun{Der}\bigl(
-                    C\imp(\neg\alpha\imp\beta)
-                \bigr)
-                    &&;\ \fun{id}(C)\\
-                s_1&\colon\fun{Der}\bigl(
-                    \neg\alpha\imp(C\imp\beta)
-                \bigr)
-                    &&;\ \fun{swap}(s_0)\\
-                s_2&\colon\fun{Der}(C\imp\beta)
-                    &&;\ \fun{mp}(s_1,b_1)\\
-                s_3&\colon\fun{Der}\bigl(
-                    (C\imp\beta)\imp(\neg\beta\imp\neg C)
-                \bigr)
-                    &&;\ \text{Lem.~\ref{lem:contrapositive}}\\
-                s_4&\colon\fun{Der}(\neg\beta\imp\neg C)
-                    &&;\ \fun{mp}(s_3,s_2)\\
-                s_5&\colon\fun{Der}(\neg C)
-                    &&;\ \fun{mp}(s_4,b_2).
-            \end{align*}
-            Because $\num{m'}[\num{n}/x]\eq{\fun{Term}}\num{m'}$ by Proposition~\ref{prop:num-gives-closed-terms} and Lemma~\ref{lem:term-substitution}~b), Lemma~\ref{lem:constructor-congruence} yields, according to the definition of $\fun{Bound}$ in Theorem~\ref{thm:numeral-bounding}, a path
-            \[
-                \neg C
-                \eq{\fun{Form}}
-                \neg\bigl(\fun{Bound}(x,\fun{succ}(m'))[\num{n}/x]\bigr).
-            \]
-            Transporting $s_5$ along this path completes the induction.
+        \item \textsc{Inductive step $m\equiv\fun{succ}(m')$.} Assume $q\colon\neg(n<\fun{succ}(m'))$. Since both $n<m'$ and $n\eq\N m'$ imply $n<\fun{succ}(m')$, we obtain witnesses of both $\neg(n<m')$ and $\neg(n\eq\N m')$. Set
+        \begin{align*}
+            \alpha
+                &\defeq\fun{Bound}(x,m')[\num n/x],\\
+            \beta
+                &\defeq\num n\doteq\num{m'},\\
+            C
+                &\defeq(\alpha\lor\beta)
+                    \equiv(\neg\alpha\imp\beta).
+        \end{align*}
+        The inductive hypothesis gives $b_1\colon\fun{Der}(\neg\alpha)$, and Proposition~\ref{prop:representability-equality} gives $b_2\colon\fun{Der}(\neg\beta)$. Then:
+        \begin{align*}
+            s_0&\colon\fun{Der}\bigl(
+                C\imp(\neg\alpha\imp\beta)
+            \bigr)
+                &&;\ \fun{id}(C)\\
+            s_1&\colon\fun{Der}\bigl(
+                \neg\alpha\imp(C\imp\beta)
+            \bigr)
+                &&;\ \fun{swap}(s_0)\\
+            s_2&\colon\fun{Der}(C\imp\beta)
+                &&;\ \fun{mp}(s_1,b_1)\\
+            s_3&\colon\fun{Der}\bigl(
+                (C\imp\beta)\imp(\neg\beta\imp\neg C)
+            \bigr)
+                &&;\ \text{Lem.~\ref{lem:contrapositive}}\\
+            s_4&\colon\fun{Der}(\neg\beta\imp\neg C)
+                &&;\ \fun{mp}(s_3,s_2)\\
+            s_5&\colon\fun{Der}(\neg C)
+                &&;\ \fun{mp}(s_4,b_2).
+        \end{align*}
+        Because $x[\num{n}/x]\eq{\fun{Term}}\num{n}$ and $\num{m'}[\num{n}/x]\eq{\fun{Term}}\num{m'}$ and Lemma~\ref{lem:term-substitution}~b)), Lemma~\ref{lem:constructor-congruence} and the definition of $\fun{Bound}$ yield a path
+        \[
+            \neg C
+            \eq{\fun{Form}}
+            \neg\bigl(\fun{Bound}(x,\fun{succ}(m'))[\num{n}/x]\bigr).
+        \]
+        Transporting $s_5$ along this path in $\fun{Der}$ completes the induction.
     \end{itemize}
 \end{proof}
 
 \begin{thm}\label{thm:representability-inequality}
-    The strict inequality relation\/ $(n,m)\mapsto(n<m)$ is representable in Peano Arithmetic by the formula\/ $\varphi_{<}(x,y)$ of\/ {\upshape Definition~\ref{defn:inequality}}.
-    
-    More precisely, for any natural numbers\/ $n,m\colon\N$, there are functions:
+    For any variables\/ $x,y\colon\fun{Var}$ with\/ $\neg(x\eq{\fun{Var}}y)$, the strict inequality relation\/ $(n,m)\mapsto(n<m)$ is representable by the formula\/ $\varphi_{<}(x,y)$ of\/ {\upshape Definition~\ref{defn:inequality}}.
+ 
+    More precisely, for any natural numbers\/ $n,m\colon\N$, there are functions
     \begin{align*}
         \fun{rep}_{<}^+&\colon
             (n < m)
@@ -2044,173 +2110,646 @@ By contrast, an \textsl{object-level relation} is purely syntactic. It is expres
 \end{thm}
 
 \begin{proof}
-    By Definition~\ref{defn:inequality}, $\varphi_{<}(x,y)[\num{n}/x][\num{m}/y]\eq{\fun{Form}}\varphi_{<}(\num{n},\num{m})$, so transporting along this path shows that constructing $\fun{rep}_{<}^+$ and $\fun{rep}_{<}^-$ establishes representability.
-
-    \textsc{Positive condition.} Assume $p\colon n<m$. By the definition of strict inequality and commutativity of addition, there exist $k\colon\N$ and a path $q\colon\fun{succ}(k)+n\eq\Nm$. By Lemma~\ref{lem:numeral-addition} (Numeral Addition), we have a derivation
-    \[
-        d_1\colon\fun{Der}\bigl(\num{\fun{succ}(k)}+\num{n}\doteq\num{\fun{succ}(k)+n}\bigr),
-    \]
-    which is definitionally $\fun{Der}\bigl(s(\num{k})+\num{n}\doteq\num{\fun{succ}(k)+n}\bigr)$. Applying $\fun{ap}_{\fun{num}}(q)$ gives $\num{\fun{succ}(k)+n}\eq{\fun{Term}}\num{m}$, and Lemma~\ref{lem:constructor-congruence} induces this to a path
-    \[
-        r_1\colon\bigl(s(\num{k})+\num{n}\doteq\num{\fun{succ}(k)+n}\bigr)
+    Because $z$ is bound in $\varphi_{<}(x,y)\equiv\exists z\,(s(z)+x\doteq y)$, all free variables of $\varphi_{<}(x,y)$ lie among $x,y$. By Definition~\ref{defn:inequality}, there is a path
+     \[
+        p\colon\varphi_<(x,y)[\num n/x][\num m/y]
         \eq{\fun{Form}}
-        \bigl(s(\num{k})+\num{n}\doteq\num{m}\bigr).
+        \varphi_<(\num n,\num m).
+     \]
+     Transporting in $\fun{Der}$ along $p^{-1}$ and along $\fun{ap}_{\neg}(p^{-1})$ converts any maps $\fun{rep}_<^+$ and $\fun{rep}_<^-$ into witnesses of the two representability conditions for $\varphi_<(x,y)$; hence it suffices to construct $\fun{rep}_<^+$ and $\fun{rep}_<^-$.
+
+    \textsc{Positive condition.} Assume $p\colon n<m$. By the definition of strict inequality, there exist $k\colon\N$ and a path $q\colon\fun{succ}(k)+n\eq\N m$. By Lemma~\ref{lem:numeral-addition} (Numeral Addition), we have a derivation
+    \[
+        d_1\colon\fun{Der}\bigl(
+            \num{\fun{succ}(k)}+\num n
+            \doteq
+            \num{\fun{succ}(k)+n}
+        \bigr),
+    \]
+    which is definitionally $\fun{Der}\bigl(s(\num{k})+\num{n}\doteq\num{\fun{succ}(k)+n}\bigr)$. Applying $\fun{ap}_{\fun{num}}(q)$ gives $\num{\fun{succ}(k)+n}\eq{\fun{Term}}\num{m}$, and Lemma~\ref{lem:constructor-congruence} lifts this to a path
+    \[
+        r_1\colon\bigl(
+            s(\num{k})+\num{n}\doteq\num{\fun{succ}(k)+n}
+        \bigr)
+        \eq{\fun{Form}}
+        \bigl(
+            s(\num{k})+\num{n}\doteq\num{m}
+        \bigr).
     \]
     Transporting $d_1$ along $r_1$ in $\fun{Der}$ yields
     \[
-        d_2\colon\fun{Der}\bigl(s(\num{k})+\num{n}\doteq\num{m}\bigr).
+    d_2\colon\fun{Der}\bigl(
+        s(\num{k})+\num{n}\doteq\num{m}
+    \bigr).
     \]
-    Since $\num{n}$ and $\num{m}$ are closed (Proposition~\ref{prop:num-gives-closed-terms}), Lemmas~\ref{lem:term-substitution}~b) and~\ref{lem:constructor-congruence} provide a path
+    Since $z[\num{k}/z]\eq{\fun{Term}}\num{k}$ and $\num{n},\num{m}$ are closed (Proposition~\ref{prop:num-gives-closed-terms}), Lemmas~\ref{lem:term-substitution}~b) and~\ref{lem:constructor-congruence} provide a path
     \[
-        r_2\colon\bigl(s(\num{k})+\num{n}\doteq\num{m}\bigr)
+        r_2\colon\bigl(
+            s(\num k)+\num n\doteq\num m
+        \bigr)
         \eq{\fun{Form}}
-        \bigl(s(z)+\num{n}\doteq\num{m}\bigr)[\num{k}/z].
+        \bigl(
+            s(z)+\num n\doteq\num m
+        \bigr)[\num k/z].
     \]
-    Transporting $d_2$ along $r_2$ in $\fun{Der}$, and applying the Existential Introduction Lemma~\ref{lem:intro-exists} with the closed witness term $\num{k}$ yields
+    Transporting $d_2$ along $r_2$ in $\fun{Der}$ and applying the Existential Introduction Lemma~\ref{lem:intro-exists} with the closed witness term $\num{k}$ yield
     \[
-        \fun{rep}_{<}^+(p)\colon
-        \fun{Der}\bigl(\exists z\,(s(z)+\num{n}\doteq\num{m})\bigr)
+        \fun{rep}_{<}^+(p)\colon\fun{Der}\bigl(
+            \exists z\,(s(z)+\num n
+            \doteq
+            \num m)
+        \bigr)
         \equiv
-        \fun{Der}\bigl(\varphi_{<}(\num{n},\num{m})\bigr).
+        \fun{Der}\bigl(
+            \varphi_{<}(\num n,\num m)
+        \bigr).
     \]
-
-    \textsc{Negative condition.} Let $q\colon\neg(n<m)$, and set $B_n\defeq\fun{Bound}(x,m)[\num{n}/x]$. Lemma~\ref{lem:neg-bound} supplies a derivation $d_4\colon\fun{Der}(\neg B_n)$. On the other hand, applying $\fun{inst}_1$ (Lemma~\ref{lem:universal-instantiation}) with the closed term $\num{n}$ to the Numeral Bounding Theorem~\ref{thm:numeral-bounding} and transporting along the path $\varphi_{<}(x,\num{m})[\num{n}/x]\eq{\fun{Form}}\varphi_{<}(\num{n},\num{m})$ from Definition~\ref{defn:inequality} produces
+    
+    \textsc{Negative condition.} Let $q\colon\neg(n<m)$, and set
     \[
-        d_2\colon\fun{Der}\bigl(\varphi_{<}(\num{n},\num{m})\imp B_n\bigr).
+        B_n\defeq\fun{Bound}(x,m)[\num{n}/x].
     \]
-    Finally, applying Lemma~\ref{lem:contrapositive} yields the required derivation:
-    \begin{align*}
-        c_1&\colon\fun{Der}\Bigl(
-            \bigl(\varphi_{<}(\num{n},\num{m})\imp B_n\bigr)
+    Applying Lemma~\ref{lem:neg-bound} to $q$ supplies a derivation
+    \[
+    d_1\colon\fun{Der}(\neg B_n).
+    \]
+    On the other hand, the Numeral Bounding Theorem~\ref{thm:numeral-bounding} provides a derivation
+    \[
+        b\colon\fun{Der}\bigl(
+            \forall x\,(
+                \varphi_<(x,\num m)\imp\fun{Bound}(x,m)
+            )
+        \bigr).
+    \]
+    Because the numeral $\num{n}$ is closed (Proposition~\ref{prop:num-gives-closed-terms}), it is free for $x$ in
+    \[
+        \varphi_<(x,\num m)\imp\fun{Bound}(x,m).
+    \]
+    Therefore, applying universal instantiation $\fun{inst}_1$ (Lemma~\ref{lem:universal-instantiation}~a)) to $b$ with $\num{n}$ yields a derivation
+    \[
+        d_2'\colon\fun{Der}\bigl(
+            (
+                \varphi_<(x,\num m)
+                \imp
+                \fun{Bound}(x,m)
+            )[\num n/x]
+        \bigr).
+    \]
+    By Definition~\ref{defn:substitution}, substitution distributes definitionally over implication, so
+    \[
+        \bigl(
+            \varphi_<(x,\num m)
             \imp
-            \bigl(\neg B_n\imp\neg\varphi_{<}(\num{n},\num{m})\bigr)
-        \Bigr)
-        &&;\ \text{Lem.~\ref{lem:contrapositive}}\\
-        c_2&\colon\fun{Der}\bigl(\neg B_n\imp\neg\varphi_{<}(\num{n},\num{m})\bigr)
-        &&;\ \fun{mp}(c_1,d_2)\\
-        \fun{rep}_{<}^-(q)&\colon\fun{Der}\bigl(\neg\varphi_{<}(\num{n},\num{m})\bigr)
-        &&;\ \fun{mp}(c_2,d_4).
+            \fun{Bound}(x,m)
+        \bigr)[\num n/x]
+        \equiv
+        \varphi_<(x,\num m)[\num n/x]
+        \imp
+        B_n,
+    \]
+    meaning that $d_2'\colon\fun{Der}\bigl(\varphi_{<}(x,\num{m})[\num{n}/x]\imp B_n\bigr)$. Now let
+    \[
+        r\colon
+            \varphi_<(x,\num m)[\num{n}/x]
+            \eq{\fun{Form}}
+            \varphi_{<}(\num{n},\num{m})
+    \]
+    be the path from Definition~\ref{defn:inequality}. Applying Lemma~\ref{lem:constructor-congruence} to $r$ and $\fun{refl}_{B_n}$ gives a path
+    \[
+        r'\colon\bigl(
+            \varphi_<(x,\num m)[\num n/x]
+            \imp
+            B_n
+        \bigr)
+        \eq{\fun{Form}}
+        \bigl(
+            \varphi_<(\num n,\num m)
+            \imp
+            B_n
+        \bigr).
+    \]
+    Transporting $d_2'$ along $r'$ in $\fun{Der}$ produces
+    \[
+    d_2\defeq\fun{transport}^{\fun{Der}}(r',d_2')
+    \colon
+    \fun{Der}\bigl(\varphi_{<}(\num{n},\num{m})\imp B_n\bigr).
+    \]
+    Finally, we arrive at the required derivation:
+    \begin{align*}
+    c_1&\colon\fun{Der}\Bigl(
+    \bigl(\varphi_{<}(\num{n},\num{m})\imp B_n\bigr)
+    \imp
+    \bigl(\neg B_n\imp\neg\varphi_{<}(\num{n},\num{m})\bigr)
+    \Bigr)
+    &&;\ \text{Lem.~\ref{lem:contrapositive}}\\
+    c_2&\colon\fun{Der}\bigl(\neg B_n\imp\neg\varphi_{<}(\num{n},\num{m})\bigr)
+    &&;\ \fun{mp}(c_1,d_2)\\
+    \fun{rep}_{<}^-(q)&\colon\fun{Der}\bigl(\neg\varphi_{<}(\num{n},\num{m})\bigr)
+    &&;\ \fun{mp}(c_2,d_1).
     \end{align*}
 \end{proof}
 
-
-\begin{prop}[Representability Implies Decidability]
-    \label{prop:representable-decidable}
-    Let $R\colon\N^k\to\fun{Prop}_\univ$ be a metatheoretic relation. If $R$ is representable, then it is decidable. Formally, for any tuple $\vec n\colon\N^k$, the following coproduct type is inhabited:
+\begin{defn}\label{defn:representable-function}
+    A metatheoretic function $f\colon\N^k\to\N$ is \textsl{representable} (in Peano Arithmetic) if there exist pairwise distinct variables $x_1,\dots,x_k,y\colon\fun{Var}$ and a formula $\varphi\colon\fun{Form}$ satisfying
     \[
-        R(\vec n)+\neg R(\vec n).
+        \prod_{v\colon\fun{Var}}\fun{FV}(\varphi)(v)
+        \to
+        \bigl(
+            (v\eq{\fun{Var}}x_1)
+            +\cdots+
+            (v\eq{\fun{Var}}x_k)
+            +
+            (v\eq{\fun{Var}}y
+        )\bigr)
     \]
-\end{prop}
-
-\begin{proof}
-    Let $\varphi$ be the formula that represents the relation $R$. We proceed by contradiction within our metatheory, relying on the logical consistency of Peano Arithmetic. 
-    
-    By the definition of representability, we have a dependent function that guarantees the provability of the exact state of the relation:
-    \begin{itemize}
-        \item If $R(\vec{n})$ holds, we are given an inhabitant $d_1 \colon \fun{Der}(\varphi[\vec{\num{n}}/\vec{x}])$.
-        \item If $\neg R(\vec{n})$ holds, we are given an inhabitant $d_2 \colon \fun{Der}(\neg\varphi[\vec{\num{n}}/\vec{x}])$.
-    \end{itemize}
-    
-    Because Peano Arithmetic is a consistent formal system, we know metatheoretically that no formula can be both proved and disproved. That is, for any closed formula $\psi$, the product type $\fun{Der}(\psi) \times \fun{Der}(\neg\psi)$ is uninhabited (equivalent to $\fun0$). Applying this to our substituted formula $\varphi[\vec{\num{n}}/\vec{x}]$, we have:
-    \[
-        \neg\bigl(\fun{Der}(\varphi[\vec{\num{n}}/\vec{x}]) \times \fun{Der}(\neg\varphi[\vec{\num{n}}/\vec{x}])\bigr).
-    \]
-    
-    Suppose for the sake of contradiction that $R(\vec{n})$ is not decidable. In a constructive metatheory, if a mere proposition is not decidable, we cannot assume the Law of Excluded Middle holds for it. However, Homotopy Type Theory respects the double negation translation of classical logic. Specifically, the double negation of excluded middle is constructively provable for any mere proposition:
-    \[
-        \neg\neg(R(\vec{n}) + \neg R(\vec{n})).
-    \]
-    While we cannot strip the double negation generally, the representability assumption embeds our relation directly into the syntactic derivations. Because the derivations exist unconditionally depending on the truth value of $R$, the consistency of $\fun{Der}$ forces the decidability of the underlying metatheoretic relation. If it were undecidable, the mechanical procedure of constructing the derivation $d_1$ or $d_2$ would fail to terminate or yield a defined output, contradicting the assumption that $\varphi$ strictly represents $R$. 
-    
-    Therefore, the metatheoretic relation $R$ must be decidable.
-\end{proof}
-        
-\begin{defn}
-    A metatheoretic function $f\colon\N^k\to\N$ is \textsl{representable} in Peano Arithmetic if there exists a formula $\varphi\colon\fun{Form}$ with $k+1$ distinct free variables $x_1,\dots,x_k,y\colon\fun{Var}$ such that the following dependent types are inhabited:
-        \begin{align*}
-            &\prod_{n_1,\dots,n_k\colon\N}
-                \fun{Der}\bigl(
-                    \varphi[\num n_1/x_1]
-                    \cdots[\num n_k/x_k]
-                    [\num{f(n_1,\dots,n_k)}/y]
-                \bigr)\\
-            &\prod_{n_1,\dots,n_k\colon\N}
-                \fun{Der}\bigl(
-                    \forall y\,(
-                        \varphi[\num n_1/x_1]
-                            \cdots[\num n_k/x_k]
-                            \imp (y\doteq\num{f(n_1,\dots,n_k)})
-                    )
-                \bigr)
-        \end{align*}
-    
+    such that the following dependent types are inhabited:
+    \begin{align*}
+        &\prod_{n_1,\dots,n_k\colon\N}\fun{Der}\bigl(
+            \varphi[\num{n_1}/x_1]\cdots[\num{n_k}/x_k]
+                [\num{f(n_1,\dots,n_k)}/y]
+        \bigr),\\
+        &\prod_{n_1,\dots,n_k\colon\N}\fun{Der}\bigl(
+            \forall y\,(
+                \varphi[\num{n_1}/x_1]\cdots[\num{n_k}/x_k]
+                \imp
+                (y\doteq\num{f(n_1,\dots,n_k)})
+            )
+        \bigr).
+    \end{align*}
 \end{defn}
 
 \begin{xmpl}
-    Consider the metatheoretic successor function $\fun{succ}\colon\N\to\N$. We claim that this function is representable in Peano Arithmetic by the atomic formula
+    Fix variables $x,y\colon\fun{Var}$ with $\neg(x\eq{\fun{Var}}y)$, and consider the metatheoretic successor function $\fun{succ}\colon\N\to\N$. We claim that this function is representable by the atomic formula
     \[
-        \varphi \equiv y \doteq s(x).
+        \varphi\defeq (y\doteq s(x)),
     \]
-    We must construct inhabitants for the following two types for any natural number $n\colon\N$:
-    \begin{enumerate}[a),font=\upshape]
-        \item $\fun{Der}(\varphi[\num{n}/x][\num{\fun{succ}(n)}/y])$.
-        \item $\fun{Der}(\forall y\,(\varphi[\num{n}/x] \imp y \doteq \num{\fun{succ}(n)}))$.
+    whose free variables are $x$ and $y$. For any natural number $n\colon\N$, we must construct inhabitants of:
+    \begin{enumerate}[a)]
+        \item $\fun{Der}\bigl(\varphi[\num{n}/x][\num{\fun{succ}(n)}/y]\bigr)$,
+
+        \item $\fun{Der}\Bigl(\forall y\,\bigl(\varphi[\num{n}/x]\imp (y\doteq\num{\fun{succ}(n)})\bigr)\Bigr)$.
     \end{enumerate}
-    The first condition asserts that the function's evaluation graph is provable. The second enforces uniqueness of the output.
+    The first condition asserts that the function's evaluation graph is provable; the second enforces uniqueness of the output.
     
-    For condition a), we evaluate the sequence of substitutions:
+    Splitting on $\fun d_{\fun{Var}}(x,x)$ and applying Lemma~\ref{lem:term-substitution}~b) with $\neg(x\eq{\fun{Var}}y)$ give
+    \[
+        x[\num{n}/x]\eq{\fun{Term}}\num{n}
+        \quad\text{and}\quad
+        y[\num{n}/x]\eq{\fun{Term}}y.
+    \]
+    By Lemma~\ref{lem:constructor-congruence}, we obtain a path
+    \[
+        q\colon\varphi[\num{n}/x]\eq{\fun{Form}}\bigl(
+            y\doteq s(\num{n})
+        \bigr).
+    \]
+    For condition~a), applying Lemma~\ref{lem:subst-equality}~a) to $q$ yields a path
     \begin{align*}
-        \varphi[\num{n}/x][\num{\fun{succ}(n)}/y]
-            &\equiv(y\doteq s(x))[\num{n}/x][\num{\fun{succ}(n)}/y]\\
-            &\equiv(y\doteq s(\num{n}))[\num{\fun{succ}(n)}/y]\\
-            &\equiv\num{\fun{succ}(n)}\doteq s(\num{n}).
+        p_1\colon
+            \varphi[\num{n}/x][\num{\fun{succ}(n)}/y]
+            &\eq{\fun{Form}}
+                \bigl(
+                    y\doteq s(\num{n})
+                \bigr)[\num{\fun{succ}(n)}/y]\\
+            &\equiv
+                y[\num{\fun{succ}(n)}/y]
+                \doteq
+                s\bigl(\num{n}[\num{\fun{succ}(n)}/y]\bigr).
     \end{align*}
-    By the metatheoretic definition of numerals, $\num{\fun{succ}(n)}\equiv s(\num{n})$. Thus, the substituted formula definitionally reduces to $s(\num{n})\doteq s(\num{n})$. This is trivially proved by the axiom of reflexivity:
+    Since
+    \[
+        y[\num{\fun{succ}(n)}/y]
+        \eq{\fun{Term}}
+        \num{\fun{succ}(n)}
+        \equiv s(\num{n})
+        \quad\text{and}\quad
+        s\bigl(\num{n}[\num{\fun{succ}(n)}/y]\bigr)
+        \eq{\fun{Term}}
+        s(\num{n}),
+    \]
+    Lemma~\ref{lem:constructor-congruence} and concatenation with $p_1$ construct a path
+    \[
+        p\colon
+        \varphi[\num{n}/x][\num{\fun{succ}(n)}/y]
+        \eq{\fun{Form}}
+        \bigl(s(\num{n})\doteq s(\num{n})\bigr).
+    \]
+    Transporting the reflexivity axiom
     \[
         \fun{ax}_{\fun{Eq1}}(s(\num{n}))\colon
-            \fun{Der}(s(\num n)\doteq s(\num n)).
+            \fun{Der}\bigl(
+                s(\num{n})\doteq s(\num{n})
+            \bigr)
     \]
-    For condition b), we have:
+    along $p^{-1}$ in $\fun{Der}$ yields an inhabitant of
     \[
-        \varphi[\num{n}/x]\equiv y\doteq s(\num n).
+        \fun{Der}\bigl(
+            \varphi[\num{n}/x][\num{\fun{succ}(n)}/y]
+        \bigr).
     \]
-    Since $\num{\fun{succ}(n)}\equiv s(\num n)$, the implication reduces to:
-    \[
-        y\doteq s(\num n)\imp y\doteq s(\num n).
-    \]
-    Consequently,
+    
+    For condition~b), since $\num{\fun{succ}(n)}\equiv s(\num{n})$, we first construct:
     {\small
     \begin{align*}
         d_1&\colon\fun{Der}\bigl(
-            y\doteq s(\num n)\imp y\doteq s(\num n)
+            (y\doteq s(\num{n}))\imp(y\doteq s(\num{n}))
         \bigr)
             &&;\ \text{Lem.~\ref{lem:identity}}\\
-        d_2&\colon\fun{Der}\bigl(
-            \forall y\,(
-                y\doteq s(\num{n})\imp y\doteq s(\num n)
-            )
-        \bigr)
-            &&;\ \fun{gen}(d_1).
+        d_2&\colon\fun{Der}\Bigl(
+            \forall y\,\bigl(
+                (y\doteq s(\num{n}))\imp(y\doteq s(\num{n}))
+            \bigr)
+        \Bigr)
+            &&;\ \fun{gen}(d_1,y).
     \end{align*}}
+    Applying Lemma~\ref{lem:constructor-congruence} to $q$ lifts it to a path
+    \[
+        q_1\colon
+        \forall y\,\bigl(
+            \varphi[\num{n}/x]\imp(y\doteq\num{\fun{succ}(n)})
+        \bigr)
+        \eq{\fun{Form}}
+        \forall y\,\bigl(
+            (y\doteq s(\num{n}))\imp(y\doteq s(\num{n}))
+        \bigr),
+    \]
+    and transporting $d_2$ along $q_1^{-1}$ in $\fun{Der}$ yields the required derivation.
 \end{xmpl}
 
 \subsection{Primitive Recursive Functions}
 
-To rigorously establish that metatheoretic decidable relations such as the proof predicate can be internalized, we formalize the class of primitive recursive functions as an inductive family of types $\fun{PR}(k)$ indexed by their arity $k\colon\N$. Elements of this type code for functions $\N^k\to\N$.
+Intuitively, a function on the natural numbers is \textsl{primitive recursive} if it can be computed from simple starting operations using only composition and bounded iteration---that is, loops whose number of steps is determined in advance by one of the inputs, with no open-ended search. Nearly all ordinary functions of elementary arithmetic and syntax coding (addition, multiplication, exponentiation, divisibility tests, prime enumeration, and G\"odel numbering) belong to this class.
 
-\begin{defn}[Primitive Recursion]
- The family $\fun{PR}\colon\N\to\univ$ is defined inductively by the following constructors:
- \begin{itemize}
- \item \textsl{Zero}: $\fun{zero}\colon\fun{PR}(0)$.
- \item \textsl{Successor}: $\fun{succ}\colon\fun{PR}(1)$.
- \item \textsl{Projections}: For any $k\colon\N$ and $i\colon\fun{Fin}(k)$, $\fun{proj}_i^k\colon\fun{PR}(k)$.
- \item \textsl{Composition}: For any $k, m\colon\N$, given $g\colon\fun{PR}(m)$ and a finite sequence of functions $h\colon\fun{Seq}(\fun{PR}(k), m)$, the composition is $\fun{comp}_{k,m}(g, h)\colon\fun{PR}(k)$.
- \item \textsl{Primitive Recursion}: For any $k\colon\N$, given $g\colon\fun{PR}(k)$ and $h\colon\fun{PR}(k+2)$, the recursion operator yields $\fun{prec}_k(g, h)\colon\fun{PR}(k+1)$.
- \end{itemize}
+\begin{rem}[Classical Definition]
+    In classical mathematics, the class of \textsl{primitive recursive functions} is defined as the smallest collection of functions $f\colon\N^k\to\N$ (across all arities $k\ge 0$) that contains three families of \textsl{initial functions} and is closed under two \textsl{construction rules}:
+    \begin{enumerate}[1.]
+        \item \textsc{Initial functions:}
+        \begin{itemize}
+            \item \textsl{Zero:} The constant function $Z\colon\N^0\to\N$ of arity~$0$ returning~$0$.
+
+            \item \textsl{Successor:} The unary function $S\colon\N\to\N$ given by $S(n)\defeq 1+n$.\footnote{We use $1+n$ to emphasize the fact that our definition of addition is left-recursive.}
+
+            \item \textsl{Projections:} For every $k\ge 1$ and $1\le i\le k$, the function $\pi_i^k\colon\N^k\to\N$ selecting the $i$-th coordinate:
+             \[
+                \pi_i^k(x_1,\dots,x_k)\defeq x_i.
+             \]
+            Projections combined with composition allow a function to reorder, duplicate, or ignore arguments.
+    \end{itemize}
+
+    \item \textsc{Closure under composition:} If $g\colon\N^m\to\N$ and $h_1,\dots,h_m\colon\N^k\to\N$ are already in the class, then so is the function $f\colon\N^k\to\N$ defined by
+    \[
+    f(\vec{x})\defeq g\bigl(h_1(\vec{x}),\dots,h_m(\vec{x})\bigr),
+    \]
+    where $\vec{x}\equiv(x_1,\dots,x_k)$. When $m=0$, no inner functions $h_j$ are supplied; composing a  function $c\colon\N^0\to\N$  of arity $0$ with the empty tuple of functions of arity $k$ yields the constant function $\vec{x}\mapsto c()$.
+
+    \item \textsc{Closure under primitive recursion:} For any $k\ge 0$, if $g\colon\N^k\to\N$ and $h\colon\N^{k+2}\to\N$ are already in the class, then so is the function $f\colon\N^{k+1}\to\N$ uniquely determined by the recurrence
+    \begin{align*}
+        f(\vec{x},0)
+            &\defeq g(\vec{x}),\\
+        f(\vec{x},n+1)
+            &\defeq h\bigl(\vec{x},n,f(\vec{x},n)\bigr).
+    \end{align*}
+    Here the last argument $n$ acts as the \textsl{recursion counter}. The functions $g$ and $h$ are respectively called the \textsl{base} and the \textsl{step} functions.
+\end{enumerate}
+    Saying that the primitive recursive functions form the \textsl{smallest} class with these properties means that a function is primitive recursive if, and only if, it can be built from $Z$, $S$, and the projections $\pi_i^k$ in finitely many applications of composition and primitive recursion.
+\end{rem}
+
+\begin{xmpls}[Elementary Primitive Recursive Functions]
+    The following examples show how standard arithmetic operations are built directly from the initial functions and the two closure rules.
+    \begin{description}[font=\normalfont\scshape]
+    \item[Constant Functions.]
+        For any natural number $c$ and any $k\ge 0$, the constant function $C_c^k\colon\N^k\to\N$ defined by $C_c^k(\vec{x})\defeq c$ is built in two steps using composition:
+        \begin{enumerate}[1)]
+            \item \textsl{Constants of arity~$0$.} A function $\N^0\to\N$ takes the unique empty tuple $()$ and returns a fixed natural number. For $c=0$, we already have the initial function $C_0^0\defeq Z\colon\N^0\to\N$, with $Z()=0$. Given a function $C_c^0\colon\N^0\to\N$ returning~$c$, applying composition to the outer function $S\colon\N\to\N$ (so $m=1$) and the single inner function $C_c^0\colon\N^0\to\N$ yields a new function $C_{1+c}^0\colon\N^0\to\N$ defined by
+            \[
+                C_{1+c}^0()\defeq S\bigl(C_c^0()\bigr)=1+c.
+            \]
+            Thus $C_1^0()=S(Z())=1$, $C_2^0()=S(S(Z()))=2$, and iterating this step $c$ times produces $C_c^0\colon\N^0\to\N$ returning~$c$.
+
+            \item \textsl{Lifting to arbitrary arity $k\ge 0$.} To obtain $C_c^k\colon\N^k\to\N$, apply composition to the outer function $C_c^0\colon\N^0\to\N$ (so $m=0$) and the empty list of inner functions of arity~$k$. Because $m=0$, there are no inner functions to evaluate on the input $\vec{x}=(x_1,\dots,x_k)$; the inputs are discarded and $C_c^0$ is applied directly to the empty tuple:
+             \[
+                C_c^k(x_1,\dots,x_k)\defeq C_c^0()=c.
+             \]
+        \end{enumerate}
+    
+        \item[Addition.]
+        The binary function $\fun{add}(x,n)\defeq n+x$ satisfies
+        \[
+            \fun{add}(x,0)=x,
+            \qquad
+            \fun{add}(x,1+n)=S\bigl(\fun{add}(x,n)\bigr).
+        \]
+        This matches the primitive recursion schema with $k=1$ parameter $x$:
+        \begin{itemize}
+            \item base function $g(x)\defeq \pi_1^1(x)=x$;
+        
+            \item step function $h_1(x,n,r)\defeq S\bigl(\pi_3^3(x,n,r)\bigr)=S(r)$.
+        \end{itemize}
+        Notice that $h_1$ ignores $x$ and $n$ and uses only the previous output~$r$.
+        
+        Also notice that the composition $\fun{add}(\pi^2_2(n,x),\pi^2_1(n,x))$ shows that the function
+        \[
+            (n,x)\mapsto n+x
+        \]
+        is recursive as well.
+    
+    \item[Multiplication.]
+        The binary function $\fun{mult}(x,n)\defeq n\cdot x$ satisfies
+        \[
+            \fun{mult}(x,0)=0,
+            \qquad
+            \fun{mult}(x,1+n)
+            =
+            \fun{add}\bigl(x,\fun{mult}(x,n)\bigr).
+        \]
+        Again $k=1$, and taking
+        \begin{itemize}
+            \item base function $g(x)\defeq C_0^1(x)=0$, and
+
+            \item step function $h(x,n,r)\defeq\fun{add}\bigl(\pi_1^3(x,n,r),\pi_3^3(x,n,r)\bigr)=r+x$
+        \end{itemize}
+        shows that $\fun{mult}$ is primitive recursive.
+    
+    \item[Predecessor.]
+        The unary predecessor function, defined by
+        \begin{itemize}
+            \item $\fun{pred}(0)\defeq0$
+            
+            \item $\fun{pred}(1+n)\defeq n$,
+        \end{itemize}
+        illustrates both the parameter-free case $k=0$ and a step function that uses the counter $n$ rather than the previous value~$r$:
+        \begin{itemize}
+            \item base function $g\defeq Z\colon\N^0\to\N$;
+            
+            \item step function $h_1(n,r)\defeq \pi_1^2(n,r)=n$.
+        \end{itemize}
+    \end{description}
+\end{xmpls}
+
+\begin{rem}\label{rem:why-PR}
+    The obstruction that motivated the introduction of $\fun{HypDer}$ also happens with primitive recursive functions: functions are opaque. Given an arbitrary metatheoretic function $f\colon\N^k\to\N$, there is no structural induction principle that allows us to inspect how $f$ was built in order to construct a formula $\varphi\colon\fun{Form}$ representing it in Peano Arithmetic.
+    
+    To make induction possible, we separate the concept into two layers:
+    \begin{description}[font=\normalfont\scshape]
+        \item[Syntax:] An inductive family whose inhabitants are finite trees recording how a function of arity $k$ is assembled from the initial operations and the closure rules.
+        
+        \item[Semantics:] A recursive evaluation family
+        that executes each recipe on a finite sequence of $k$ natural numbers to produce an actual metatheoretic function.
+    \end{description}
+    Proving that every primitive recursive function is representable in Peano Arithmetic reduces to verifying representability for each of the constructors.
+\end{rem}
+
+\begin{defn}[Primitive Recursive Functions]\label{defn:PR}
+    The family $\fun{PR}\colon\N\to\univ$ is defined inductively by the following constructors:
+    \begin{itemize}
+        \item $\fun{pr\_zero}\colon\fun{PR}(0)$.
+        
+        \item $\fun{pr\_succ}\colon\fun{PR}(1)$.
+        
+        \item For any $k\colon\N$ and $i\colon\fun{Fin}(k)$, $\fun{pr\_proj}_i^k\colon\fun{PR}(k)$.
+        
+        \item For any $k, m\colon\N$, given $g\colon\fun{PR}(m)$ and a finite sequence $h\colon\fun{Seq}(\fun{PR}(k), m)$,\footnote{Definition~\ref{defn:finite-seq}.} the composition is $\fun{pr\_comp}_{k,m}(g, h)\colon\fun{PR}(k)$.
+        
+        \item For any $k\colon\N$, given $g\colon\fun{PR}(k)$ and $h\colon\fun{PR}(k+2)$, the recursion operator yields $\fun{pr\_rec}_k(g, h)\colon\fun{PR}(k+1)$.
+    \end{itemize}
 \end{defn}
 
-\begin{rem}
- Each constructor in $\fun{PR}(k)$ determines a metatheoretic evaluation map $\fun{eval}_k\colon\fun{PR}(k)\to(\N^k\to\N)$ by structural recursion. Proving that all primitive recursive functions are representable in Peano Arithmetic requires demonstrating that for every $k\colon\N$ and $f\colon\fun{PR}(k)$, the function $\fun{eval}_k(f)$ satisfies the representability criteria.
+To evaluate codes in $\fun{PR}(k)$ cleanly, we first name the two projections that split any non-empty sequence into its initial prefix and its final entry. For any type $A\colon\univ$ and $k\colon\N$, recalling that $\fun{Fin}(\fun{succ}(k))\equiv\fun{Fin}(k)+\fun1$, each sequence $s\colon\fun{Seq}(A,k+1)$ decomposes into
+\[
+    \fun{init}(s)\defeq s\circ\fun{inl}\colon
+        \fun{Seq}(A,k)
+    \quad\text{and}\quad
+    \fun{last}(s)\defeq s(\fun{inr}(\fstar))\colon A.
+\]
+In particular, for the right-extension $t\rwct a$ of Definition~\ref{defn:finite-seq}, we have
+\[
+    \fun{init}(t\rwct a)\equiv t
+    \quad\text{and}\quad
+    \fun{last}(t\rwct a)\equiv a.
+\]
+
+\begin{defn}[Evaluation of $\fun{PR}$]\label{defn:PR-eval}
+    The family of metatheoretic \textsl{evaluation maps}
+    \[
+        \fun{eval}_k\colon
+            \fun{PR}(k)
+            \to
+            \bigl(\fun{Seq}(\N,k)\to\N\bigr)
+    \]
+    is defined by structural recursion on Definition~\ref{defn:PR}:
+    \begin{itemize}
+        \item \textsc{Zero} ($k\equiv 0$): For any $s\colon\fun{Seq}(\N,0)$,
+        \[
+            \fun{eval}_0(\fun{pr\_zero})(s)\defeq 0.
+        \]
+        
+        \item \textsc{Successor} ($k\equiv 1$): For any $s\colon\fun{Seq}(\N,1)$,
+        \[
+            \fun{eval}_1(\fun{pr\_succ})(s)
+                \defeq\fun{succ}\bigl(\fun{last}(s)\bigr).
+        \]
+        
+        \item \textsc{Projections}: For any $k\colon\N$, $i\colon\fun{Fin}(k)$, and $s\colon\fun{Seq}(\N,k)$,
+        \[
+            \fun{eval}_k(\fun{pr\_proj}_i^k)(s)\defeq s(i).
+        \]
+        
+        \item \textsc{Composition}: Given $g\colon\fun{PR}(m)$ and $h\colon\fun{Seq}(\fun{PR}(k),m)$, for any $s\colon\fun{Seq}(\N,k)$,
+        \[
+            \fun{eval}_k\bigl(
+                \fun{pr\_comp}_{k,m}(g,h)
+            \bigr)(s)
+            \defeq
+            \fun{eval}_m(g)\bigl(
+                \lambda j.\,\fun{eval}_k(h(j))(s)
+            \bigr),
+        \]
+        where $j$ ranges over $\fun{Fin}(m)$.
+        
+        \item \textsc{Primitive Recursion}: Given $g\colon\fun{PR}(k)$ and $h\colon\fun{PR}(k+2)$, for each parameter sequence $t\colon\fun{Seq}(\N,k)$ define $F_t\colon\N\to\N$ by ordinary recursion on $\N$:
+        \begin{align*}
+            F_t(0)
+                &\defeq\fun{eval}_k(g)(t),\\
+            F_t(\fun{succ}(m))
+                &\defeq\fun{eval}_{k+2}(h)\bigl(
+                    (t\rwct m)\rwct F_t(m)
+                \bigr).
+        \end{align*}
+        For any $s\colon\fun{Seq}(\N,k+1)$, we then set
+        \[
+            \fun{eval}_{k+1}\bigl(
+                \fun{pr\_rec}_k(g,h)
+            \bigr)(s)
+            \defeq
+            F_{\fun{init}(s)}\bigl(\fun{last}(s)\bigr).
+        \]
+    \end{itemize}
+\end{defn}
+
+\begin{xmpl}[Addition as a Code in $\fun{PR}(2)$]\label{xmpl:pr-add}
+    Adopting $0$-based indexing for $\fun{Fin}(k)$ (as in Section~\ref{sec:arithmetization}), write $0$ for the sole element of $\fun{Fin}(1)$, $0,1$ for the elements of $\fun{Fin}(2)$, and $0,1,2$ for the elements of $\fun{Fin}(3)$.
+    
+    Recall that metatheoretic addition is defined by left recursion:
+    \[
+        0+x\equiv x
+        \qquad\text{and}\qquad
+        \fun{succ}(m)+x\equiv\fun{succ}(m+x).
+    \]
+    Because $\fun{pr\_rec}_1$ recurses on its \textsl{last} argument while holding its first argument fixed as a parameter, we first construct a code $\fun{pr\_add}'\colon\fun{PR}(2)$ computing $\formseq{x,n}\mapsto n+x$, with $k\equiv 1$ parameter $x$ and recursion counter~$n$:
+    \begin{itemize}
+        \item For the base case $x\mapsto 0+x\equiv x$, take the projection
+        \[
+            g\defeq\fun{pr\_proj}_0^1\colon\fun{PR}(1).
+        \]
+        
+        \item For the step case $(x,m,r)\mapsto\fun{succ}(r)$, select the third entry~$r$ using $\fun{pr\_proj}_2^3\colon\fun{PR}(3)$ and compose it with $\fun{pr\_succ}\colon\fun{PR}(1)$:\footnote{See Definitions~\ref{defn:finite-seq} and \ref{defn:formseq}.}
+        \[
+            h\defeq\fun{pr\_comp}_{3,1}\bigl(
+                \fun{pr\_succ},\formseq{\fun{pr\_proj}_2^3}
+            \bigr)\colon\fun{PR}(3).
+        \]
+    \end{itemize}
+    Combining $g$ and $h$ under primitive recursion yields the code
+    \[
+        \fun{pr\_add}'
+            \defeq\fun{pr\_rec}_1(g,h)\colon\fun{PR}(2),
+    \]
+    whose syntax tree is
+    \[
+        \begin{tikzpicture}[
+            level distance=1.3cm,
+            sibling distance=3.2cm,
+            edge from parent/.style={draw,-stealth}
+        ]
+        \node {$\fun{pr\_rec}_1$}
+        child {
+            node {$\fun{pr\_proj}_0^1$}
+            edge from parent node[above left] {$\scriptstyle g$}
+        }
+        child {
+            node {$\fun{pr\_comp}_{3,1}$}
+            child {
+                node {$\fun{pr\_succ}$}
+            }
+            child {
+                node {$\formseq{\fun{pr\_proj}_2^3}$}
+            }
+            edge from parent node[above right] {$\scriptstyle h$}
+        };
+        \end{tikzpicture}
+    \]
+    Let us trace $\fun{eval}_2(\fun{pr\_add}')$ on an input sequence $s\equiv\formseq{x,n}\equiv\formseq{x}\rwct n$. Here $\fun{init}(s)\equiv\formseq{x}$ and $\fun{last}(s)\equiv n$, so $\fun{eval}_2(\fun{pr\_add}')\formseq{x,n}\equiv F_{\formseq{x}}(n)$, where:
+    \begin{align*}
+    F_{\formseq{x}}(0)
+    &\equiv\fun{eval}_1(\fun{pr\_proj}_0^1)\formseq{x}
+    \equiv\formseq{x}(0)
+    \equiv x
+    \equiv 0+x,\\[2mm]
+    F_{\formseq{x}}(\fun{succ}(m))
+    &\equiv\fun{eval}_3(h)\formseq{x,m,F_{\formseq{x}}(m)}\\
+    &\equiv\fun{eval}_1(\fun{pr\_succ})\Bigl(
+    \formseq{\fun{eval}_3(\fun{pr\_proj}_2^3)\formseq{x,m,F_{\formseq{x}}(m)}}
+    \Bigr)\\
+    &\equiv\fun{eval}_1(\fun{pr\_succ})\formseq{F_{\formseq{x}}(m)}\\
+    &\equiv\fun{succ}\bigl(F_{\formseq{x}}(m)\bigr).
+    \end{align*}
+    By induction on $n\colon\N$, we obtain $F_{\formseq{x}}(n)\eq\N n+x$: the base case holds definitionally by $\fun{refl}_x$, and for $n\equiv\fun{succ}(m)$ applying $\fun{ap}_{\fun{succ}}$ to the induction hypothesis $F_{\formseq{x}}(m)\eq\N m+x$ yields
+    \[
+    F_{\formseq{x}}(\fun{succ}(m))
+    \equiv\fun{succ}\bigl(F_{\formseq{x}}(m)\bigr)
+    \eq\N\fun{succ}(m+x)
+    \equiv\fun{succ}(m)+x.
+    \]
+    Hence $\fun{eval}_2(\fun{pr\_add}')\formseq{x,n}\eq\N n+x$ directly from left recursion.
+    
+    For addition specifically, commutativity on $\N$ already yields $\fun{eval}_2(\fun{pr\_add}')\formseq{x,n}\eq\N x+n$. More generally---a technique that applies equally to non-commutative left-recursive functions---we match the left-recursive argument order $(n,x)\mapsto n+x$ without invoking commutativity by swapping the two inputs via composition and projections:
+    \[
+    \fun{pr\_add}\defeq\fun{pr\_comp}_{2,2}\bigl(
+    \fun{pr\_add}',\formseq{\fun{pr\_proj}_1^2,\fun{pr\_proj}_0^2}
+    \bigr)\colon\fun{PR}(2).
+    \]
+    Evaluating on $\formseq{n,x}$ then gives
+    \begin{align*}
+    \fun{eval}_2(\fun{pr\_add})\formseq{n,x}
+    &\equiv\fun{eval}_2(\fun{pr\_add}')\Bigl(
+    \formseq{
+    \fun{eval}_2(\fun{pr\_proj}_1^2)\formseq{n,x},
+    \fun{eval}_2(\fun{pr\_proj}_0^2)\formseq{n,x}
+    }
+    \Bigr)\\
+    &\equiv\fun{eval}_2(\fun{pr\_add}')\formseq{x,n}\\
+    &\eq\N n+x.
+    \end{align*}
+\end{xmpl}
+
+\begin{defn}[Primitive Recursive Metatheoretic Functions]\label{defn:pr-metatheoretic}
+ A metatheoretic function $F\colon\fun{Seq}(\N,k)\to\N$ is \textsl{primitive recursive} if there exists a code $f\colon\fun{PR}(k)$ computing $F$ pointwise, i.e., such that
+ \[
+ \prod_{s\colon\fun{Seq}(\N,k)}\fun{eval}_k(f)(s)\eq\N F(s)
+ \]
+ is inhabited.
+\end{defn}
+
+\begin{rem}\label{rem:PR-representability-strategy}
+ Under the canonical identification of $\N^k$ with $\fun{Seq}(\N,k)$, representability in Peano Arithmetic depends only on pointwise outputs: any path $\fun{eval}_k(f)(s)\eq\N F(s)$ lifts via $\fun{ap}_{\fun{num}}$ to $\num{\fun{eval}_k(f)(s)}\eq{\fun{Term}}\num{F(s)}$, allowing derivations to be transported in $\fun{Der}$. Proving that every primitive recursive function is representable therefore reduces to proving, by structural induction on $f\colon\fun{PR}(k)$, that $\fun{eval}_k(f)$ is representable in the sense of Definition~\ref{defn:representable-function}. This splits the proof into five concrete obligations: verifying representability for zero, successor, and the projections, and proving closure under composition and primitive recursion.
+\end{rem}
+
+\begin{rem}\label{rem:PR-eval}
+    Structural recursion on the inductive family $\fun{PR}\colon\N\to\univ$ determines a family of metatheoretic \textsl{evaluation maps}
+    \[
+        \fun{eval}_k\colon\fun{PR}(k)\to\bigl(
+            \fun{Seq}(\N,k)\to\N
+        \bigr)
+    \]
+    indexed by $k\colon\N$. Writing $k+1$ for $\fun{succ}(k)$ and $k+2$ for $\fun{succ}(\fun{succ}(k))$ so that $\fun{Fin}(k+1)\equiv\fun{Fin}(k)+\fun1$, and using the sequence extension operation `$\rwct$' from Definition~\ref{defn:finite-seq}, $\fun{eval}_k$ is defined by one clause for each constructor of Definition~\ref{defn:PR}:
+    \begin{itemize}
+        \item \textsc{Zero} ($k\equiv 0$): For any $s\colon\fun{Seq}(\N,0)$,
+        \[
+        \fun{eval}_0(\fun{pr\_zero})(s)\defeq 0.
+        \]
+        
+        \item \textsc{Successor} ($k\equiv 1$): Since $\fun{Fin}(1)\equiv\fun0+\fun1$, a sequence $s\colon\fun{Seq}(\N,1)$ has a unique entry $s(\fun{inr}(\fstar))\colon\N$, and we set
+        \[
+        \fun{eval}_1(\fun{pr\_succ})(s)\defeq\fun{succ}\bigl(s(\fun{inr}(\fstar))\bigr).
+        \]
+        
+        \item \textsc{Projections}: For any $k\colon\N$, $i\colon\fun{Fin}(k)$, and $s\colon\fun{Seq}(\N,k)$,
+        \[
+        \fun{eval}_k(\fun{pr\_proj}_i^k)(s)\defeq s(i).
+        \]
+        
+        \item \textsc{Composition}: Given $g\colon\fun{PR}(m)$ and $h\colon\fun{Seq}(\fun{PR}(k),m)$, each $s\colon\fun{Seq}(\N,k)$ determines the sequence of intermediate outputs
+        \[
+            \lambda j\colon\fun{Fin}(m).\,\fun{eval}_k(h(j))(s)\colon
+                \fun{Seq}(\N,m),
+        \]
+        and we set
+        \[
+        \fun{eval}_k\bigl(\fun{pr\_comp}_{k,m}(g,h)\bigr)(s)
+        \defeq
+        \fun{eval}_m(g)\bigl(\lambda j.\,\fun{eval}_k(h(j))(s)\bigr).
+        \]
+        
+        \item \textsc{Primitive Recursion}: Given $g\colon\fun{PR}(k)$ and $h\colon\fun{PR}(k+2)$, for each parameter sequence $t\colon\fun{Seq}(\N,k)$ define $F_t\colon\N\to\N$ by ordinary recursion on~$\N$:
+ \begin{align*}
+ F_t(0) &\defeq \fun{eval}_k(g)(t),\\
+ F_t(\fun{succ}(m)) &\defeq \fun{eval}_{k+2}(h)\bigl((t\rwct m)\rwct F_t(m)\bigr).
+ \end{align*}
+ Any input $s\colon\fun{Seq}(\N,k+1)$ decomposes into its prefix of $k$ parameters $s_0\defeq s\circ\fun{inl}\colon\fun{Seq}(\N,k)$ and its recursion counter $n\defeq s(\fun{inr}(\fstar))\colon\N$. We then set
+ \[
+ \fun{eval}_{k+1}\bigl(\fun{pr\_rec}_k(g,h)\bigr)(s)
+ \defeq
+ F_{s_0}(n).
+ \]
+    \end{itemize}
+    
+    Under the canonical equivalence identifying a $k$-tuple $(n_1,\dots,n_k)\colon\N^k$ with the finite sequence $\formseq{n_1,\dots,n_k}\colon\fun{Seq}(\N,k)$, each map $\fun{eval}_k(f)$ acts as a metatheoretic function $\N^k\to\N$. A metatheoretic function $F\colon\fun{Seq}(\N,k)\to\N$ is then \textsl{primitive recursive} if there exists a code $f\colon\fun{PR}(k)$ that computes it pointwise, i.e., such that
+    \[
+    \prod_{s\colon\fun{Seq}(\N,k)}\fun{eval}_k(f)(s)\eq\N F(s)
+    \]
+    is inhabited.
+    
+    Because representability depends only on pointwise outputs---any path $\fun{eval}_k(f)(s)\eq\N F(s)$ lifts via $\fun{ap}_{\fun{num}}$ to $\num{\fun{eval}_k(f)(s)}\eq{\fun{Term}}\num{F(s)}$, allowing derivations to be transported in $\fun{Der}$---proving that all primitive recursive functions are representable in Peano Arithmetic reduces to showing that for every $k\colon\N$ and every code $f\colon\fun{PR}(k)$, the function $\fun{eval}_k(f)$ is representable in the sense of Definition~\ref{defn:representable-function}. Because $\fun{PR}$ is an inductive family, this claim is proved by structural induction on $f$, which breaks into five obligations: verifying representability for the three initial operations (zero, successor, and projections) and proving that representable functions are closed under composition and primitive recursion.
 \end{rem}
 
 \subsection{Internalizing the Proof Predicate}

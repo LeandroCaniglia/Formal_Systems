@@ -3784,7 +3784,7 @@ Most axiom schemas of Peano Arithmetic can be recognized by direct pattern match
 
 \section{Arithmetization}\label{sec:arithmetization}
 
-\begin{defn}[Formula Sequences]
+\begin{defn}[Formula Sequences]\label{defn:formseq}
     A \textsl{formula sequence} is formalized as the $\Sigma$-type
     \[
         \fun{Seq}(\fun{Form})
@@ -4215,7 +4215,7 @@ To bridge the inductive type family $\fun{Der}$ with the sequential representati
         \]
         aims at returning the G\"odel number of the element at index $i$ from a G\"odel sequence number~$n$.
     
-        For $n\equiv\fun{succ}(m)\ge 1$, the exponent of $\fun{pr}(i)$ in the prime factorization of~$n$ is the smallest natural number $k\le n$ for which $\fun{pr}(i)^{k+1}$ does not divide~$n$ (which always exists within $k\le n$ because $\fun{pr}(i)^{n+1}\ge 2^{n+1}>n$). Handling $n\equiv 0$ explicitly so that $\fun{exp}(0,i)$ does not evaluate to~$1$, we define:
+        For $n\equiv\fun{succ}(m)\ge 1$, the exponent of $\fun{pr}(i)$ in the prime factorization of~$n$ is the smallest natural number $k\le n$ for which $\fun{pr}(i)^{k+1}$ does not divide~$n$ (which always exists within $k\le n$ because $\fun{pr}(i)^{n+1}\ge 2^{n+1}>n$). We define:
         \begin{align*}
           \fun{exp}(0,i)
             &\defeq0,\\
