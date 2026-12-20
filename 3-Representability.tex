@@ -39,7 +39,9 @@ To internalize metatheoretic statements into the formal system of Peano Arithmet
 \begin{lem}\label{lem:num-is-embedding}
  The numeral encoding function is an embedding. Consequently, for any\/ $n,m\colon\N$, we have an equivalence:
  \[
- (\num{n}\eq{\fun{Term}}\num{m}) \simeq (n\eq\Nm).
+    (\num n\eq{\fun{Term}}\num m)
+    \simeq
+    (n\eq\N m).
  \]
 \end{lem}
 
@@ -96,7 +98,7 @@ To internalize metatheoretic statements into the formal system of Peano Arithmet
     \label{lem:numeral-addition}
     For any natural numbers\/ $n,m\colon\N$, the following type is inhabited:
     \[
-        \fun{Der}(\num{n} + \num{m} \doteq \num{n+m}).
+        \fun{Der}(\num n+\num m\doteq \num{n+m}).
     \]
 \end{lem}
 
@@ -164,7 +166,7 @@ To internalize metatheoretic statements into the formal system of Peano Arithmet
     \label{lem:numeral-multiplication}
     For any natural numbers\/ $n,m\colon\N$, the following type is inhabited:
     \[
-        \fun{Der}(\num{n} \cdot \num{m} \doteq \num{n \cdot m}).
+        \fun{Der}(\num n\cdot\num m\doteq\num{n\cdot m}).
     \]
 \end{lem}
 
@@ -2402,14 +2404,14 @@ Intuitively, a function on the natural numbers is \textsl{primitive recursive} i
     \]
     where $\vec{x}\equiv(x_1,\dots,x_k)$. When $m=0$, no inner functions $h_j$ are supplied; composing a  function $c\colon\N^0\to\N$  of arity $0$ with the empty tuple of functions of arity $k$ yields the constant function $\vec{x}\mapsto c()$.
 
-    \item \textsc{Closure under primitive recursion:} For any $k\ge 0$, if $g\colon\N^k\to\N$ and $h\colon\N^{k+2}\to\N$ are already in the class, then so is the function $f\colon\N^{k+1}\to\N$ uniquely determined by the recurrence
+    \item \textsc{Closure under primitive recursion:} For any $k\ge 0$, if $g\colon\N^k\to\N$ and $h\colon\N^{2+k}\to\N$ are already in the class, then so is the function $f\colon\N^{1+k}\to\N$ uniquely determined by the recurrence
     \begin{align*}
         f(\vec{x},0)
             &\defeq g(\vec{x}),\\
-        f(\vec{x},n+1)
+        f(\vec{x},1+n)
             &\defeq h\bigl(\vec{x},n,f(\vec{x},n)\bigr).
     \end{align*}
-    Here the last argument $n$ acts as the \textsl{recursion counter}. The functions $g$ and $h$ are respectively called the \textsl{base} and the \textsl{step} functions.
+    Here the argument $n$ acts as the \textsl{recursion counter}. The functions $g$ and $h$ are respectively called the \textsl{base} and the \textsl{step} functions.
 \end{enumerate}
     Saying that the primitive recursive functions form the \textsl{smallest} class with these properties means that a function is primitive recursive if, and only if, it can be built from $Z$, $S$, and the projections $\pi_i^k$ in finitely many applications of composition and primitive recursion.
 \end{rem}
@@ -2436,28 +2438,28 @@ Intuitively, a function on the natural numbers is \textsl{primitive recursive} i
         The binary function $\fun{add}(x,n)\defeq n+x$ satisfies
         \[
             \fun{add}(x,0)=x,
-            \qquad
+            \quad
             \fun{add}(x,1+n)=S\bigl(\fun{add}(x,n)\bigr).
         \]
         This matches the primitive recursion schema with $k=1$ parameter $x$:
         \begin{itemize}
             \item base function $g(x)\defeq \pi_1^1(x)=x$;
         
-            \item step function $h_1(x,n,r)\defeq S\bigl(\pi_3^3(x,n,r)\bigr)=S(r)$.
+            \item step function $h(x,n,r)\defeq S\bigl(\pi_3^3(x,n,r)\bigr)=S(r)$.
         \end{itemize}
-        Notice that $h_1$ ignores $x$ and $n$ and uses only the previous output~$r$.
+        Notice that $h$ ignores $x$ and $n$ and uses only the previous output~$r$.
         
-        Also notice that the composition $\fun{add}(\pi^2_2(n,x),\pi^2_1(n,x))$ shows that the function
+        Also notice that the composition $\fun{add}\bigl(\pi^2_2(n,x),\pi^2_1(n,x)\bigr)$ shows that the function
         \[
             (n,x)\mapsto n+x
         \]
-        is recursive as well.
+        is primitive recursive as well.
     
     \item[Multiplication.]
         The binary function $\fun{mult}(x,n)\defeq n\cdot x$ satisfies
         \[
             \fun{mult}(x,0)=0,
-            \qquad
+            \quad
             \fun{mult}(x,1+n)
             =
             \fun{add}\bigl(x,\fun{mult}(x,n)\bigr).
@@ -2473,7 +2475,7 @@ Intuitively, a function on the natural numbers is \textsl{primitive recursive} i
     \item[Predecessor.]
         The unary predecessor function, defined by
         \begin{itemize}
-            \item $\fun{pred}(0)\defeq0$
+            \item $\fun{pred}(0)\defeq0$,
             
             \item $\fun{pred}(1+n)\defeq n$,
         \end{itemize}
@@ -2481,20 +2483,19 @@ Intuitively, a function on the natural numbers is \textsl{primitive recursive} i
         \begin{itemize}
             \item base function $g\defeq Z\colon\N^0\to\N$;
             
-            \item step function $h_1(n,r)\defeq \pi_1^2(n,r)=n$.
+            \item step function $h(n,r)\defeq \pi_1^2(n,r)=n$.
         \end{itemize}
     \end{description}
 \end{xmpls}
 
 \begin{rem}\label{rem:why-PR}
-    The obstruction that motivated the introduction of $\fun{HypDer}$ also happens with primitive recursive functions: functions are opaque. Given an arbitrary metatheoretic function $f\colon\N^k\to\N$, there is no structural induction principle that allows us to inspect how $f$ was built in order to construct a formula $\varphi\colon\fun{Form}$ representing it in Peano Arithmetic.
+    The obstruction that motivated the introduction of $\fun{HypDer}$ also arises for primitive recursive functions: functions are opaque. Given an arbitrary metatheoretic function $f\colon\N^k\to\N$, there is no structural induction principle that allows us to inspect how $f$ was built in order to construct a formula $\varphi\colon\fun{Form}$ representing it in Peano Arithmetic.
     
     To make induction possible, we separate the concept into two layers:
     \begin{description}[font=\normalfont\scshape]
         \item[Syntax:] An inductive family whose inhabitants are finite trees recording how a function of arity $k$ is assembled from the initial operations and the closure rules.
         
-        \item[Semantics:] A recursive evaluation family
-        that executes each recipe on a finite sequence of $k$ natural numbers to produce an actual metatheoretic function.
+        \item[Semantics:] A recursive evaluation family that evaluates each code on a finite sequence of $k$ natural numbers to produce an actual metatheoretic function.
     \end{description}
     Proving that every primitive recursive function is representable in Peano Arithmetic reduces to verifying representability for each of the constructors.
 \end{rem}
@@ -2510,11 +2511,11 @@ Intuitively, a function on the natural numbers is \textsl{primitive recursive} i
         
         \item For any $k, m\colon\N$, given $g\colon\fun{PR}(m)$ and a finite sequence $h\colon\fun{Seq}(\fun{PR}(k), m)$,\footnote{Definition~\ref{defn:finite-seq}.} the composition is $\fun{pr\_comp}_{k,m}(g, h)\colon\fun{PR}(k)$.
         
-        \item For any $k\colon\N$, given $g\colon\fun{PR}(k)$ and $h\colon\fun{PR}(k+2)$, the recursion operator yields $\fun{pr\_rec}_k(g, h)\colon\fun{PR}(k+1)$.
+        \item For any $k\colon\N$, given $g\colon\fun{PR}(k)$ and $h\colon\fun{PR}(2+k)$, the recursion operator yields $\fun{pr\_rec}_k(g, h)\colon\fun{PR}(1+k)$.
     \end{itemize}
 \end{defn}
 
-To evaluate codes in $\fun{PR}(k)$ cleanly, we first name the two projections that split any non-empty sequence into its initial prefix and its final entry. For any type $A\colon\univ$ and $k\colon\N$, recalling that $\fun{Fin}(\fun{succ}(k))\equiv\fun{Fin}(k)+\fun1$, each sequence $s\colon\fun{Seq}(A,k+1)$ decomposes into
+To evaluate codes in $\fun{PR}(k)$ cleanly, we first name the two projections that split any non-empty sequence into its initial prefix and its final entry. For any type $A\colon\univ$ and $k\colon\N$, recalling that $\fun{Fin}(\fun{succ}(k))\equiv\fun{Fin}(k)+\fun1$, each sequence $s\colon\fun{Seq}(A,1+k)$ decomposes into
 \[
     \fun{init}(s)\defeq s\circ\fun{inl}\colon
         \fun{Seq}(A,k)
@@ -2554,7 +2555,7 @@ In particular, for the right-extension $t\rwct a$ of Definition~\ref{defn:finite
             \fun{eval}_k(\fun{pr\_proj}_i^k)(s)\defeq s(i).
         \]
         
-        \item \textsc{Composition}: Given $g\colon\fun{PR}(m)$ and $h\colon\fun{Seq}(\fun{PR}(k),m)$, for any $s\colon\fun{Seq}(\N,k)$,
+        \item \textsc{Composition}: Given $g\colon\fun{PR}(m)$, $h\colon\fun{Seq}(\fun{PR}(k),m)$, and $s\colon\fun{Seq}(\N,k)$,
         \[
             \fun{eval}_k\bigl(
                 \fun{pr\_comp}_{k,m}(g,h)
@@ -2566,18 +2567,18 @@ In particular, for the right-extension $t\rwct a$ of Definition~\ref{defn:finite
         \]
         where $j$ ranges over $\fun{Fin}(m)$.
         
-        \item \textsc{Primitive Recursion}: Given $g\colon\fun{PR}(k)$ and $h\colon\fun{PR}(k+2)$, for each parameter sequence $t\colon\fun{Seq}(\N,k)$ define $F_t\colon\N\to\N$ by ordinary recursion on $\N$:
+        \item \textsc{Primitive Recursion}: Given $g\colon\fun{PR}(k)$ and $h\colon\fun{PR}(2+k)$,\footnote{Note that $2+k\equiv1+(1+k)$.} for each parameter sequence $\sigma\colon\fun{Seq}(\N,k)$ define $F_\sigma\colon\N\to\N$ by ordinary recursion on~$\N$:
         \begin{align*}
-            F_t(0)
-                &\defeq\fun{eval}_k(g)(t),\\
-            F_t(\fun{succ}(m))
-                &\defeq\fun{eval}_{k+2}(h)\bigl(
-                    (t\rwct m)\rwct F_t(m)
+            F_\sigma(0)
+                &\defeq\fun{eval}_k(g)(\sigma),\\
+            F_\sigma(\fun{succ}(m))
+                &\defeq\fun{eval}_{2+k}(h)\bigl(
+                    (\sigma\rwct m)\rwct F_\sigma(m)
                 \bigr).
         \end{align*}
-        For any $s\colon\fun{Seq}(\N,k+1)$, we then set
+        Then, for any $s\colon\fun{Seq}(\N,1+k)$, we set
         \[
-            \fun{eval}_{k+1}\bigl(
+            \fun{eval}_{1+k}\bigl(
                 \fun{pr\_rec}_k(g,h)
             \bigr)(s)
             \defeq
@@ -2587,14 +2588,8 @@ In particular, for the right-extension $t\rwct a$ of Definition~\ref{defn:finite
 \end{defn}
 
 \begin{xmpl}[Addition as a Code in $\fun{PR}(2)$]\label{xmpl:pr-add}
-    Adopting $0$-based indexing for $\fun{Fin}(k)$ (as in Section~\ref{sec:arithmetization}), write $0$ for the sole element of $\fun{Fin}(1)$, $0,1$ for the elements of $\fun{Fin}(2)$, and $0,1,2$ for the elements of $\fun{Fin}(3)$.
+    Recall that $\fun{Fin}(k)$ uses a $0$-based indexing, with $0$ for the sole element of $\fun{Fin}(1)$, $0,1$ for the elements of $\fun{Fin}(2)$, and $0,1,2$ for the elements of $\fun{Fin}(3)$.
     
-    Recall that metatheoretic addition is defined by left recursion:
-    \[
-        0+x\equiv x
-        \qquad\text{and}\qquad
-        \fun{succ}(m)+x\equiv\fun{succ}(m+x).
-    \]
     Because $\fun{pr\_rec}_1$ recurses on its \textsl{last} argument while holding its first argument fixed as a parameter, we first construct a code $\fun{pr\_add}'\colon\fun{PR}(2)$ computing $\formseq{x,n}\mapsto n+x$, with $k\equiv 1$ parameter $x$ and recursion counter~$n$:
     \begin{itemize}
         \item For the base case $x\mapsto 0+x\equiv x$, take the projection
@@ -2638,47 +2633,101 @@ In particular, for the right-extension $t\rwct a$ of Definition~\ref{defn:finite
         };
         \end{tikzpicture}
     \]
-    Let us trace $\fun{eval}_2(\fun{pr\_add}')$ on an input sequence $s\equiv\formseq{x,n}\equiv\formseq{x}\rwct n$. Here $\fun{init}(s)\equiv\formseq{x}$ and $\fun{last}(s)\equiv n$, so $\fun{eval}_2(\fun{pr\_add}')\formseq{x,n}\equiv F_{\formseq{x}}(n)$, where:
+    Let us trace $\fun{eval}_2(\fun{pr\_add}')$ on any parameter sequence $\sigma\colon\fun{Seq}(\N,1)$ and counter $n\colon\N$. Recall that $\fun{last}(\sigma)\defeq\sigma(\fun{inr}(\fstar))\equiv\sigma(0)$ and that $(\sigma\rwct m)\rwct F_\sigma(m)$ has third entry $F_\sigma(m)$ at index~$2$. Then:
     \begin{align*}
-    F_{\formseq{x}}(0)
-    &\equiv\fun{eval}_1(\fun{pr\_proj}_0^1)\formseq{x}
-    \equiv\formseq{x}(0)
-    \equiv x
-    \equiv 0+x,\\[2mm]
-    F_{\formseq{x}}(\fun{succ}(m))
-    &\equiv\fun{eval}_3(h)\formseq{x,m,F_{\formseq{x}}(m)}\\
-    &\equiv\fun{eval}_1(\fun{pr\_succ})\Bigl(
-    \formseq{\fun{eval}_3(\fun{pr\_proj}_2^3)\formseq{x,m,F_{\formseq{x}}(m)}}
-    \Bigr)\\
-    &\equiv\fun{eval}_1(\fun{pr\_succ})\formseq{F_{\formseq{x}}(m)}\\
-    &\equiv\fun{succ}\bigl(F_{\formseq{x}}(m)\bigr).
+        F_\sigma(0)
+            &\equiv
+                \fun{eval}_1(\fun{pr\_proj}_0^1)(\sigma)
+                \equiv\sigma(0)
+                \equiv\fun{last}(\sigma)
+                \equiv 0+\fun{last}(\sigma),\\[2mm]
+        F_\sigma(\fun{succ}(m))
+            &\equiv
+                \fun{eval}_3(h)\bigl(
+                    (\sigma\rwct m)\rwct F_\sigma(m)
+                \bigr)\\
+            &\equiv
+                \fun{eval}_1(\fun{pr\_succ})\bigl(
+                    \lambda j.\,\fun{eval}_3(
+                        \formseq{\fun{pr\_proj}_2^3}(j)
+                    )(
+                        (\sigma\rwct m)\rwct F_\sigma(m)
+                    )
+                \bigr)\\
+            &\equiv
+                \fun{succ}\bigl(
+                    \fun{eval}_3(
+                        \fun{last}(\formseq{\fun{pr\_proj}_2^3})
+                    )(
+                        (\sigma\rwct m)\rwct F_\sigma(m)
+                    )
+                \bigr)\\
+            &\equiv
+                \fun{succ}\bigl(
+                    \fun{eval}_3(\fun{pr\_proj}_2^3)(
+                        (\sigma\rwct m)\rwct F_\sigma(m)
+                    )
+                \bigr)\\
+            &\equiv
+                \fun{succ}\bigl(F_\sigma(m)\bigr).
     \end{align*}
-    By induction on $n\colon\N$, we obtain $F_{\formseq{x}}(n)\eq\N n+x$: the base case holds definitionally by $\fun{refl}_x$, and for $n\equiv\fun{succ}(m)$ applying $\fun{ap}_{\fun{succ}}$ to the induction hypothesis $F_{\formseq{x}}(m)\eq\N m+x$ yields
+    By induction on $n\colon\N$, we obtain $F_\sigma(n)\eq\N n+\fun{last}(\sigma)$: the base case holds definitionally by $\fun{refl}_{\fun{last}(\sigma)}$, and for $n\equiv\fun{succ}(m)$ applying $\fun{ap}_{\fun{succ}}$ to the induction hypothesis $F_\sigma(m)\eq\N m+\fun{last}(\sigma)$ yields
     \[
-    F_{\formseq{x}}(\fun{succ}(m))
-    \equiv\fun{succ}\bigl(F_{\formseq{x}}(m)\bigr)
-    \eq\N\fun{succ}(m+x)
-    \equiv\fun{succ}(m)+x.
+        F_\sigma(\fun{succ}(m))
+        \equiv\fun{succ}\bigl(F_\sigma(m)\bigr)
+        \eq\N\fun{succ}\bigl(m+\fun{last}(\sigma)\bigr)
+        \equiv\fun{succ}(m)+\fun{last}(\sigma).
     \]
-    Hence $\fun{eval}_2(\fun{pr\_add}')\formseq{x,n}\eq\N n+x$ directly from left recursion.
+    In particular, for $s\equiv\formseq{x,n}\equiv\formseq{x}\rwct n$, we have $\fun{init}(s)\equiv\formseq{x}$ and $\fun{last}(s)\equiv n$, so
+    \[
+        \fun{eval}_2(\fun{pr\_add}')\formseq{x,n}
+        \equiv F_{\formseq{x}}(n)
+        \eq\N n+\fun{last}\formseq{x}
+        \equiv n+x
+    \]
+    directly from left recursion.
     
-    For addition specifically, commutativity on $\N$ already yields $\fun{eval}_2(\fun{pr\_add}')\formseq{x,n}\eq\N x+n$. More generally---a technique that applies equally to non-commutative left-recursive functions---we match the left-recursive argument order $(n,x)\mapsto n+x$ without invoking commutativity by swapping the two inputs via composition and projections:
+    For addition, commutativity on $\N$ yields
     \[
-    \fun{pr\_add}\defeq\fun{pr\_comp}_{2,2}\bigl(
-    \fun{pr\_add}',\formseq{\fun{pr\_proj}_1^2,\fun{pr\_proj}_0^2}
-    \bigr)\colon\fun{PR}(2).
+        \fun{eval}_2(\fun{pr\_add}')\formseq{x,n}\eq\N x+n.
     \]
-    Evaluating on $\formseq{n,x}$ then gives
+    More generally, using a technique that applies equally to non-commutative left-recursive functions, we match the left-recursive argument order $(n,x)\mapsto n+x$ without invoking commutativity by swapping the two inputs via composition and projections:
+    \[
+        \fun{pr\_add}\defeq\fun{pr\_comp}_{2,2}\bigl(
+            \fun{pr\_add}',\formseq{\fun{pr\_proj}_1^2,\fun{pr\_proj}_0^2}
+        \bigr)\colon\fun{PR}(2).
+    \]
+    Set
+    \[
+        w\defeq\lambda j\colon\fun{Fin}(2).\,\fun{eval}_2\bigl(\formseq{\fun{pr\_proj}_1^2,\fun{pr\_proj}_0^2}(j)\bigr)\formseq{n,x}.
+    \]
+    Instantiating the composition clause with
+    \[
+        \begin{gathered}
+            k\equiv 2,\quad
+            m\equiv 2,\quad
+            g\equiv\fun{pr\_add}',\\
+            h\equiv\formseq{
+                \fun{pr\_proj}_1^2,
+                \fun{pr\_proj}_0^2
+            },
+            \quad\text{and}\quad
+            s\equiv\formseq{n,x}
+        \end{gathered}
+    \]
+    gives
     \begin{align*}
-    \fun{eval}_2(\fun{pr\_add})\formseq{n,x}
-    &\equiv\fun{eval}_2(\fun{pr\_add}')\Bigl(
-    \formseq{
-    \fun{eval}_2(\fun{pr\_proj}_1^2)\formseq{n,x},
-    \fun{eval}_2(\fun{pr\_proj}_0^2)\formseq{n,x}
-    }
-    \Bigr)\\
-    &\equiv\fun{eval}_2(\fun{pr\_add}')\formseq{x,n}\\
-    &\eq\N n+x.
+        \fun{eval}_2(\fun{pr\_add})\formseq{n,x}
+            &\equiv
+                \fun{eval}_2(\fun{pr\_add}')(w)\\
+            &\equiv
+                F_{\fun{init}(w)}\bigl(\fun{last}(w)\bigr)\\
+            &\equiv
+                F_{\fun{init}(w)}(n)\\
+            &\eq\N
+                n+\fun{last}\bigl(\fun{init}(w)\bigr)\\
+            &\equiv
+                n+x.
     \end{align*}
 \end{xmpl}
 
@@ -2691,74 +2740,852 @@ In particular, for the right-extension $t\rwct a$ of Definition~\ref{defn:finite
 \end{defn}
 
 \begin{rem}\label{rem:PR-representability-strategy}
- Under the canonical identification of $\N^k$ with $\fun{Seq}(\N,k)$, representability in Peano Arithmetic depends only on pointwise outputs: any path $\fun{eval}_k(f)(s)\eq\N F(s)$ lifts via $\fun{ap}_{\fun{num}}$ to $\num{\fun{eval}_k(f)(s)}\eq{\fun{Term}}\num{F(s)}$, allowing derivations to be transported in $\fun{Der}$. Proving that every primitive recursive function is representable therefore reduces to proving, by structural induction on $f\colon\fun{PR}(k)$, that $\fun{eval}_k(f)$ is representable in the sense of Definition~\ref{defn:representable-function}. This splits the proof into five concrete obligations: verifying representability for zero, successor, and the projections, and proving closure under composition and primitive recursion.
+    Under the canonical identification of $\N^k$ with $\fun{Seq}(\N,k)$, we view representability (Definition~\ref{defn:representable-function}) directly as a property of metatheoretic functions $\fun{Seq}(\N,k)\to\N$. Showing that every primitive recursive function is representable in Peano Arithmetic then reduces to a structural induction in two steps:
+    \begin{enumerate}[1.]
+        \item \textsc{Reduction to evaluation maps.}
+        By Definition~\ref{defn:pr-metatheoretic}, a function $F\colon\fun{Seq}(\N,k)\to\N$ is primitive recursive if there exists a code $f\colon\fun{PR}(k)$ together with a family of paths
+        \[
+            p_s\colon\fun{eval}_k(f)(s)\eq\N F(s)
+        \]
+        for all $s\colon\fun{Seq}(\N,k)$. Applying $\fun{ap}_{\fun{num}}$ to $p_s$ yields a path between the corresponding numerals:
+        \[
+            \fun{ap}_{\fun{num}}(p_s)\colon
+                \num{\fun{eval}_k(f)(s)}\eq{\fun{Term}}\num{F(s)}.
+        \]
+        Because representability depends only on derivations in $\fun{Der}$ built from the input and output numerals, transporting along $\fun{ap}_{\fun{num}}(p_s)$ converts any derivation witnessing the representability of $\fun{eval}_k(f)$ into one for~$F$. Thus, any formula representing $\fun{eval}_k(f)$ automatically represents~$F$, and it suffices to prove that $\fun{eval}_k(f)$ is representable for every $k\colon\N$ and every code $f\colon\fun{PR}(k)$.
+
+        \item \textsc{Structural induction on $\fun{PR}$.}
+        Because $\fun{PR}$ is an inductive family (Definition~\ref{defn:PR}), proving representability for all codes $f\colon\fun{PR}(k)$ proceeds by structural induction over its five constructors. This splits the proof into five concrete obligations:
+        \begin{itemize}
+            \item three base cases, verifying representability for $\fun{pr\_zero}$, $\fun{pr\_succ}$, and $\fun{pr\_proj}_i^k$;
+
+            \item two inductive steps, showing that representability is preserved under composition ($\fun{pr\_comp}_{k,m}$) and primitive recursion ($\fun{pr\_rec}_k$).
+        \end{itemize}
+    \end{enumerate}
 \end{rem}
 
-\begin{rem}\label{rem:PR-eval}
-    Structural recursion on the inductive family $\fun{PR}\colon\N\to\univ$ determines a family of metatheoretic \textsl{evaluation maps}
+
+
+To treat the primitive recursion constructor inside Peano Arithmetic, we must quantify over finite computation traces $\formseq{a_0,\dots,a_n}$ using only quantification over single natural numbers. This is achieved by the following
+
+\subsection{Metatheoretic Arithmetic Preliminaries}
+
+Before proving that every code in $\fun{PR}(k)$ has a representable evaluation map, we assemble the elementary arithmetic facts needed to encode finite sequences of natural numbers as single pairs. This section develops constructive Euclidean division, coprimality, and the Chinese Remainder Theorem in the metatheory.
+
+\begin{defn}[Euclidean Division]\label{defn:euclidean-division}
+    The metatheoretic \textsl{quotient} and \textsl{remainder} maps
     \[
-        \fun{eval}_k\colon\fun{PR}(k)\to\bigl(
-            \fun{Seq}(\N,k)\to\N
+        \fun{quot},\fun{rem}\colon\N\to\N\to\N
+    \]
+    are defined by case analysis on the divisor $b\colon\N$:
+    \begin{itemize}
+        \item For $b\equiv 0$, set $\fun{quot}(a,0)\defeq 0$ and $\fun{rem}(a,0)\defeq 0$ for all $a\colon\N$.
+
+        \item For $b\equiv 1+b'$, define $\fun{quot}(\dummy,b),\fun{rem}(\dummy,b)\colon\N\to\N$ by recursion on $a\colon\N$:
+        \begin{itemize}
+            \item $\fun{quot}(0,b)\defeq 0$ and $\fun{rem}(0,b)\defeq 0$;
+
+            \item for $a\equiv 1+a'$, using decidability of equality on $\N$, if $1+\fun{rem}(a',b)\eq\N b$ we set
+            \[
+                \fun{quot}(1+a',b)\defeq 1+\fun{quot}(a',b),
+                \quad
+                \fun{rem}(1+a',b)\defeq 0,
+            \]
+            and otherwise we set
+            \[
+                \fun{quot}(1+a',b)\defeq\fun{quot}(a',b),
+                \quad
+                \fun{rem}(1+a',b)\defeq 1+\fun{rem}(a',b).
+            \]
+        \end{itemize}
+    \end{itemize}
+\end{defn}
+
+\begin{prop}[Properties of Euclidean Division]\label{prop:euclidean-division}
+    The maps\/ $\fun{quot}$ and\/ $\fun{rem}$ of\/ {\upshape Definition~\ref{defn:euclidean-division}} satisfy the following properties:
+    \begin{enumerate}[a),font=\upshape]
+        \item For all\/ $a,b\colon\N$ with\/ $b\ge 1$,
+        \[
+            a\eq\N\fun{quot}(a,b)\cdot b+\fun{rem}(a,b)
+            \quad\text{and}\quad
+            \fun{rem}(a,b)<b.
+        \]
+
+        \item For all\/ $b,q_1,q_2,r_1,r_2\colon\N$ with\/ $b\ge 1$, if\/ $q_1\cdot b+r_1\eq\N q_2\cdot b+r_2$ with\/ $r_1<b$ and\/ $r_2<b$, then\/ $q_1\eq\N q_2$ and\/ $r_1\eq\N r_2$.
+
+        \item For all\/ $x,n,m\colon\N$ with\/ $n\ge 1$ and\/ $m\ge 1$,\footnote{This means that the projection $\Z\to\Z/n\Z$ can be factored through $\Z\to\Z/nm\Z$, which follows from the inclusion $nm\Z\subseteq n\Z$.}
+        \[
+            \fun{rem}\bigl(
+                \fun{rem}(x,n\cdot m),
+                n
+            \bigr)\eq\N\fun{rem}(x,n).
+        \]
+    \end{enumerate}
+\end{prop}
+
+\begin{proof}\ 
+    \begin{enumerate}[a)]
+        \item Since $b\ge 1$, case analysis on $b\colon\N$ reduces to $b\equiv 1+b'$. We proceed by induction on $a\colon\N$:
+        \begin{itemize}
+            \item For $a\equiv 0$, we have $\fun{quot}(0,b)\cdot b+\fun{rem}(0,b)\equiv 0\cdot b+0\equiv 0$ and $\fun{rem}(0,b)\equiv 0<1+b'\equiv b$.
+    
+            \item For $a\equiv 1+a'$, the induction hypothesis gives
+            \[
+                a'
+                \eq\N
+                \fun{quot}(a',b)\cdot b+\fun{rem}(a',b)
+                \quad\text{and}\quad
+                \fun{rem}(a',b)<b,
+            \]
+             whence $1+\fun{rem}(a',b)\le b$.
+             
+             If $1+\fun{rem}(a',b)\eq\N b$, then $\fun{rem}(1+a',b)\equiv 0<b$ and, using left-recursive multiplication,
+            \begin{align*}
+                \fun{quot}(1+a',b)\cdot b+\fun{rem}(1+a',b)
+                    &\equiv\bigl(
+                        1+\fun{quot}(a',b)
+                    \bigr)\cdot b+0\\
+                    &\eq\N
+                        \fun{quot}(a',b)\cdot b+b\\
+                    &\eq\N
+                        \fun{quot}(a',b)\cdot b
+                        +
+                        \bigl(1+\fun{rem}(a',b)\bigr)\\
+                    &\eq\N
+                        1
+                        +
+                        \bigl(
+                            \fun{quot}(a',b)\cdot b
+                            +
+                            \fun{rem}(a',b)
+                        \bigr)\\
+                    &\eq\N
+                        1+a'.
+            \end{align*}
+            Otherwise, $\neg\bigl(1+\fun{rem}(a',b)\eq\N b\bigr)$ combined with $1+\fun{rem}(a',b)\le b$ yields $\fun{rem}(1+a',b)\equiv 1+\fun{rem}(a',b)<b$, and
+            \begin{align*}
+                \fun{quot}(1+a',b)\cdot b+\fun{rem}(1+a',b)
+                    &\equiv
+                        \fun{quot}(a',b)\cdot b
+                        +
+                        \bigl(1+\fun{rem}(a',b)\bigr)\\
+                    &\eq\N
+                        1
+                        +
+                        \bigl(
+                            \fun{quot}(a',b)\cdot b
+                            +
+                            \fun{rem}(a',b)
+                        \bigr)\\
+                &\eq\N
+                    1+a'.
+            \end{align*}
+        \end{itemize}
+    
+        \item Suppose $q_1\cdot b+r_1\eq\N q_2\cdot b+r_2$ with $r_1,r_2<b$.
+        
+        If $q_1<q_2$, say $q_2\eq\N (1+u)+q_1$, then
+        \[
+            q_1\cdot b+r_1
+            \eq\N
+            \bigl((1+u)+q_1\bigr)\cdot b+r_2
+            \eq\N
+            q_1\cdot b+(b+u\cdot b+r_2),
+        \]
+        so additive cancellation gives $r_1\eq\N b+(u\cdot b+r_2)\ge b$, contradicting $r_1<b$. Symmetrically, $q_2<q_1$ contradicts $r_2<b$. By trichotomy on $\N$, we conclude $q_1\eq\N q_2$, and additive cancellation yields $r_1\eq\N r_2$.
+    
+        \item Since $n,m\ge 1$, we have $n\cdot m\ge 1$. Set
+        \[
+            \begin{aligned}
+                z
+                    &\defeq\fun{quot}(x,n\cdot m),
+                    &\qquad y
+                    &\defeq\fun{rem}(x,n\cdot m),\\
+                q
+                    &\defeq\fun{quot}(y,n),
+                    &\qquad r
+                    &\defeq\fun{rem}(y,n).
+            \end{aligned}
+        \]
+        By part~a), $x\eq\N z\cdot(n\cdot m)+y$ and $y\eq\N q\cdot n+r$ with $r<n$. Substituting gives
+        \[
+            x
+            \eq\N
+            z\cdot(n\cdot m)+(q\cdot n+r)
+            \eq\N
+            (z\cdot m+q)\cdot n+r.
+        \]
+        Since $r<n$, comparing with $x\eq\N\fun{quot}(x,n)\cdot n+\fun{rem}(x,n)$ via part~b) yields $r\eq\N\fun{rem}(x,n)$, i.e., $\fun{rem}\bigl(\fun{rem}(x,n\cdot m),n\bigr)\eq\N\fun{rem}(x,n)$.
+    \end{enumerate}
+\end{proof}
+
+\begin{ntn}
+    For natural numbers $e,x\colon\N$, we write
+    \[
+        d\mid x\defeq\sum_{m\colon\N}x\eq\N m\cdot d.
+    \]    
+\end{ntn}
+
+
+
+\begin{defn}[Greatest Common Divisor]\label{defn:gcd}
+    The \textsl{greatest common divisor} map $\fun{gcd}\colon\N\to\N\to\N$ is defined by strong recursion on its second argument:
+    \[
+        \fun{gcd}(a,0)\defeq a,
+        \quad
+        \fun{gcd}(a,1+b')\defeq\fun{gcd}\bigl(1+b',\fun{rem}(a,1+b')\bigr),
+    \]
+    which is well-founded because $\fun{rem}(a,1+b')<1+b'$ by Proposition~\ref{prop:euclidean-division}~a).
+\end{defn}
+
+\begin{prop}[Coprimality and B\'ezout Identities]\label{prop:coprimality}
+    The greatest common divisor\/ $\fun{gcd}$ of\/ {\upshape Definition~\ref{defn:gcd}} satisfies the following properties:
+    \begin{enumerate}[a),font=\upshape]
+        \item Let all\/ $a,b\colon\N$, and set\/ $g\defeq\fun{gcd}(a,b)$. Then\/ $g\mid a$, $g\mid b$, and every\/ $d\colon\N$ satisfying\/ $d\mid a$ and\/ $d\mid b$ satisfies\/ $d\mid g$.
+
+        \item Let\/ $a,b\colon\N$. Then there exist\/ $u,v\colon\N$ such that
+        \[
+            \bigl(u\cdot a\eq\N\fun{gcd}(a,b)+v\cdot b\bigr)
+            +
+            \bigl(v\cdot b\eq\N\fun{gcd}(a,b)+u\cdot a\bigr).
+        \]
+
+        \item Let\/ $p,d,k\colon\N$. If\/ $\fun{gcd}(p,d)\eq\N1$ and\/ $p\mid k\cdot d$, then\/ $p\mid k$.
+
+        \item Let\/ $a,b,c\colon\N$. If\/ $\fun{gcd}(a,c)\eq\N 1$ and\/ $\fun{gcd}(b,c)\eq\N 1$, then\/ $\fun{gcd}(a\cdot b,c)\eq\N 1$.
+
+        \item Let\/ $a,b\colon\N$ with\/ $a,b\ge1$, and\/ $\fun{gcd}(a,b)\eq\N1$. Then there exist\/ $n,m\colon\N$ such that\/ $n\cdot a\eq\N1+m\cdot b$.
+    \end{enumerate}
+\end{prop}
+
+\begin{proof}\ 
+    \begin{enumerate}[a)]
+        \item We proceed by strong induction on $b\colon\N$. 
+        \begin{itemize}
+            \item For $b\equiv 0$, we have $g\equiv a$. Since $a\eq\N1\cdot a$ and $0\eq\N0\cdot a$, we deduce that $g\mid a$ and $g\mid 0$. Moreover, any common divisor of $a$ and $0$ divides~$a$.
+        
+            \item For $b\equiv 1+b'$, Proposition~\ref{prop:euclidean-division}~a) gives
+            \[
+                a\eq\N q\cdot b+r
+            \]
+            with $q\defeq\fun{quot}(a,b)$ and $r\defeq\fun{rem}(a,b)<b$, and $g\equiv\fun{gcd}(b,r)$.
+        
+            By the induction hypothesis, $g\mid b$ and $g\mid r$, whence $g\mid q\cdot b+r\eq\N a$.
+
+            Conversely, suppose $d\mid a$ and $d\mid b$. Since $b\ge1$, we must have $d\ge1$. Writing $a\eq\N n\cdot d$ and $b\eq\N m\cdot d$, the inequality 
+            \[
+                (q\cdot m)\cdot d
+                \eq\N
+                q\cdot b\le q\cdot b+r
+                \eq\N
+                n\cdot d
+            \]
+            allows canceling $d$ to obtain $q\cdot m\le n$, say $n\eq\N u+q\cdot m$.
+            
+            Then
+            \[
+                q\cdot b+r\eq\N u\cdot d+q\cdot b,
+            \]
+            so additive cancellation gives $r\eq\N u\cdot d$, i.e., $d\mid r$. By the induction hypothesis, $d\mid g$.
+        \end{itemize}
+
+        \item We again proceed by strong induction on $b\colon\N$, writing $g\defeq\fun{gcd}(a,b)$.
+        \begin{itemize}
+            \item For $b\equiv0$, take $u\defeq1$ and $v\defeq0$, giving $1\cdot a\eq\N a+0\cdot0$.
+            
+            \item For $b\equiv 1+b'$, write $a\eq\N q\cdot b+r$ with $r\equiv\fun{rem}(a,b)<b$. By the induction hypothesis on $(b,r)$, there exist $u',v'\colon\N$ with either $u'\cdot b\eq\N g+v'\cdot r$ or $v'\cdot r\eq\N g+u'\cdot b$. Multiplying $a\eq\N q\cdot b+r$ by $v'$ gives $v'\cdot a\eq\N (v'\cdot q)\cdot b+v'\cdot r$. Setting $u\defeq v'$ and $v\defeq v'\cdot q+u'$: in the first case
+            \[
+                g+u\cdot a
+                \eq\N
+                (v'\cdot q)\cdot b+(g+v'\cdot r)
+                \eq\N
+                (v'\cdot q+u')\cdot b
+                \equiv
+                v\cdot b,
+            \]
+            and in the second case
+            \[
+                u\cdot a
+                \eq\N
+                (v'\cdot q)\cdot b+(g+u'\cdot b)
+                \eq\N
+                g+(v'\cdot q+u')\cdot b
+                \equiv
+                g+v\cdot b.
+            \]
+        \end{itemize}
+
+        \item Write $k\cdot d\eq\N m\cdot p$.
+        
+        If $p\equiv 0$, then $d\equiv0$ is impossible since $\fun{gcd}(0,0)\equiv0$. Hence, $d\equiv 1+d'$, and we have
+        \[
+            \fun{gcd}(0,1+d')
+                \equiv\fun{gcd}(1+d',0)
+                \equiv 1+d'\equiv d,
+        \]
+        so $d\eq\N 1$ and so
+        \[
+            k\eq\N k\cdot d\eq\N m\cdot 0\eq\N 0,
+        \]
+        giving $0\mid k$.
+        
+        Now suppose $p\ge 1$. By part~b), there exist $u,v\colon\N$ with either
+        \[
+            u\cdot p\eq\N 1+v\cdot d
+            \quad\text{or}\quad
+            v\cdot d\eq\N 1+u\cdot p.
+        \]
+        Multiplying by $k$ and substituting $k\cdot d\eq\N m\cdot p$ yields either
+        \[
+            (k\cdot u)\cdot p\eq\N k+(v\cdot m)\cdot p
+            \quad\text{or}\quad
+            (v\cdot m)\cdot p\eq\N k+(k\cdot u)\cdot p.
+        \]
+        In the first case, $(v\cdot m)\cdot p\le (k\cdot u)\cdot p$ and $p\ge 1$ imply $v\cdot m\le k\cdot u$, say $k\cdot u\eq\N n+v\cdot m$; then
+        \[
+            n\cdot p+(v\cdot m)\cdot p
+            \eq\N
+            k+(v\cdot m)\cdot p,
+        \]
+        so additive cancellation yields $k\eq\N n\cdot p$.
+        
+        The second case is similar. Consequently, $p\mid k$.
+    
+        \item Set $g\defeq\fun{gcd}(a\cdot b,c)$. By part~a), $g\mid c$. Any common divisor of~$g$ and $a$ divides both $a$ and $c$, hence divides $\fun{gcd}(a,c)\eq\N1$, so $\fun{gcd}(g,a)\eq\N1$. Since $g\mid a\cdot b$, part~c) yields $g\mid b$. Then $g$ divides both $b$ and $c$, and so part~a) gives $g\mid\fun{gcd}(b,c)\eq\N1$, hence $g\eq\N1$.
+    
+        \item By part~b), there exist $u,v\colon\N$ with either
+        \[
+            u\cdot a\eq\N 1+v\cdot b
+            \quad\text{or}\quad
+            v\cdot b\eq\N 1+u\cdot a.
+        \]
+        In the first case, set $n\defeq u$ and $m\defeq v$.
+        
+        In the second case, Proposition~\ref{prop:euclidean-division}~a) yields $u\eq\N q\cdot b+r$ with $r<b$, so there exists $w\colon\N$ with $r+w\eq\N b$. Because $a\ge1$ and $1+r\le b$, we have
+        \[
+            v\cdot b
+            \eq\N
+            (q\cdot a)\cdot b+(1+r\cdot a)
+            \le
+            (q\cdot a)\cdot b+(1+r)\cdot a
+            \le
+            (q\cdot a+a)\cdot b.
+        \]
+        Since $b\ge1$, canceling $b$ gives $v\le q\cdot a+a$, so there exists $t\colon\N$ with $v+t\eq\N q\cdot a+a$. Adding $w\cdot a$ to both sides of
+        \[
+            v\cdot b\eq\N 1+(q\cdot a)\cdot b+r\cdot a
+        \]
+        yields
+        \[
+            v\cdot b+w\cdot a
+            \eq\N
+            1+(q\cdot a)\cdot b+(r+w)\cdot a
+            \eq\N
+            1+(q\cdot a+a)\cdot b
+            \eq\N
+            v\cdot b+(1+t\cdot b),
+        \]
+        and additive cancellation gives $w\cdot a\eq\N1+t\cdot b$; set $n\defeq w$ and $m\defeq t$.
+    \end{enumerate}
+\end{proof}
+
+\begin{thm}[Chinese Remainder Theorem]\label{thm:crt}
+    For every\/ $n\colon\N$, every family of moduli\/ $m\colon\N\to\N$ satisfying\/ $m(i)\ge 1$ for all\/ $i\le n$ and\/ $\fun{gcd}\bigl(m(i),m(j)\bigr)\eq\N 1$ for all\/ $i<j\le n$, and every function\/ $a\colon\N\to\N$ satisfying\/ $r(i)<m(i)$ for all\/ $i\le n$, there exists\/ $c\colon\N$ such that
+    \[
+        \fun{rem}\bigl(c,m(i)\bigr)\eq\N r(i)
+    \]
+    for all\/ $i\le n$.
+\end{thm}
+
+\begin{proof}
+    We first solve the two-modulus case: given two moduli $a,b\ge 1$ with $\fun{gcd}(a,b)\eq\N 1$ and two natural numbers $r_1<a$ and $r_2<b$, we construct $c'<a\cdot b$ such that $\fun{rem}(c',a)\eq\N r_1$ and $\fun{rem}(c',b)\eq\N r_2$.
+    
+    By Proposition~\ref{prop:coprimality}~e), there exist $v_1,u_1,u_2,v_2\colon\N$ satisfying
+    \[
+        v_1\cdot b\eq\N 1+u_1\cdot a
+        \qquad\text{and}\qquad
+        u_2\cdot a\eq\N 1+v_2\cdot b.
+    \]
+    Set $x\defeq r_1\cdot(v_1\cdot b)+r_2\cdot(u_2\cdot a)$ and $c'\defeq\fun{rem}(x,a\cdot b)<a\cdot b$. Then
+    \begin{align*}
+        x &\eq\N (r_1\cdot u_1+r_2\cdot u_2)\cdot a+r_1,\\
+        x &\eq\N (r_1\cdot v_1+r_2\cdot v_2)\cdot b+r_2,
+    \end{align*}
+    so Proposition~\ref{prop:euclidean-division}~b) yields $\fun{rem}(x,a)\eq\N r_1$ and $\fun{rem}(x,b)\eq\N r_2$. By Proposition~\ref{prop:euclidean-division}~c), it follows that $\fun{rem}(c',a)\eq\N r_1$ and $\fun{rem}(c',b)\eq\N r_2$.
+
+    Now define the partial products $P_0\defeq m(0)$ and $P_{1+k}\defeq P_k\cdot m(1+k)$.
+    
+    By induction on $k\colon\N$, for $k\le n$, we have
+    \[
+    \begin{aligned}
+        P_k&\ge 1,\\
+        m(i)&\mid P_k&&\quad(i\le k),\\
+        \fun{gcd}\bigl(P_k,m(j)\bigr)&\eq\N1&&\quad(k<j\le n),
+    \end{aligned}
+    \]
+    where the last property follows from Proposition~\ref{prop:coprimality}~d).
+
+    We can now prove by induction on $k\colon\N$ that whenever $k\le n$, there exists $c_k<P_k$ such that $\fun{rem}\bigl(c_k,m(i)\bigr)\eq\N r(i)$ for all $i\le k$:
+    \begin{itemize}
+        \item For $k\equiv 0$, take $c_0\defeq r(0)<m(0)\equiv P_0$; then $\fun{rem}\bigl(c_0,m(0)\bigr)\eq\N r(0)$ by Proposition~\ref{prop:euclidean-division}~b).
+
+        \item For $1+k\le n$, by induction hypothesis there exists $c_k<P_k$ with
+        \[
+            \fun{rem}\bigl(c_k,m(i)\bigr)\eq\N r(i)\quad (i\le k).
+        \]
+        Setting $a\defeq P_k$ and $b\defeq m(k+1)$, we can apply the two-modulus case to obtain
+        \[
+            c_{1+k}<P_k\cdot m(1+k)\equiv P_{1+k}
+        \]
+        satisfying
+        \[
+            \fun{rem}(c_{1+k},P_k)\eq\N c_k
+            \qquad\text{and}\qquad
+            \fun{rem}\bigl(c_{1+k},m(1+k)\bigr)\eq\N r(1+k).
+        \]
+        For any $i\le k$, since $m(i)\mid P_k$ and $P_k\ge 1$, we can write $P_k\eq\N m(i)\cdot Q_i$ with $Q_i\ge 1$. Proposition~\ref{prop:euclidean-division}~c) then yields
+        \[
+            \fun{rem}\bigl(c_{1+k},m(i)\bigr)
+            \eq\N
+            \fun{rem}\bigl(\fun{rem}(c_{1+k},P_k),m(i)\bigr)
+            \eq\N
+            \fun{rem}\bigl(c_k,m(i)\bigr)
+            \eq\N
+            r(i).
+        \]
+    \end{itemize}
+    Taking $c\defeq c_n$ completes the proof.
+\end{proof}
+
+\subsection{Elementary Arithmetic inside Peano Arithmetic}
+
+We now record the object-language order abbreviation and two basic arithmetic lemmas inside Peano Arithmetic.
+
+\begin{prop}[Addition Laws]\label{prop:pa-addition}
+    For any distinct variables\/ $x,y,z\colon\fun{Var}$, the following types are inhabited:
+    \begin{enumerate}[a),font=\upshape]
+        \item Associativity:
+        $
+            \fun{Der}\bigl(
+                \forall x\,\forall y\,\forall z.\,
+                    (x+y)+z\doteq x+(y+z)
+            \bigr).
+        $
+
+        \item Right Identity:
+        $
+            \fun{Der}(
+                \forall x.\,x+\num{0}\doteq x
+            ).
+        $
+
+        \item Right Successor:
+        $
+            \fun{Der}\bigl(
+                \forall x\,\forall y.\,
+                    (x+\fun{s}(y)\doteq\fun{s}(x+y)
+            \bigr).
+        $
+
+        \item Commutativity:
+        $
+            \fun{Der}(
+                \forall x\,\forall y.\,x+y\doteq y+x
+            ).
+        $
+
+        \item Left Additive Cancellation:
+        $
+            \fun{Der}(
+                \forall z\,\forall x\,\forall y.\,
+                    z+x\doteq z+y\to x\doteq y
+            ).
+        $
+    \end{enumerate}
+\end{prop}
+
+\begin{proof}
+    Each part is established by a single application of the induction schema $\fun{ax}_{\fun{Ind}}$, followed by universal generalization.
+    \begin{enumerate}[a)]
+        \item Induct on $x$ with $y$ and $z$ fixed. For $x\equiv\num{0}$, axiom $\fun{ax}_{\fun{PA3}}$ yields
+        \[
+            (\num{0}+y)+z\doteq y+z\doteq\num{0}+(y+z).
+        \]
+        Assuming $(x+y)+z\doteq x+(y+z)$, axiom $\fun{ax}_{\fun{PA4}}$ gives
+        \[
+            (\fun{s}(x)+y)+z
+            \doteq\fun{s}(x+y)+z
+            \doteq\fun{s}\bigl((x+y)+z\bigr)
+            \doteq\fun{s}\bigl(x+(y+z)\bigr)
+            \doteq\fun{s}(x)+(y+z).
+        \]
+
+        \item Induct on $x$. For $x\equiv\num{0}$, $\num{0}+\num{0}\doteq\num{0}$ holds by $\fun{ax}_{\fun{PA3}}$. Assuming $x+\num{0}\doteq x$, axiom $\fun{ax}_{\fun{PA4}}$ gives $\fun{s}(x)+\num{0}\doteq\fun{s}(x+\num{0})\doteq\fun{s}(x)$.
+
+        \item Induct on $x$ with $y$ fixed. For $x\equiv\num{0}$, axiom $\fun{ax}_{\fun{PA3}}$ yields
+        \[
+            \num{0}+\fun{s}(y)
+                \doteq\fun{s}(y)
+                \doteq\fun{s}(\num{0}+y).
+        \]
+        Assuming $x+\fun{s}(y)\doteq\fun{s}(x+y)$, axiom $\fun{ax}_{\fun{PA4}}$ gives
+        \[
+            \fun{s}(x)+\fun{s}(y)
+            \doteq\fun{s}\bigl(x+\fun{s}(y)\bigr)
+            \doteq\fun{s}\bigl(\fun{s}(x+y)\bigr)
+            \doteq\fun{s}\bigl(\fun{s}(x)+y\bigr).
+        \]
+
+        \item Induct on $x$ with $y$ fixed. For $x\equiv\num{0}$, axiom $\fun{ax}_{\fun{PA3}}$ and part~b) yield $\num{0}+y\doteq y\doteq y+\num{0}$. Assuming $x+y\doteq y+x$, axiom $\fun{ax}_{\fun{PA4}}$ and part~c) give
+        \[
+            \fun{s}(x)+y
+            \doteq\fun{s}(x+y)
+            \doteq\fun{s}(y+x)
+            \doteq y+\fun{s}(x).
+        \]
+
+        \item Induct on $z$ with $x$ and $y$ fixed. For $z\equiv\num{0}$, assuming $\num{0}+x\doteq\num{0}+y$, axiom $\fun{ax}_{\fun{PA3}}$ gives $x\doteq\num{0}+x\doteq\num{0}+y\doteq y$. Assuming $z+x\doteq z+y\to x\doteq y$, suppose $\fun{s}(z)+x\doteq\fun{s}(z)+y$; axiom $\fun{ax}_{\fun{PA4}}$ yields $\fun{s}(z+x)\doteq\fun{s}(z+y)$, axiom $\fun{ax}_{\fun{PA2}}$ yields $z+x\doteq z+y$, and the induction hypothesis gives $x\doteq y$. \qedhere
+    \end{enumerate}
+\end{proof}
+
+\begin{lem}[Right Distributivity]\label{lem:pa-right-distributivity}
+    For any distinct variables\/ $x,y,z\colon\fun{Var}$, the type
+    \[
+        \fun{Der}\bigl(
+            \forall x\,\forall y\,\forall z.\,
+                (x+y)\cdot z\doteq x\cdot z+y\cdot z
         \bigr)
     \]
-    indexed by $k\colon\N$. Writing $k+1$ for $\fun{succ}(k)$ and $k+2$ for $\fun{succ}(\fun{succ}(k))$ so that $\fun{Fin}(k+1)\equiv\fun{Fin}(k)+\fun1$, and using the sequence extension operation `$\rwct$' from Definition~\ref{defn:finite-seq}, $\fun{eval}_k$ is defined by one clause for each constructor of Definition~\ref{defn:PR}:
-    \begin{itemize}
-        \item \textsc{Zero} ($k\equiv 0$): For any $s\colon\fun{Seq}(\N,0)$,
-        \[
-        \fun{eval}_0(\fun{pr\_zero})(s)\defeq 0.
-        \]
-        
-        \item \textsc{Successor} ($k\equiv 1$): Since $\fun{Fin}(1)\equiv\fun0+\fun1$, a sequence $s\colon\fun{Seq}(\N,1)$ has a unique entry $s(\fun{inr}(\fstar))\colon\N$, and we set
-        \[
-        \fun{eval}_1(\fun{pr\_succ})(s)\defeq\fun{succ}\bigl(s(\fun{inr}(\fstar))\bigr).
-        \]
-        
-        \item \textsc{Projections}: For any $k\colon\N$, $i\colon\fun{Fin}(k)$, and $s\colon\fun{Seq}(\N,k)$,
-        \[
-        \fun{eval}_k(\fun{pr\_proj}_i^k)(s)\defeq s(i).
-        \]
-        
-        \item \textsc{Composition}: Given $g\colon\fun{PR}(m)$ and $h\colon\fun{Seq}(\fun{PR}(k),m)$, each $s\colon\fun{Seq}(\N,k)$ determines the sequence of intermediate outputs
-        \[
-            \lambda j\colon\fun{Fin}(m).\,\fun{eval}_k(h(j))(s)\colon
-                \fun{Seq}(\N,m),
-        \]
-        and we set
-        \[
-        \fun{eval}_k\bigl(\fun{pr\_comp}_{k,m}(g,h)\bigr)(s)
-        \defeq
-        \fun{eval}_m(g)\bigl(\lambda j.\,\fun{eval}_k(h(j))(s)\bigr).
-        \]
-        
-        \item \textsc{Primitive Recursion}: Given $g\colon\fun{PR}(k)$ and $h\colon\fun{PR}(k+2)$, for each parameter sequence $t\colon\fun{Seq}(\N,k)$ define $F_t\colon\N\to\N$ by ordinary recursion on~$\N$:
- \begin{align*}
- F_t(0) &\defeq \fun{eval}_k(g)(t),\\
- F_t(\fun{succ}(m)) &\defeq \fun{eval}_{k+2}(h)\bigl((t\rwct m)\rwct F_t(m)\bigr).
- \end{align*}
- Any input $s\colon\fun{Seq}(\N,k+1)$ decomposes into its prefix of $k$ parameters $s_0\defeq s\circ\fun{inl}\colon\fun{Seq}(\N,k)$ and its recursion counter $n\defeq s(\fun{inr}(\fstar))\colon\N$. We then set
- \[
- \fun{eval}_{k+1}\bigl(\fun{pr\_rec}_k(g,h)\bigr)(s)
- \defeq
- F_{s_0}(n).
- \]
-    \end{itemize}
-    
-    Under the canonical equivalence identifying a $k$-tuple $(n_1,\dots,n_k)\colon\N^k$ with the finite sequence $\formseq{n_1,\dots,n_k}\colon\fun{Seq}(\N,k)$, each map $\fun{eval}_k(f)$ acts as a metatheoretic function $\N^k\to\N$. A metatheoretic function $F\colon\fun{Seq}(\N,k)\to\N$ is then \textsl{primitive recursive} if there exists a code $f\colon\fun{PR}(k)$ that computes it pointwise, i.e., such that
+    is inhabited.
+\end{lem}
+
+\begin{proof}
+    Induct on $x$ via $\fun{ax}_{\fun{Ind}}$ with $y$ and $z$ fixed. For $x\equiv\num{0}$, axioms $\fun{ax}_{\fun{PA3}}$ and $\fun{ax}_{\fun{PA5}}$ yield
     \[
-    \prod_{s\colon\fun{Seq}(\N,k)}\fun{eval}_k(f)(s)\eq\N F(s)
+        (\num{0}+y)\cdot z
+        \doteq y\cdot z
+        \doteq\num{0}+y\cdot z
+        \doteq\num{0}\cdot z+y\cdot z.
+    \]
+    Assuming $(x+y)\cdot z\doteq x\cdot z+y\cdot z$, axioms $\fun{ax}_{\fun{PA4}}$ and $\fun{ax}_{\fun{PA6}}$ together with Proposition~\ref{prop:pa-addition}~a),~d) give
+    \begin{align*}
+        (\fun{s}(x)+y)\cdot z
+            &\doteq\fun{s}(x+y)\cdot z\\
+            &\doteq(x+y)\cdot z+z\\
+            &\doteq(x\cdot z+y\cdot z)+z\\
+            &\doteq(x\cdot z+z)+y\cdot z\\
+            &\doteq\fun{s}(x)\cdot z+y\cdot z.
+    \end{align*}
+    Universal generalization over $x,y,z$ completes the derivation.
+\end{proof}
+
+\begin{ntn}\label{ntn:pa-order}
+    For any terms $s,t\colon\fun{Term}$ and a fresh variable $w\colon\fun{Var}$ not occurring free in $s$ or $t$, we abbreviate the strict order formula by
+    \[
+        s < t \defeq \exists w.\,\bigl((\num{1}+w)+s\doteq t\bigr).
+    \]
+\end{ntn}
+
+\begin{prop}[Order Properties in Peano Arithmetic]\label{prop:pa-order}
+    For any distinct variables\/ $u,v\colon\fun{Var}$, the following types are inhabited:
+    \begin{enumerate}[a),font=\upshape]
+        \item Minimality of Zero:
+        $
+            \fun{Der}\bigl(\forall u.\,\neg(u<\num{0})\bigr).
+        $
+
+        \item Successor Characterization:
+        $
+            \fun{Der}\bigl(
+                \forall u\,\forall v.\,
+                    u<\fun{s}(v)\Leftrightarrow
+                        (u<v\lor u\doteq v)
+            \bigr).
+        $
+
+        \item Trichotomy:
+        $
+            \fun{Der}\bigl(
+                \forall u\,\forall v.\,
+                    u<v\lor u\doteq v\lor v<u
+            \bigr).
+        $
+    \end{enumerate}
+\end{prop}
+
+\begin{proof}
+    We first note two facts derivable inside Peano Arithmetic:
+    \begin{enumerate}[1.]
+        \item Since $\num{1}\equiv\fun{s}(\num{0})$, axioms $\fun{ax}_{\fun{PA4}}$ and $\fun{ax}_{\fun{PA3}}$ give $\num{1}+w\doteq\fun{s}(\num{0}+w)\doteq\fun{s}(w)$, and $\fun{ax}_{\fun{PA4}}$ then yields $(\num{1}+w)+t\doteq\fun{s}(w+t)$ for all $w,t$.
+
+        \item Every number is either zero or a successor:
+        \[
+            \forall w.\,\bigl(
+                w\doteq\num{0}
+                \lor
+                \exists w'.\,w\doteq\fun{s}(w')
+            \bigr).
+        \]
+        This holds immediately by $\fun{ax}_{\fun{Ind}}$ on $w$ (the base case is $\num{0}\doteq\num{0}$; for $\fun{s}(w)$, the right disjunct is witnessed by $w$, giving $\fun{s}(w)\doteq\fun{s}(w)$).
+    \end{enumerate}
+    Using these two facts, we establish the three parts in order:
+    \begin{enumerate}[a)]
+        \item Assuming $u<\num{0}$, unpack a witness $w$ with $(\num{1}+w)+u\doteq\num{0}$. By Fact~1, $\fun{s}(w+u)\doteq\num{0}$, contradicting $\fun{ax}_{\fun{PA1}}$. Universal generalization over $u$ yields $\forall u.\,\neg(u<\num{0})$.
+
+        \item For the forward implication, assume $u<\fun{s}(v)$ and unpack a witness $w$ with
+        \[
+            (\num{1}+w)+u\doteq\fun{s}(v).
+        \]
+        Fact~1 yields $\fun{s}(w+u)\doteq\fun{s}(v)$, whence $\fun{ax}_{\fun{PA2}}$ gives $w+u\doteq v$. Applying Fact~2 to $w$:
+        \begin{itemize}
+            \item If $w\doteq\num{0}$, then $\fun{ax}_{\fun{PA3}}$ gives $u\doteq\num{0}+u\doteq w+u\doteq v$.
+
+            \item If $\exists w'.\,w\doteq\fun{s}(w')$, unpack $w'$ with $w\doteq\fun{s}(w')$. By Fact~1, $\num{1}+w'\doteq\fun{s}(w')\doteq w$, whence
+            \[
+                (\num{1}+w')+u
+                    \doteq w+u
+                    \doteq v,
+            \]
+            so $u<v$.
+        \end{itemize}
+
+        For the converse:
+        \begin{itemize}
+            \item If $u\doteq v$, taking witness $\num{0}$ gives
+            \[
+                (\num{1}+\num{0})+u
+                    \doteq\fun{s}(\num{0}+u)
+                    \doteq\fun{s}(u)
+                    \doteq\fun{s}(v)
+            \]
+            by Fact~1 and $\fun{ax}_{\fun{PA3}}$, so $u<\fun{s}(v)$.
+
+            \item If $u<v$, unpack $w$ with $(\num{1}+w)+u\doteq v$, so $\fun{s}(w+u)\doteq v$ by Fact~1. Taking witness $\fun{s}(w)$ gives
+            \[
+                \bigl(\num{1}+\fun{s}(w)\bigr)+u
+                    \doteq\fun{s}\bigl(\fun{s}(w)+u\bigr)
+                    \doteq\fun{s}\bigl(\fun{s}(w+u)\bigr)
+                    \doteq\fun{s}(v)
+            \]
+            by Fact~1 and $\fun{ax}_{\fun{PA4}}$, so $u<\fun{s}(v)$.
+        \end{itemize}
+        Universal generalization over $u$ and $v$ establishes part~b).
+
+        \item Fix $u$ and induct on $v$ via $\fun{ax}_{\fun{Ind}}$.
+        \begin{itemize}
+            \item For $v\equiv\num{0}$, apply Fact~2 to $u$:
+            \begin{itemize}
+                \item If $u\doteq\num{0}$, the middle disjunct holds.
+
+                \item If $\exists u'.\,u\doteq\fun{s}(u')$, unpack $u'$ with $u\doteq\fun{s}(u')$. Then Fact~1 and Proposition~\ref{prop:pa-addition}~b) give
+                \[
+                    (\num{1}+u')+\num{0}
+                        \doteq\fun{s}(u'+\num{0})
+                        \doteq\fun{s}(u')
+                        \doteq u,
+                \]
+                so $\num{0}<u$.
+            \end{itemize}
+
+            \item Assuming, by the induction hypothesis, that $u<v\lor u\doteq v\lor v<u$, we distinguish the cases:
+            \begin{itemize}
+                \item If $u<v$ or $u\doteq v$, then $u<\fun{s}(v)$ directly by part~b).
+
+                \item If $v<u$, unpack $w$ with $(\num{1}+w)+v\doteq u$, so $\fun{s}(w+v)\doteq u$ by Fact~1. By Proposition~\ref{prop:pa-addition}~c),
+                \[
+                    w+\fun{s}(v)\doteq\fun{s}(w+v)\doteq u.
+                \]
+                Applying Fact~2 to $w$:
+                \begin{itemize}
+                    \item if $w\doteq\num{0}$, then $\fun{ax}_{\fun{PA3}}$ gives
+                \[
+                    \fun{s}(v)
+                        \doteq\num{0}+\fun{s}(v)
+                        \doteq w+\fun{s}(v)
+                        \doteq u,
+                \]
+                whence $u\doteq\fun{s}(v)$ by symmetry;
+                
+                \item if $\exists w'.\,w\doteq\fun{s}(w')$, unpack $w'$ with $w\doteq\fun{s}(w')$, so Fact~1 gives $\num{1}+w'\doteq\fun{s}(w')\doteq w$ and hence
+                \[
+                    (\num{1}+w')+\fun{s}(v)
+                        \doteq w+\fun{s}(v)
+                        \doteq u,
+                \]
+                yielding $\fun{s}(v)<u$.
+                \end{itemize}
+            \end{itemize}
+        \end{itemize}
+        Thus $\fun{ax}_{\fun{Ind}}$ yields $\forall v.\,(u<v\lor u\doteq v\lor v<u)$, and universal generalization over $u$ completes the proof. \qedhere
+    \end{enumerate}
+\end{proof}
+
+\begin{lem}[Bounded Universal Quantification]\label{lem:pa-bounded-forall}
+    For any\/ $n\colon\N$, any variable\/ $u\colon\fun{Var}$, and any formula\/ $\psi\colon\fun{Form}$, if\/ $\fun{Der}\bigl(\psi[\num{i}/u]\bigr)$ is inhabited for every\/ $i\colon\N$ with\/ $i<n$, then\/ $\fun{Der}\bigl(\forall u.\,u<\num{n}\imp\psi\bigr)$ is inhabited.
+\end{lem}
+
+\begin{proof}
+    We proceed by metatheoretic induction on $n\colon\N$.
+    \begin{itemize}
+        \item For $n\equiv 0$, Proposition~\ref{prop:pa-order}~a) supplies a derivation of $\forall u.\,\neg(u<\num{0})$. Instantiating at~$u$ gives $\neg(u<\num{0})$, combining this with the Explosion Lemma~\ref{lem:explosion} for $X\defeq u<\num0$ and $Y\defeq\psi$ yields $u<\num{0}\imp\psi$. Then universal generalization over~$u$ gives $\forall u.\,u<\num{0}\imp\psi$.
+
+        \item For $n\equiv 1+n'$, suppose $\fun{Der}\bigl(\psi[\num{i}/u]\bigr)$ is inhabited for all $i<1+n'$. The induction hypothesis gives a derivation of $\forall u.\,u<\num{n'}\imp\psi$. Since $n'<n$, we also have a derivation of $\psi[\num{n'}/u]$. Assume $u<\num{1+n'}\equiv\fun{s}(\num{n'})$. By Proposition~\ref{prop:pa-order}~b), there are two cases:
+        \begin{itemize}
+            \item $u<\num{n'}$: here $\psi$ follows from the induction hypothesis
+            
+            \item $u\doteq\num{n'}$: by symmetry of~$\doteq$, we have $\num{n'}\doteq u$. Since the closed numeral $\num{n'}$ has no free variables (and $u$ is trivially admissible for itself in~$\psi$), substitution of equals ($\fun{ax}_{\fun{Eq2}}$) yields $\psi[\num{n'}/u]\imp\psi[u/u]$. Combining this with the given derivation of $\psi[\num{n'}/u]$ via modus ponens gives $\psi[u/u]$, so the Deduction Theorem~\ref{thm:deduction-theorem} yields a derivation in $\fun{Der}(u\doteq\num{n'}\imp\psi[u/u])$.
+            
+            Transporting along the path $p\colon\psi[u/u]\eq{\fun{Form}}\psi$ in the family
+            \[
+                \chi\mapsto\fun{Der}(
+                    u\doteq\num{n'}\imp\chi
+                )
+            \]
+            produces a derivation in $\fun{Der}(u\doteq\num{n'}\imp\psi)$, yielding~$\psi$ under the assumption $u\doteq\num{n'}$.
+        \end{itemize}
+        Universal generalization over $u$ yields $\forall u.\,u<\num{1+n'}\to\psi$.\qedhere
+    \end{itemize}
+\end{proof}
+
+\begin{lem}\label{lem:pa-euclid-unique}
+    For any distinct variables\/ $b,q_1,q_2,r_1,r_2\colon\fun{Var}$, the type
+    \[
+        \fun{Der}\bigl(
+            \forall b\,
+            \forall q_1\,\forall q_2\,
+            \forall r_1\,\forall r_2.\;\;
+                q_1\cdot b+r_1\doteq q_2\cdot b+r_2
+                \land r_1<b
+                \land r_2<b
+                \to r_1\doteq r_2
+        \bigr)
     \]
     is inhabited.
-    
-    Because representability depends only on pointwise outputs---any path $\fun{eval}_k(f)(s)\eq\N F(s)$ lifts via $\fun{ap}_{\fun{num}}$ to $\num{\fun{eval}_k(f)(s)}\eq{\fun{Term}}\num{F(s)}$, allowing derivations to be transported in $\fun{Der}$---proving that all primitive recursive functions are representable in Peano Arithmetic reduces to showing that for every $k\colon\N$ and every code $f\colon\fun{PR}(k)$, the function $\fun{eval}_k(f)$ is representable in the sense of Definition~\ref{defn:representable-function}. Because $\fun{PR}$ is an inductive family, this claim is proved by structural induction on $f$, which breaks into five obligations: verifying representability for the three initial operations (zero, successor, and projections) and proving that representable functions are closed under composition and primitive recursion.
-\end{rem}
+\end{lem}
+
+\begin{proof}
+    Assume $q_1\cdot b+r_1\doteq q_2\cdot b+r_2$, $r_1<b$, and $r_2<b$, and unpack witnesses $w_1,w_2$ with $(\num{1}+w_1)+r_1\doteq b$ and $(\num{1}+w_2)+r_2\doteq b$. Applying trichotomy to $q_1$ and $q_2$ yields three cases:
+    \begin{itemize}
+        \item If $q_1<q_2$, unpack a witness $u$ with $(\num{1}+u)+q_1\doteq q_2$. Distributivity and associativity yield
+        \[
+            q_1\cdot b+r_1
+            \doteq
+            \bigl((\num{1}+u)+q_1\bigr)\cdot b+r_2
+            \doteq
+            q_1\cdot b+\bigl(b+(u\cdot b+r_2)\bigr).
+        \]
+        Then, additive cancellation gives $r_1\doteq b+(u\cdot b+r_2)$. Substituting into $(\num{1}+w_1)+r_1\doteq b$ and rearranging yields
+        \[
+            b+\fun{s}\bigl(w_1+(u\cdot b+r_2)\bigr)
+            \doteq
+            b+\num{0}.
+        \]
+        Additive cancellation then yields $\fun{s}\bigl(w_1+(u\cdot b+r_2)\bigr)\doteq\num{0}$, contradicting $\fun{ax}_{\fun{PA1}}$.
+
+        \item If $q_2<q_1$, the symmetric argument using $(\num{1}+w_2)+r_2\doteq b$ again contradicts $\fun{ax}_{\fun{PA1}}$.
+
+        \item If $q_1\doteq q_2$, substituting into $q_1\cdot b+r_1\doteq q_2\cdot b+r_2$ and canceling $q_2\cdot b$ yields $r_1\doteq r_2$.
+    \end{itemize}
+    Universal generalization over $b,q_1,q_2,r_1,r_2$ completes the derivation.
+\end{proof}
+
+\subsection{Representability of Primitive Recursive Functions}
+
+To treat the primitive recursion constructor inside Peano Arithmetic, we must quantify over finite computation traces $\formseq{a_0,\dots,a_n}$ using only quantification over single natural numbers. Using Definition~\ref{defn:euclidean-division}, we define G\"odel's $\beta$-function metatheoretically by
+\[
+    \beta(c,d,i)\defeq\fun{rem}\bigl(c,\,1+(1+i)\cdot d\bigr).
+\]
+
+\begin{lem}[G\"odel's $\beta$-Function]\label{lem:beta-function}
+    The function\/ $\beta\colon\N^3\to\N$ satisfies the following two properties:
+    \begin{enumerate}[a),font=\upshape]
+        \item \textsc{Representability:} The function\/ $\beta$ is representable in Peano Arithmetic in the sense of Definition~\ref{defn:representable-function}.
+
+        \item \textsc{Sequence Coding:} For every\/ $n\colon\N$ and every function\/ $a\colon\N\to\N$, there exist\/ $c,d\colon\N$ such that for every\/ $i\colon\N$ with\/ $i\le n$,
+        \[
+            \beta(c,d,i)\eq\N a(i).
+        \]
+    \end{enumerate}
+\end{lem}
+
+\begin{proof}
+    \textsc{Proof of (a).}
+    Fix four distinct variables $c,d,i,y\colon\fun{Var}$ and a fresh variable $q\colon\fun{Var}$. Using Notation~\ref{ntn:pa-order}, define $\varphi_\beta\colon\fun{Form}$ (with free variables $c,d,i,y$) by
+    \[
+        \varphi_\beta(c,d,i,y)
+        \defeq
+        \exists q.\,\Bigl(
+            c \doteq q\cdot\bigl(\num{1}+(\num{1}+i)\cdot d\bigr)+y
+            \;\land\;
+            y < \num{1}+(\num{1}+i)\cdot d
+        \Bigr).
+    \]
+    Fix arbitrary $c_0,d_0,i_0\colon\N$, and set
+    \[
+        b_0\defeq 1+(1+i_0)\cdot d_0,
+        \qquad
+        q_0\defeq\fun{quot}(c_0,b_0),
+        \qquad
+        r_0\defeq\fun{rem}(c_0,b_0)\equiv\beta(c_0,d_0,i_0).
+    \]
+    By Proposition~\ref{prop:euclidean-division}(a), we have $c_0\eq\N q_0\cdot b_0+r_0$ and $r_0<b_0$, so there exists $w_0\colon\N$ with $(1+w_0)+r_0\eq\N b_0$. By Lemma~\ref{lem:pa-numeral-faithfulness}, Peano Arithmetic proves
+    \[
+        \num{1}+(\num{1}+\num{i_0})\cdot\num{d_0}\doteq\num{b_0},
+        \qquad
+        \num{c_0}\doteq\num{q_0}\cdot\num{b_0}+\num{r_0},
+        \qquad
+        (\num{1}+\num{w_0})+\num{r_0}\doteq\num{b_0}.
+    \]
+    \begin{itemize}
+        \item \textsc{Positive derivation:} Substituting the first equality into the other two and applying existential introduction with witnesses $\num{w_0}$ and $\num{q_0}$ yields an inhabitant of $\fun{Der}\bigl(\varphi_\beta(\num{c_0},\num{d_0},\num{i_0},\num{r_0})\bigr)$.
+
+        \item \textsc{Functional uniqueness:} Working inside Peano Arithmetic, assume $\varphi_\beta(\num{c_0},\num{d_0},\num{i_0},y)$ and unpack a witness $q$. Substituting $\num{1}+(\num{1}+\num{i_0})\cdot\num{d_0}\doteq\num{b_0}$ and $\num{c_0}\doteq\num{q_0}\cdot\num{b_0}+\num{r_0}$ gives
+        \[
+            q\cdot\num{b_0}+y\doteq\num{q_0}\cdot\num{b_0}+\num{r_0},
+            \qquad
+            y<\num{b_0},
+            \qquad
+            \num{r_0}<\num{b_0},
+        \]
+        whence Lemma~\ref{lem:pa-euclid-unique} immediately yields $y\doteq\num{r_0}$. Universal generalization over $y$ establishes functional uniqueness; combining this with Theorem~\ref{thm:inequality} gives $\fun{Der}\bigl(\neg\varphi_\beta(\num{c_0},\num{d_0},\num{i_0},\num{m})\bigr)$ whenever $\neg(m\eq\N r_0)$.
+    \end{itemize}
+
+    \medskip
+    \noindent\textsc{Proof of (b).}
+    Given $n\colon\N$ and $a\colon\N\to\N$, define $M\defeq\fun{max}\bigl(n,a(0),\dots,a(n)\bigr)$, $d\defeq M!$, and $m(i)\defeq 1+(1+i)\cdot d$ for $i\colon\N$. Recall that $1\le M!$, $M\le M!$, and $p\mid M!$ for every $p\colon\N$ with $1\le p\le M$. Hence, for every $i\le n$, we have $m(i)\ge 1$ and
+    \[
+        a(i)\le M\le M!\equiv d\le (1+i)\cdot d < 1+(1+i)\cdot d\equiv m(i).
+    \]
+    We verify that $\fun{gcd}\bigl(m(i),m(j)\bigr)\eq\N 1$ whenever $i<j\le n$. Set $p\defeq\fun{gcd}\bigl(m(i),m(j)\bigr)$ and write $j\eq\N k+i$ with $1\le k\le n\le M$:
+    \begin{itemize}
+        \item Any common divisor $e$ of $p$ and $d$ divides both $m(i)\equiv 1+(1+i)\cdot d$ and $(1+i)\cdot d$, hence divides~$1$; thus $\fun{gcd}(p,d)\eq\N 1$.
+
+        \item Expanding $m(j)$ gives $m(j)\eq\N m(i)+k\cdot d$. Since $p\mid m(i)$ and $p\mid m(j)$ with $m(i)<m(j)$, it follows that $p\mid k\cdot d$.
+
+        \item By Proposition~\ref{prop:coprimality}(c), $\fun{gcd}(p,d)\eq\N 1$ and $p\mid k\cdot d$ imply $p\mid k$. Because $k\ge 1$, this gives $1\le p\le k\le M$, so $p\mid M!\equiv d$.
+
+        \item Since $p$ divides both $p$ and $d$, Proposition~\ref{prop:coprimality}(a) gives $p\mid\fun{gcd}(p,d)\eq\N 1$, whence $p\eq\N 1$.
+    \end{itemize}
+    Applying Theorem~\ref{thm:crt} to the family of moduli $m$ and the function $a$ yields $c\colon\N$ such that $\beta(c,d,i)\equiv\fun{rem}\bigl(c,m(i)\bigr)\eq\N a(i)$ for all $i\le n$.
+\end{proof}
 
 \subsection{Internalizing the Proof Predicate}
 
-The culmination of syntactic representability allows the metatheory to reflect its own proof structures inward. 
+Syntactic representability enables Peano Arithmetic to reflect its own proof predicate internally.
 
 \begin{thm}[Representability of the Proof Predicate]
- Because the evaluation maps of all primitive recursive functions are representable, and because the proof predicate\/ $\fun{Proof}(n,m)$ is constructed via bounded minimalization and primitive recursion, there exists a specific formula\/ $\fun{Prf}\colon\fun{Form}$ with two free variables\/ $x,y\colon\fun{Var}$ that represents it. Thus, for any natural numbers\/ $n,m\colon\N$, the following implication holds:
- \[
- \fun{Proof}(n,m) \to \fun{Der}(\fun{Prf}[\num{n}/x][\num{m}/y]).
- \]
+    \label{thm:representability-proof}
+    For any variables\/ $x,y\colon\fun{Var}$ with\/ $\neg(x\eq{\fun{Var}}y)$, there exists a formula\/ $\fun{Prf}\colon\fun{Form}$ whose free variables all lie among\/ $x,y$ that represents the proof predicate\/ $\fun{Proof}\colon\N\times\N\to\fun{Prop}_\univ$. In particular, for any natural numbers\/ $n,m\colon\N$, the following types are inhabited:
+    \begin{align*}
+        \fun{Proof}(n,m)
+            &\to
+            \fun{Der}\bigl(
+                \fun{Prf}[\num{n}/x][\num{m}/y]
+            \bigr),\\
+        \neg\fun{Proof}(n,m)
+            &\to
+            \fun{Der}\bigl(
+                \neg(\fun{Prf}[\num{n}/x][\num{m}/y])
+            \bigr).
+    \end{align*}
 \end{thm}

@@ -855,11 +855,11 @@ We begin with a set-theoretic approach to build intuition.
 \begin{defn}[Substitution]\label{defn:substitution}
     Let
     \begin{align*}
-        d_{\fun{FV}}^{\fun{Term}}&\colon
+        \fun d_{\fun{FV}}^{\fun{Term}}&\colon
             \prod_{\tau\colon\fun{Term}}\;
             \prod_{v\colon\fun{Var}}
                 \fun{FV}(\tau)(v)+\neg\fun{FV}(\tau)(v),\\
-        d_{\fun{FV}}^{\fun{Form}}&\colon
+        \fun d_{\fun{FV}}^{\fun{Form}}&\colon
             \prod_{\psi\colon\fun{Form}}\;
             \prod_{v\colon\fun{Var}}
                 \fun{FV}(\psi)(v)+\neg\fun{FV}(\psi)(v)
@@ -914,7 +914,7 @@ We begin with a set-theoretic approach to build intuition.
                 \fun{Form},
                 \lambda p.\,b,
                 \lambda\zeta.\,\forall y\,\varphi,
-                d_{\fun{FV}}^{\fun{Form}}(
+                \fun d_{\fun{FV}}^{\fun{Form}}(
                     \forall y\,\varphi,x
                 )
             \bigr),
@@ -929,7 +929,7 @@ We begin with a set-theoretic approach to build intuition.
                 &\lambda\zeta.\,\forall y\,(
                     \varphi[t/x]
                 ),\\
-                &d_{\fun{FV}}^{\fun{Term}}(t,y)
+                &\fun d_{\fun{FV}}^{\fun{Term}}(t,y)
             \bigr).
         \end{align*}
     \end{itemize}
@@ -1307,11 +1307,11 @@ We begin with a set-theoretic approach to build intuition.
         
         The case $\varphi\equiv\neg\psi$ is analogous.
         
-        \item If $\varphi\equiv\forall z\,\psi$, we split on $d_{\fun{FV}}^{\fun{Form}}(\forall z\,\psi,x)$:
+        \item If $\varphi\equiv\forall z\,\psi$, we split on $\fun d_{\fun{FV}}^{\fun{Form}}(\forall z\,\psi,x)$:
         \begin{enumerate}[i)]
             \item If $\neg\fun{FV}(\forall z\,\psi)(x)$, then Definition~\ref{defn:substitution} reduces $(\forall z\,\psi)[x/x]$ definitionally to $\forall z\,\psi$, witnessed by $\fun{refl}$.
             
-            \item If $p\colon\fun{FV}(\forall z\,\psi)(x)$, using that this type is definitionally equal to $\fun{FV}(\psi)(x)\times\neg(x\eq{\fun{Var}}z)$, we obtain $\pi_2(p)\colon\neg(x\eq{\fun{Var}}z)$, which implies $\neg(z\eq{\fun{Var}}x)\equiv\neg\fun{FV}(x)(z)$ by symmetry of equality on $\fun{Var}$. Splitting on $d_{\fun{FV}}^{\fun{Term}}(x,z)$, the left branch is uninhabited and the right branch reduces $(\forall z\,\psi)[x/x]$ definitionally to $\forall z\,(\psi[x/x])$, which equals $\forall z\,\psi$ by the induction hypothesis and Lemma~\ref{lem:constructor-congruence}.
+            \item If $p\colon\fun{FV}(\forall z\,\psi)(x)$, using that this type is definitionally equal to $\fun{FV}(\psi)(x)\times\neg(x\eq{\fun{Var}}z)$, we obtain $\pi_2(p)\colon\neg(x\eq{\fun{Var}}z)$, which implies $\neg(z\eq{\fun{Var}}x)\equiv\neg\fun{FV}(x)(z)$ by symmetry of equality on $\fun{Var}$. Splitting on $\fun d_{\fun{FV}}^{\fun{Term}}(x,z)$, the left branch is uninhabited and the right branch reduces $(\forall z\,\psi)[x/x]$ definitionally to $\forall z\,(\psi[x/x])$, which equals $\forall z\,\psi$ by the induction hypothesis and Lemma~\ref{lem:constructor-congruence}.
         \end{enumerate}
         \end{itemize}
         
@@ -1321,12 +1321,12 @@ We begin with a set-theoretic approach to build intuition.
         
         \item If $\varphi\equiv\neg\psi$, the result follows directly from the induction hypothesis and Lemma~\ref{lem:constructor-congruence}. If $\varphi\equiv\psi_1\imp\psi_2$, then $\neg\fun{FV}(\psi_1\imp\psi_2)(x)$ implies both $\neg\fun{FV}(\psi_1)(x)$ and $\neg\fun{FV}(\psi_2)(x)$, and the result follows from the induction hypotheses and Lemma~\ref{lem:constructor-congruence}.
         
-        \item If $\varphi\equiv\forall z\,\psi$, we split on $d_{\fun{FV}}^{\fun{Form}}(\forall z\,\psi,x)$. The left branch contradicts the hypothesis $\neg\fun{FV}(\forall z\,\psi)(x)$; in the right branch, Definition~\ref{defn:substitution} reduces $(\forall z\,\psi)[t/x]$ definitionally to $\forall z\,\psi$, which is witnessed by $\fun{refl}$.
+        \item If $\varphi\equiv\forall z\,\psi$, we split on $\fun d_{\fun{FV}}^{\fun{Form}}(\forall z\,\psi,x)$. The left branch contradicts the hypothesis $\neg\fun{FV}(\forall z\,\psi)(x)$; in the right branch, Definition~\ref{defn:substitution} reduces $(\forall z\,\psi)[t/x]$ definitionally to $\forall z\,\psi$, which is witnessed by $\fun{refl}$.
         \end{itemize}
         
-        \item Split on $d_{\fun{FV}}^{\fun{Form}}(\forall y\,\varphi,x)$:
+        \item Split on $\fun d_{\fun{FV}}^{\fun{Form}}(\forall y\,\varphi,x)$:
         \begin{itemize}
-            \item If $\fun{FV}(\forall y\,\varphi)(x)$ holds, then splitting on $d_{\fun{FV}}^{\fun{Term}}(t,y)$ rules out the capturing branch via $\neg\fun{FV}(t)(y)$ and reduces $(\forall y\,\varphi)[t/x]$ definitionally to $\forall y\,(\varphi[t/x])$, witnessed by $\fun{refl}$.
+            \item If $\fun{FV}(\forall y\,\varphi)(x)$ holds, then splitting on $\fun d_{\fun{FV}}^{\fun{Term}}(t,y)$ rules out the capturing branch via $\neg\fun{FV}(t)(y)$ and reduces $(\forall y\,\varphi)[t/x]$ definitionally to $\forall y\,(\varphi[t/x])$, witnessed by $\fun{refl}$.
             
             \item If $\neg\fun{FV}(\forall y\,\varphi)(x)$ holds, Definition~\ref{defn:substitution} reduces $(\forall y\,\varphi)[t/x]$ definitionally to $\forall y\,\varphi$. Since $\fun{FV}(\forall y\,\varphi)(x)\equiv\fun{FV}(\varphi)(x)\times\neg(x\eq{\fun{Var}}y)$ and $\neg(x\eq{\fun{Var}}y)$ holds, we deduce $\neg\fun{FV}(\varphi)(x)$. Hence $\varphi[t/x]\eq{\fun{Form}}\varphi$ by part~b). Symmetry and Lemma~\ref{lem:constructor-congruence} yield $\forall y\,\varphi\eq{\fun{Form}}\forall y\,(\varphi[t/x])$.
         \end{itemize}
