@@ -65,6 +65,59 @@
     A formula $\varphi\colon\fun{Form}$ is said to be \textsl{derivable} in Peano Arithmetic if the type $\fun{Der}(\varphi)$ is inhabited.
 \end{rem}
 
+\begin{lem}\label{lem:eq2-rewrite}
+    Fix formulas\/ $\varphi,\alpha_1,\alpha_2\colon\fun{Form}$, a variable\/ $z\colon\fun{Var}$, and terms\/ $t_1,t_2\colon\fun{Term}$. Suppose that\/ $t_1$ and\/ $t_2$ are free for\/~$z$ in\/~$\varphi$, and that there are paths
+    \[
+        p_1\colon\varphi[t_1/z]\eq{\fun{Form}}\alpha_1
+        \quad\text{and}\quad
+        p_2\colon\varphi[t_2/z]\eq{\fun{Form}}\alpha_2.
+    \]
+    Then the type\/ $\fun{Der}\bigl((t_1\doteq t_2)\imp(\alpha_1\imp\alpha_2)\bigr)$ is inhabited.
+\end{lem}
+
+\begin{proof}
+    Because $t_1$ and $t_2$ are free for $z$ in $\varphi$, the equality axiom schema supplies
+    \[
+        e\defeq\fun{ax}_{\fun{Eq2}}(\varphi,z,t_1,t_2)
+        \colon
+        \fun{Der}\bigl(
+            (t_1\doteq t_2)
+            \imp
+            (\varphi[t_1/z]\imp\varphi[t_2/z])
+        \bigr).
+    \]
+    Applying Lemma~\ref{lem:constructor-congruence}~d) to $p_1$ and $p_2$ yields a path
+    \[
+        q\colon
+        \bigl(\varphi[t_1/z]\imp\varphi[t_2/z]\bigr)
+        \eq{\fun{Form}}
+        (\alpha_1\imp\alpha_2).
+    \]
+    Applying Lemma~\ref{lem:constructor-congruence}~d) a second time to $\fun{refl}_{t_1\doteq t_2}$ and $q$ yields a path
+    \[
+        p\colon
+        \bigl(
+            (t_1\doteq t_2)
+            \imp
+            (\varphi[t_1/z]\imp\varphi[t_2/z])
+        \bigr)
+        \eq{\fun{Form}}
+        \bigl(
+            (t_1\doteq t_2)
+            \imp
+            (\alpha_1\imp\alpha_2)
+        \bigr).
+    \]
+    Transporting $e$ along $p$ in $\fun{Der}$ produces
+    \[
+        \fun{transport}^{\fun{Der}}(p,e)
+        \colon
+        \fun{Der}\bigl(
+            (t_1\doteq t_2)\imp(\alpha_1\imp\alpha_2)
+        \bigr).
+    \]
+\end{proof}
+
 \begin{lem}\label{lem:symmetry-equality}
     For any terms $t_1,t_2\colon\fun{Term}$, the following type is inhabited:
     \[
@@ -73,30 +126,28 @@
 \end{lem}
 
 \begin{proof}
-    Let the motive formula for equality replacement be $\varphi\equiv z\doteq t_1$, where $z$ does not occur in either $t_1$ or $t_2$. Substituting $t_1$ and $t_2$ for $z$ yields:
+    Using Definition~\ref{defn:fresh} and Lemma~\ref{lem:freshness}~b), choose a variable $z\colon\fun{Var}$ with $\neg\fun{FV}(t_1)(z)$ and set the atomic template $\varphi\defeq z\doteq t_1$.
+    
+    By Remark~\ref{rem:atomic-formulas}~b), both $t_1$ and $t_2$ are free for $z$ in $\varphi$. For each $i=1,2$, splitting on $\fun d_{\fun{Var}}(z,z)$ in Definition~\ref{defn:ht-ren}~ii) rules out the right branch via $\fun{refl}_z$ and gives $z[t_i/z]\eq{\fun{Term}}t_i$, while Lemma~\ref{lem:term-substitution}~b) gives $t_1[t_i/z]\eq{\fun{Term}}t_1$. Lifting via Lemma~\ref{lem:constructor-congruence}~c) yields paths
     \begin{align*}
-        \varphi[t_1/z]&\equiv t_1\doteq t_1\\
-        \varphi[t_2/z]&\equiv t_2\doteq t_1.
+        p_1&\colon\varphi[t_1/z]\equiv\bigl(z[t_1/z]\doteq t_1[t_1/z]\bigr)\eq{\fun{Form}}(t_1\doteq t_1),\\
+        p_2&\colon\varphi[t_2/z]\equiv\bigl(z[t_2/z]\doteq t_1[t_2/z]\bigr)\eq{\fun{Form}}(t_2\doteq t_1).
     \end{align*}
     To simplify the notation, set
-    \begin{align*}
+    \[
         A\defeq t_1\doteq t_2,\quad
         B\defeq t_1\doteq t_1,\quad
         C\defeq t_2\doteq t_1.
-    \end{align*}
-    Our goal is to construct an inhabitant of $\fun{Der}(A\imp C)$. 
-    
-    Instantiating $\fun{ax}_{\fun{Eq2}}(\varphi,z,t_1,t_2)$ provides our first derivation tree:
+    \]
+    Our goal is to construct an inhabitant of $\fun{Der}(A\imp C)$. Applying Lemma~\ref{lem:eq2-rewrite} to $\varphi$, $z$, $t_1$, $t_2$, $p_1$, and $p_2$ provides our first derivation:
     \[
-        d_1\defeq\fun{ax}_{\fun{Eq2}}(\varphi,z,t_1,t_2)
-            \colon
-            \fun{Der}\bigl(
-                \explain[t_1\doteq t_2]A\imp(
-                    \explain[\varphi{[t_1/z]}]B
-                    \imp
-                    \explain[\varphi{[t_2/z]}]C
-                )
-            \bigr).
+        d_1
+        \colon
+        \fun{Der}\bigl(
+            \explain[t_1\doteq t_2]A
+            \imp
+            (\explain[t_1\doteq t_1]B\imp\explain[t_2\doteq t_1]C)
+        \bigr).
     \]
     By the reflexivity axiom $\fun{ax}_{\fun{Eq1}}$, we have an independent proof of $B$:
     \[
@@ -142,7 +193,7 @@
         d_1&\colon\fun{Der}\bigl(
             A\imp(B\imp C)
         \bigr)
-            &&;\ \fun{ax}_{\fun{Eq2}}\\
+            &&;\ \text{Lem.~\ref{lem:eq2-rewrite}}\\
         d_2&\colon\fun{Der}(B)
             &&;\ \fun{ax}_{\fun{Eq1}}\\
         d_3&\colon\fun{Der}\bigl(
@@ -186,30 +237,29 @@
 \begin{proof}
     Let $d_1\colon\fun{Der}(t_1\doteq t_2)$ and $d_2\colon\fun{Der}(t_2\doteq t_3)$ be arbitrary derivations.
     
-    For any formula $\varphi$, variable $x$, and terms $\tau_1,\tau_2$, we have
+    Using Definition~\ref{defn:fresh} and Lemma~\ref{lem:freshness}~b), choose a variable $x\colon\fun{Var}$ such that $\neg\fun{FV}(t_1)(x)$, and set the atomic template $\varphi\defeq t_1\doteq x$.
+    
+    By Remark~\ref{rem:atomic-formulas}~b), both $t_2$ and $t_3$ are free for $x$ in $\varphi$.
+    
+    For each $i=2,3$, Lemma~\ref{lem:term-substitution}~b) gives $t_1[t_i/x]\eq{\fun{Term}}t_1$ and splitting on $\fun d_{\fun{Var}}(x,x)$ gives $x[t_i/x]\eq{\fun{Term}}t_i$; lifting via Lemma~\ref{lem:constructor-congruence}~c) yields paths
     \[
-        \fun{ax}_{\fun{Eq2}}(\varphi,x,\tau_1,\tau_2)
-            \colon
-            \fun{Der}\bigl(
-                \tau_1\doteq\tau_2
-                \imp(
-                    \varphi[\tau_1/x]\imp\varphi[\tau_2/x]
-                )
-            \bigr).
+        p_2\colon\varphi[t_2/x]\eq{\fun{Form}}(t_1\doteq t_2)
+        \quad\text{and}\quad
+        p_3\colon\varphi[t_3/x]\eq{\fun{Form}}(t_1\doteq t_3).
     \]
-    Consider the formula $\varphi\equiv t_1\doteq x$, where $x$ does not occur in $t_1$, $t_2$, or $t_3$. Substituting $t_2$ and $t_3$ for $x$,
+    Then:
     \begin{align*}
         a_1&\colon\fun{Der}\bigl(
             t_2\doteq t_3\imp(t_1\doteq t_2\imp t_1\doteq t_3)
         \bigr)
-            &&;\ \fun{ax}_{\fun{Eq2}}\\
+            &&;\ \text{Lem.~\ref{lem:eq2-rewrite}}\\
         d_3&\colon\fun{Der}\bigl(
             t_1\doteq t_2\imp t_1\doteq t_3
         \bigr)
             &&;\ \fun{mp}(a_1,d_2)\\
-        \fun{trans}(d_1,d_2)&\colon\fun{Der}\bigl(
+        \fun{trans}(d_1,d_2)&\colon\fun{Der}(
             t_1\doteq t_3
-        \bigr)
+        )
             &&;\ \fun{mp}(d_3,d_1).
     \end{align*}
 \end{proof}
@@ -718,6 +768,138 @@
     \end{align*}}
 \end{proof}
 
+\begin{lem}[Conjunction Elimination]\label{lem:elim-and}
+    For any formulas\/ $\alpha,\beta\colon\fun{Form}$, the following types are inhabited:
+    \begin{enumerate}[a),font=\upshape]
+        \item $\fun{proj}_{\land 1}(\alpha,\beta)\colon\fun{Der}\bigl((\alpha\land\beta)\imp\alpha\bigr)$,
+        \item $\fun{proj}_{\land 2}(\alpha,\beta)\colon\fun{Der}\bigl((\alpha\land\beta)\imp\beta\bigr)$.
+    \end{enumerate}
+\end{lem}
+
+\begin{proof}
+    Recall that $\alpha\land\beta\equiv\neg(\alpha\imp\neg\beta)$. We first derive $\fun{proj}_{\land 1}(\alpha,\beta)$:
+    {\small
+    \begin{align*}
+        e_1&\colon\fun{Der}\bigl(
+            \neg\alpha\imp(\alpha\imp\neg\beta)
+        \bigr)
+            &&;\ \fun{expl}(\alpha,\neg\beta)\\
+        c_1&\colon\fun{Der}\bigl(
+            (\neg\alpha\imp(\alpha\imp\neg\beta))
+            \imp
+            (\neg(\alpha\imp\neg\beta)\imp\neg\neg\alpha)
+        \bigr)
+            &&;\ \text{Lem.~\ref{lem:contrapositive}}\\
+        d_1&\colon\fun{Der}\bigl(
+            (\alpha\land\beta)\imp\neg\neg\alpha
+        \bigr)
+            &&;\ \fun{mp}(c_1,e_1)\\
+        \fun{proj}_{\land 1}(\alpha,\beta)&\colon\fun{Der}\bigl(
+            (\alpha\land\beta)\imp\alpha
+        \bigr)
+            &&;\ \fun{dne}+\fun{trans}_{\imp}.
+    \intertext{For $\fun{proj}_{\land 2}(\alpha,\beta)$:}
+        a_1&\colon\fun{Der}\bigl(
+            \neg\beta\imp(\alpha\imp\neg\beta)
+        \bigr)
+            &&;\ \fun{ax}_{\fun{L1}}(\neg\beta,\alpha)\\
+        c_2&\colon\fun{Der}\bigl(
+            (\neg\beta\imp(\alpha\imp\neg\beta))
+            \imp
+            (\neg(\alpha\imp\neg\beta)\imp\neg\neg\beta)
+        \bigr)
+            &&;\ \text{Lem.~\ref{lem:contrapositive}}\\
+        d_2&\colon\fun{Der}\bigl(
+            (\alpha\land\beta)\imp\neg\neg\beta
+        \bigr)
+            &&;\ \fun{mp}(c_2,a_1)\\
+        \fun{proj}_{\land 2}(\alpha,\beta)&\colon\fun{Der}\bigl(
+            (\alpha\land\beta)\imp\beta
+        \bigr)
+            &&;\ \fun{dne}+\fun{trans}_{\imp}.
+    \end{align*}}
+\end{proof}
+
+\begin{lem}[Conjunction Currying]\label{lem:curry}
+    For any formulas\/ $\alpha,\beta,\gamma\colon\fun{Form}$, there is a function
+    \[
+        \fun{curry}\colon
+        \fun{Der}\bigl((\alpha\land\beta)\imp\gamma\bigr)
+        \to
+        \fun{Der}\bigl(\alpha\imp(\beta\imp\gamma)\bigr).
+    \]
+\end{lem}
+
+\begin{proof}
+    Recall that $\alpha\land\beta\equiv\neg(\alpha\imp\neg\beta)$. Given a derivation $d\colon\fun{Der}\bigl((\alpha\land\beta)\imp\gamma\bigr)$, we construct $\fun{curry}(d)$ using Lemmas~\ref{lem:identity}, \ref{lem:swap}, \ref{lem:contrapositive}, \ref{lem:hyp-syllogism}, \ref{lem:suffixing}, \ref{lem:double-negation}, and~\ref{lem:prefixing}:
+    {\small
+    \begin{align*}
+        s_1&\colon\fun{Der}\bigl(
+            (\alpha\imp\neg\beta)\imp(\alpha\imp\neg\beta)
+        \bigr)
+            &&;\ \fun{id}\\
+        s_2&\colon\fun{Der}\bigl(
+            \alpha
+            \imp(
+                (\alpha\imp\neg\beta)
+                \imp
+                \neg\beta
+            )
+        \bigr)
+            &&;\ \fun{swap}\\
+        c&\colon\fun{Der}\bigl(
+            ((\alpha\imp\neg\beta)\imp\neg\beta)
+            \imp
+            (\neg\neg\beta\imp(\alpha\land\beta))
+        \bigr)
+            &&;\ \text{Lem.~\ref{lem:contrapositive}}\\
+        s_3&\colon\fun{Der}\bigl(
+            \alpha
+            \imp(
+                \neg\neg\beta
+                \imp
+                (\alpha\land\beta)
+            )
+        \bigr)
+            &&;\ \fun{trans}_{\imp}(s_2,c)\\
+        s_4&\colon\fun{Der}\bigl(
+            (
+                \neg\neg\beta
+                \imp
+                (\alpha\land\beta)
+            )
+            \imp
+            (
+                \beta
+                \imp
+                (\alpha\land\beta)
+            )
+        \bigr)
+            &&;\ \fun{mp}(\fun{suff},\fun{dni}(\beta))\\
+        s_5&\colon\fun{Der}\bigl(
+            \alpha
+            \imp(
+                \beta
+                \imp
+                (\alpha\land\beta)
+            )
+        \bigr)
+            &&;\ \fun{trans}_{\imp}(s_3,s_4)\\
+        s_6&\colon\fun{Der}\bigl(
+            (
+                \beta
+                \imp
+                (\alpha\land\beta)
+            )
+            \imp
+            (\beta\imp\gamma)
+        \bigr)
+            &&;\ \fun{mp}(\fun{pref},d)\\
+        \fun{curry}(d)&\colon\fun{Der}\bigl(\alpha\imp(\beta\imp\gamma)\bigr)
+            &&;\ \fun{trans}_{\imp}(s_5,s_6).
+    \end{align*}}
+\end{proof}
+
 \begin{lem}\label{lem:predecesor}
     Every natural number is either zero or a successor. Formally, for distinct variables\/ $z,w\colon\fun{Var}$, there is a derivation of the formula
     \[
@@ -728,64 +910,97 @@
 \end{lem}
 
 \begin{proof}
-    We proceed by induction on $z$ using $\fun{ax}_{\fun{Ind}}$. Let
+    Set $\psi\defeq(z\doteq s(w))$ and $\varphi\defeq(z\doteq 0)\lor\exists w\,\psi$. By Definition~\ref{defn:substitution}, single substitution distributes definitionally over $\neg$ and $\imp$, and hence over $\lor$: for any term $t\colon\fun{Term}$,
     \[
-        \varphi(z)\equiv
-            (z\doteq0)\lor\exists w\,(z\doteq s(w)).
+        \varphi[t/z]
+        \equiv
+        (z\doteq 0)[t/z]\lor(\exists w\,\psi)[t/z].
     \]
-    We must construct unconditional derivations for the base case $\varphi(0)$ and the inductive step $\forall z\,(\varphi(z)\imp\varphi(s(z)))$.
+    Note also that for any variable $v\colon\fun{Var}$ and term $t\colon\fun{Term}$ we have $v[t/v]\eq{\fun{Term}}t$.
 
-    \textsc{Base Case:} For $z\equiv0$, the formula $\varphi(0)$ evaluates to $(0\doteq0)\lor\exists w\,(0\doteq s(w))$. By the reflexivity of equality, we have an unconditional derivation of the left disjunct:
-    {\small
-    \begin{align*}
-        \fun{ax_{\fun{Eq1}}}(0)&\colon\fun{Der}(0\doteq0)\\
-        d_0&\colon\fun{Der}\bigl(
-            (0\doteq0)\lor\exists w\,(0\doteq s(w))
-        \bigr)
-            &&;\ \fun{intro}_{\lor1}.
-    \end{align*}}
-
-    \textsc{Inductive Step:} We must derive $\varphi(z) \imp \varphi(s(z))$. The formula $\varphi(s(z))$ evaluates to $s(z) \doteq 0 \lor \exists w\,(s(z) \doteq s(w))$. Using $z$ as the witness for~$w$ in $s(z)\doteq s(w)$, we get:
-    {\small
-    \begin{align*}
-        r_s&\colon\fun{Der}(s(z)\doteq s(z))
-            &&;\ \fun{ax}_{\fun{Eq1}}\\
-        e_s&\colon\fun{Der}\bigl(
-            \exists w\,(s(z)\doteq s(w))
-        \bigr)
-            &&;\ \fun{intro}_\exists(r_s,z)\\
-        o_s&\colon\fun{Der}\bigl(s(z) \doteq 0 \lor \exists w\,(s(z) \doteq s(w))\bigr)
-            &&;\ \fun{intro}_{\lor 2}.
-    \end{align*}}
+    We apply the induction schema $\fun{ax}_{\fun{Ind}}$.
     
-    Since $s(z)\doteq0\lor\exists w\,(s(z)\doteq s(w))\equiv\varphi(s(z))$, we get
-    {\small
+    \textsc{Base Case:} Since $z[0/z]\eq{\fun{Term}}0$ and $0[0/z]\equiv 0$, Lemma~\ref{lem:constructor-congruence}~c) gives a path
+    \[
+        p_0\colon
+        (z\doteq 0)[0/z]
+        \equiv
+        (z[0/z]\doteq 0)
+        \eq{\fun{Form}}
+        (0\doteq 0).
+    \]
+    Transporting $\fun{ax}_{\fun{Eq1}}(0)$ along $p_0^{-1}$ and applying $\fun{intro}_{\lor 1}$ directly derives $\varphi[0/z]$:
     \begin{align*}
-        a_1&\colon\fun{Der}\bigl(\varphi(s(z)) \imp (\varphi(z) \imp \varphi(s(z)))\bigr)
-            &&;\ \fun{ax}_{\fun{L1}}\\
-        i_s&\colon\fun{Der}\bigl(\varphi(z) \imp \varphi(s(z))\bigr)
-            &&;\ \fun{mp}(a_1,o_s)\\
-        d_s&\colon\fun{Der}\bigl(\forall z\,(\varphi(z) \imp \varphi(s(z)))\bigr)
-            &&;\ \fun{gen}(i_s,z).
-    \end{align*}}
+        r_0&\colon\fun{Der}(0\doteq 0)
+            &&;\ \fun{ax}_{\fun{Eq1}}(0)\\
+        r_0'&\colon\fun{Der}\bigl((z\doteq 0)[0/z]\bigr)
+            &&;\ \fun{transport}^{\fun{Der}}(p_0^{-1},r_0)\\
+        d_0&\colon\fun{Der}(\varphi[0/z])
+            &&;\ \fun{intro}_{\lor 1}(r_0').
+    \end{align*}
 
-    \textsc{Conclusion:} Because $\neg(z\eq{\fun{Var}}w)$ and neither $0$ nor $s(z)$ contains $w$ free, by Proposition~\ref{prop:substitution-properties}~c) $\varphi[0/z]\eq{\fun{Form}}\varphi(0)$ and $\varphi[s(z)/z]\eq{\fun{Form}}\varphi(s(z))$. Combining $d_0$ and $d_s$ with the formal induction axiom yields:
+    \textsc{Inductive Step:} Because $\neg(z\eq{\fun{Var}}w)$, Definition~\ref{defn:FV} gives both $\neg\fun{FV}(w)(z)$ and $\neg\fun{FV}(s(z))(w)$. Applying Proposition~\ref{prop:substitution-properties}~c) to $\forall w\,\neg\psi$ and lifting through $\neg$ via Lemma~\ref{lem:constructor-congruence} yields a path
+    \[
+        q\colon
+        (\exists w\,\psi)[s(z)/z]
+        \eq{\fun{Form}}
+        \exists w\,(\psi[s(z)/z]).
+    \]
+    Moreover, by Lemmas~\ref{lem:subst-equality}~a) and~\ref{lem:term-substitution}~b),
+    \begin{align*}
+        z[s(z)/z][z/w]
+            &\eq{\fun{Term}} s(z)[z/w]
+            \eq{\fun{Term}} s(z),\\
+        w[s(z)/z][z/w]
+            &\eq{\fun{Term}} w[z/w]
+            \eq{\fun{Term}} z,
+    \end{align*}
+    so Lemma~\ref{lem:constructor-congruence}~a) and~c) yield a path
+    \[
+        p_s\colon
+            \psi[s(z)/z][z/w]
+        \equiv\bigl(
+            z[s(z)/z][z/w]\doteq s(w[s(z)/z][z/w])
+        \bigr)
+        \eq{\fun{Form}}
+            s(z)\doteq s(z).
+    \]
+    Since $\psi$ is atomic, $\psi[s(z)/z]$ remains atomic, so $z$ is free for $w$ in $\psi[s(z)/z]$ (Remark~\ref{rem:atomic-formulas}). Then,
+    \begin{align*}
+        r_s&\colon\fun{Der}\bigl(s(z)\doteq s(z)\bigr)
+            &&;\ \fun{ax}_{\fun{Eq1}}(s(z))\\
+        r_s'&\colon\fun{Der}\bigl(\psi[s(z)/z][z/w]\bigr)
+            &&;\ \fun{transport}^{\fun{Der}}(p_s^{-1},r_s)\\
+        e_s&\colon\fun{Der}\bigl(\exists w\,(\psi[s(z)/z])\bigr)
+            &&;\ \fun{intro}_\exists(r_s')\\
+        e_s'&\colon\fun{Der}\bigl((\exists w\,\psi)[s(z)/z]\bigr)
+            &&;\ \fun{transport}^{\fun{Der}}(q^{-1},e_s)\\
+        o_s&\colon\fun{Der}(\varphi[s(z)/z])
+            &&;\ \fun{intro}_{\lor 2}(e_s')\\
+        a_1&\colon\fun{Der}\bigl(\varphi[s(z)/z]\imp(\varphi\imp\varphi[s(z)/z])\bigr)
+            &&;\ \fun{ax}_{\fun{L1}}\\
+        i_s&\colon\fun{Der}(\varphi\imp\varphi[s(z)/z])
+            &&;\ \fun{mp}(a_1,o_s)\\
+        d_s&\colon\fun{Der}\bigl(\forall z\,(\varphi\imp\varphi[s(z)/z])\bigr)
+            &&;\ \fun{gen}(i_s,z).
+    \end{align*}
+
+    \textsc{Conclusion:} Combining $d_0$ and $d_s$ with $\fun{ax}_{\fun{Ind}}(\varphi,z)$:
     \begin{align*}
         i&\colon\fun{Der}\bigl(
-            \varphi(0)\land\forall z\,
-                (\varphi(z)\imp\varphi(s(z)))
+            \varphi[0/z]\land\forall z\,(\varphi\imp\varphi[s(z)/z])
         \bigr)
             &&;\ \fun{intro}_\land(d_0,d_s)\\
         a_2&\colon\fun{Der}\bigl(
             (
-                \varphi(0)\land\forall z\,
-                (\varphi(z)\imp\varphi(s(z)))
+                \varphi[0/z]\land\forall z\,
+                (\varphi\imp\varphi[s(z)/z])
             )
             \imp
-            \forall z\,\varphi(z)
+            \forall z\,\varphi
         \bigr)
             &&;\ \fun{ax}_{\fun{Ind}}(\varphi,z)\\
-        d&\colon\fun{Der}(\forall z\,\varphi(z))
+        d&\colon\fun{Der}(\forall z\,\varphi)
             &&;\ \fun{mp}(a_2,i).
     \end{align*}
 \end{proof}
@@ -879,6 +1094,179 @@
     If one instead strengthens the first side condition to require that $t_1$ be free for $x$ in $\varphi$ itself, then the conclusion holds even when $x\eq{\fun{Var}}y$: one drops the vacuous outer quantifier via $\fun{inst}_1$ and applies $\fun{inst}_1$ once with $t_1[t_2/x]$, transporting along the substitution-collapse identity $\varphi[t_1/x][t_2/x]\eq{\fun{Form}}\varphi[t_1[t_2/x]/x]$. Requiring $\neg(x\eq{\fun{Var}}y)$ avoids this degenerate case and keeps the proof of $\fun{inst}_2$ a direct two-step composition of $\fun{inst}_1$.
 \end{rem}
 
+\begin{lem}[Substitution in Derivations]\label{lem:der-subst}
+    Let\/ $\varphi\colon\fun{Form}$ be a formula and\/ $x\colon\fun{Var}$ a variable.
+    \begin{enumerate}[a),font=\upshape]
+        \item The variable\/ $x$ is free for itself in\/ $\varphi$, i.e.,\/ $\fun{isFreeFor}(x,x,\varphi)$ is inhabited.
+
+        \item There is a function\/ $\fun{Der}(\forall x\,\varphi)\to\fun{Der}(\varphi)$.
+
+        \item For any term\/ $t\colon\fun{Term}$ satisfying\/ $\fun{isFreeFor}(t,x,\varphi)$, there is a function
+        \[
+            \fun{Der}(\varphi)
+            \to
+            \fun{Der}(\varphi[t/x]).
+        \]
+    \end{enumerate}
+\end{lem}
+
+\begin{proof}\ 
+    \begin{enumerate}[a)]
+        \item We proceed by structural induction on $\varphi\colon\fun{Form}$:
+        \begin{itemize}
+            \item \textsc{Case} $t_1\doteq t_2$. By Remark~\ref{rem:atomic-formulas}~b) $\fun{isFreeFor}(x,x,t_1\doteq t_2)\equiv\fun1$ .
+
+            \item \textsc{Case} $\neg\psi$. Since $\fun{isFreeFor}(x,x,\neg\psi)\equiv\fun{isFreeFor}(x,x,\psi)$, this type is inhabited by the induction hypothesis.
+
+            \item \textsc{Case} $\psi_1\imp\psi_2$. By Definition~\ref{defn:free-for-in},
+            \[
+                \fun{isFreeFor}(x,x,\psi_1\imp\psi_2)
+                \equiv
+                \fun{isFreeFor}(x,x,\psi_1)
+                \times
+                \fun{isFreeFor}(x,x,\psi_2),
+            \]
+            which is inhabited by pairing the two induction hypotheses.
+
+            \item \textsc{Case} $\forall y\,\psi$. Split on $\fun d_{\fun{Var}}(x,y)$:
+            \begin{itemize}
+                \item If $\fun d_{\fun{Var}}(x,y)\equiv\fun{inl}(p)$ with $p\colon x\eq{\fun{Var}}y$, then any inhabitant $(r,\eta)$ of $\fun{FV}(\forall y\,\psi)(x)\equiv\fun{FV}(\psi)(x)\times\neg(x\eq{\fun{Var}}y)$ yields $\eta(p)\colon\fun0$. Thus $\neg\fun{FV}(\forall y\,\psi)(x)$ holds, and $\fun{isFreeFor}(x,x,\forall y\,\psi)$ is inhabited by Definition~\ref{defn:free-for-in}.
+
+                \item If $\fun d_{\fun{Var}}(x,y)\equiv\fun{inr}(\zeta)$ with $\zeta\colon\neg(x\eq{\fun{Var}}y)$, then $\fun{FV}(x)(y)$ is uninhabited because it is definitionally $y\eq{\fun{Var}}x$. Combining a witness of $\neg\fun{FV}(x)(y)$ with the induction hypothesis $\fun{isFreeFor}(x,x,\psi)$ via Lemma~\ref{lem:isFreeFor-forall}~b) inhabits $\fun{isFreeFor}(x,x,\forall y\,\psi)$.
+            \end{itemize}
+        \end{itemize}
+
+        \item Given $d\colon\fun{Der}(\forall x\,\varphi)$, part~a) supplies $\fun{isFreeFor}(x,x,\varphi)$, so Lemma~\ref{lem:universal-instantiation}~a) produces $\fun{inst}_1(d,x)\colon\fun{Der}(\varphi[x/x])$. 
+        
+        Transporting along the path $\varphi[x/x]\eq{\fun{Form}}\varphi$ of Proposition~\ref{prop:substitution-properties}~a) in $\fun{Der}$ yields an inhabitant of $\fun{Der}(\varphi)$.
+
+        \item Given $d\colon\fun{Der}(\varphi)$ and $f\colon\fun{isFreeFor}(t,x,\varphi)$, applying universal generalization gives $\fun{gen}(d,x)\colon\fun{Der}(\forall x\,\varphi)$, and Lemma~\ref{lem:universal-instantiation}~a) with $t$ and $f$ yields $\fun{inst}_1\bigl(\fun{gen}(d,x),t\bigr)\colon\fun{Der}\bigl(\varphi[t/x]\bigr)$.\qedhere
+    \end{enumerate}
+\end{proof}
+
+\begin{lem}[Term Congruence]\label{lem:term-congruence}
+    For any terms\/ $t_1,t_2,u_1,u_2\colon\fun{Term}$, the following functions exist:
+    \begin{enumerate}[a),font=\upshape]
+        \item $\fun{cong}_s\colon\fun{Der}(t_1\doteq t_2)\to\fun{Der}\bigl(s(t_1)\doteq s(t_2)\bigr)$,
+        \item $\fun{cong}_+\colon\fun{Der}(t_1\doteq t_2)\to\fun{Der}(u_1\doteq u_2)\to\fun{Der}(t_1+u_1\doteq t_2+u_2)$,
+        \item $\fun{cong}_{\,\cdot}\colon\fun{Der}(t_1\doteq t_2)\to\fun{Der}(u_1\doteq u_2)\to\fun{Der}(t_1\cdot u_1\doteq t_2\cdot u_2)$.
+    \end{enumerate}
+\end{lem}
+
+\begin{proof}
+    We first state two auxiliary facts:
+    \begin{description}[font=\normalfont\scshape]
+        \item[Fact~1:] For any $z\colon\fun{Var}$ and $t\colon\fun{Term}$, splitting on $\fun{d}_{\fun{Var}}(z,z)$ in Definition~\ref{defn:ht-ren}~ii) rules out the right branch via $\fun{refl}_z$ and yields $z[t/z]\eq{\fun{Term}}t$.
+
+        \item[Fact~2:] Suppose that $t_1,t_2,a,b\colon\fun{Term}$ are terms, $z\colon\fun{Var}$ is a variable, and $\varphi\colon\fun{Form}$ is an atomic formula admitting paths
+        \[
+            p_1\colon\varphi[t_1/z]\eq{\fun{Form}}(a\doteq a)
+            \quad\text{and}\quad
+            p_2\colon\varphi[t_2/z]\eq{\fun{Form}}(a\doteq b).
+        \]
+        Because $\varphi$ is atomic, both $t_1$ and $t_2$ are free for $z$ in $\varphi$ (Remark~\ref{rem:atomic-formulas}~b)). Applying Lemma~\ref{lem:eq2-rewrite} to $p_1$ and $p_2$ directly produces
+        \[
+            e_1\colon\fun{Der}\bigl(
+                (t_1\doteq t_2)
+                \imp
+                ((a\doteq a)\imp(a\doteq b))
+            \bigr).
+        \]
+        Then, for any $d\colon\fun{Der}(t_1\doteq t_2)$, we derive $a\doteq b$ as follows:
+        \begin{align*}
+            e_2&\colon\fun{Der}\bigl(
+                (a\doteq a)
+                \imp
+                ((t_1\doteq t_2)\imp(a\doteq b))
+            \bigr)
+                &&;\ \fun{swap}(e_1)\\
+            r&\colon\fun{Der}(a\doteq a)
+                &&;\ \fun{ax}_{\fun{Eq1}}(a)\\
+            e_3&\colon\fun{Der}\bigl((t_1\doteq t_2)\imp(a\doteq b)\bigr)
+                &&;\ \fun{mp}(e_2,r)\\
+            e_4&\colon\fun{Der}(a\doteq b)
+                &&;\ \fun{mp}(e_3,d).
+        \end{align*}
+    \end{description}
+    
+    \begin{enumerate}[a)]
+        \item Choose a variable $z\colon\fun{Var}$ not occurring free in $s(t_1)$ (via Definition~\ref{defn:fresh}), and set 
+        \[
+            \varphi\defeq\bigl(s(t_1)\doteq s(z)\bigr).
+        \]
+        For $i=1,2$, single substitution distributes definitionally over $\doteq$ and $s$, Lemma~\ref{lem:term-substitution}~b) gives
+        \[
+            s(t_1)[t_i/z]\eq{\fun{Term}}s(t_1),
+        \]
+        and \textsc{fact~1} gives
+        \[
+            z[t_i/z]\eq{\fun{Term}}t_i.
+        \]
+        Lifting via Lemma~\ref{lem:constructor-congruence} yields
+        \[
+            \varphi[t_i/z]
+            \equiv
+            \bigl(s(t_1)[t_i/z]\doteq s(z[t_i/z])\bigr)
+            \eq{\fun{Form}}
+            \bigl(s(t_1)\doteq s(t_i)\bigr).
+        \]
+        Applying \textsc{fact~2} with $a\defeq s(t_1)$ and $b\defeq s(t_2)$ defines $\fun{cong}_s$.
+
+        \item Note first that for any terms $\tau_1,\tau_2\colon\fun{Term}$ and $z\colon\fun{Var}$, if
+        \[
+            h\colon\neg\fun{FV}(\tau_1+\tau_2)(z)
+            \equiv\lVert
+                \fun{FV}(\tau_1)(z)+\fun{FV}(\tau_2)(z)
+            \rVert
+            \to
+            \fun{0},
+        \]
+        then $\lambda q.\,h(\lvert\fun{inl}(q)\rvert)$ and $\lambda q.\,h(\lvert\fun{inr}(q)\rvert)$ witness $\neg\fun{FV}(\tau_1)(z)$ and $\neg\fun{FV}(\tau_2)(z)$, respectively.
+
+        Let $d_1\colon\fun{Der}(t_1\doteq t_2)$ and $d_2\colon\fun{Der}(u_1\doteq u_2)$.
+        \begin{itemize}
+            \item Choose $z_1\colon\fun{Var}$ with $\neg\fun{FV}(t_1+u_1)(z_1)$ (via Definition~\ref{defn:fresh}); by the remark above, $\neg\fun{FV}(u_1)(z_1)$ holds as well. Set
+            \[
+                \varphi_1\defeq(t_1+u_1\doteq z_1+u_1).
+            \]
+            For $i=1,2$, Lemma~\ref{lem:term-substitution}~b), \textsc{fact~1}, and Lemma~\ref{lem:constructor-congruence} yield
+            \begin{align*}
+                \varphi_1[t_i/z_1]
+                    &\equiv\bigl(
+                        (t_1+u_1)[t_i/z_1]
+                        \doteq
+                        z_1[t_i/z_1]+u_1[t_i/z_1]
+                    \bigr)\\
+                    &\eq{\fun{Form}}
+                        (t_1+u_1\doteq t_i+u_1).
+            \end{align*}
+            Applying \textsc{fact}~2 to $d_1$ with $a\defeq t_1+u_1$ and $b\defeq t_2+u_1$ yields 
+            \[
+                c_1\colon\fun{Der}(t_1+u_1\doteq t_2+u_1).
+            \]
+
+            \item Choose $z_2\colon\fun{Var}$ with $\neg\fun{FV}(t_2+u_1)(z_2)$ (so $\neg\fun{FV}(t_2)(z_2)$ holds as well), and set $\varphi_2\defeq(t_2+u_1\doteq t_2+z_2)$. For $i=1,2$, the same lemmas yield
+            \begin{align*}
+                \varphi_2[u_i/z_2]
+                    &\equiv\bigl(
+                        (t_2+u_1)[u_i/z_2]
+                        \doteq
+                        t_2[u_i/z_2]+z_2[u_i/z_2]
+                    \bigr)\\
+                &\eq{\fun{Form}}
+                    (t_2+u_1\doteq t_2+u_i).
+            \end{align*}
+            Applying \textsc{fact~2} to $d_2$ with $a\defeq t_2+u_1$ and $b\defeq t_2+u_2$ yields 
+            \[
+                c_2\colon\fun{Der}(t_2+u_1\doteq t_2+u_2).
+            \]
+        \end{itemize}
+        Applying Lemma~\ref{lem:transitivity-equality} produces $\fun{trans}(c_1,c_2)\colon\fun{Der}(t_1+u_1\doteq t_2+u_2)$.
+
+        \item Because $\fun{FV}(\tau_1\cdot\tau_2)(z)\equiv\fun{FV}(\tau_1+\tau_2)(z)$ (Definition~\ref{defn:FV}) and single substitution distributes definitionally over ${}\cdot{}$ (Definition~\ref{defn:ht-ren}~ii)), replacing $\,+\,$ by ${}\cdot\,$ throughout part~b) defines $\fun{cong}_{\,\cdot}$.
+    \end{enumerate}
+\end{proof}
+
 \begin{lem}[Existential Elimination]
     \label{lem:existential-elimination}
     For any formulas\/ $\varphi,\chi\colon\fun{Form}$ and variable\/ $x\colon\fun{Var}$ such that\/ $x$ is not free in\/ $\chi$, there is a function:
@@ -922,40 +1310,6 @@
             \neg\forall x\,\neg\varphi\imp\chi
         \bigr)
             &&;\ \fun{trans}_{\imp}(d_4,\fun{dne}(\chi)).
-    \end{align*}
-\end{proof}
-
-\begin{lem}[Congruence of Addition]
-    \label{lem:cong-add}
-    For any terms\/ $u,v,t\colon\fun{Term}$, there is an inhabitant
-    \[
-        \fun{cong}_+(u,v,t)\colon\fun{Der}\bigl(
-            (u\doteq v)\imp(u+t\doteq v+t)
-        \bigr).
-    \]
-\end{lem}
-
-\begin{proof}
-    Choose a variable $y\colon\fun{Var}$ occurring in neither $u$ nor $t$, and consider the atomic formula $\varphi\defeq(u+t\doteq y+t)$. Since $y$ does not occur in $u$ or $t$, we have $\varphi[u/y]\equiv(u+t\doteq u+t)$ and $\varphi[v/y]\equiv(u+t\doteq v+t)$; moreover, because $\varphi$ is quantifier-free, both $u$ and $v$ are free for $y$ in $\varphi$. Then,
-    \begin{align*}
-        a_1&\colon\fun{Der}\bigl(
-            (u\doteq v)
-            \imp
-            ((u+t\doteq u+t)\imp(u+t\doteq v+t))
-        \bigr)
-            &&;\ \fun{ax}_{\fun{Eq2}}\\
-        s_1&\colon\fun{Der}\bigl(
-            (u+t\doteq u+t)
-            \imp
-            ((u\doteq v)\imp(u+t\doteq v+t))
-        \bigr)
-            &&;\ \fun{swap}\\
-        r_1&\colon\fun{Der}(u+t\doteq u+t)
-            &&;\ \fun{ax}_{\fun{Eq1}}\\
-        \fun{cong}_+&\colon\fun{Der}\bigl(
-            (u\doteq v)\imp(u+t\doteq v+t)
-        \bigr)
-            &&;\ \fun{mp}(s_1,r_1).
     \end{align*}
 \end{proof}
 
@@ -1060,9 +1414,17 @@
 
 \begin{proof}\ 
     \begin{enumerate}[a),font=\upshape]
-        \item Choose $y\colon\fun{Var}$ not occurring  in $w$. Set $\varphi\defeq y\doteq w$ and invoke $\fun{ax}_{\fun{Eq2}}$.
+        \item Choose $y\colon\fun{Var}$ with $\neg\fun{FV}(w)(y)$ and set the atomic template $\varphi\defeq(y\doteq w)$. By Remark~\ref{rem:atomic-formulas}~b), $u$ and $v$ are free for $y$ in $\varphi$. Splitting on $\fun d_{\fun{Var}}(y,y)$ gives $y[u/y]\eq{\fun{Term}}u$ and $y[v/y]\eq{\fun{Term}}v$, while Lemma~\ref{lem:term-substitution}~b) gives $w[u/y]\eq{\fun{Term}}w$ and $w[v/y]\eq{\fun{Term}}w$.
+        
+        Applying Lemma~\ref{lem:constructor-congruence}~c) yields paths
+        \[
+            \varphi[u/y]\eq{\fun{Form}}(u\doteq w)
+            \quad\text{and}\quad
+            \varphi[v/y]\eq{\fun{Form}}(v\doteq w).
+        \]
+        Lemma~\ref{lem:eq2-rewrite} then produces $\fun{repl}_L(u,v,w)$.
 
-        \item Choose $y\colon\fun{Var}$ not occurring in $u$. Set $\varphi\defeq u\doteq y$ and invoke $\fun{ax}_{\fun{Eq2}}$.
+        \item Choose $y\colon\fun{Var}$ with $\neg\fun{FV}(u)(y)$ and set $\varphi\defeq(u\doteq y)$. The same steps yield paths $\varphi[v/y]\eq{\fun{Form}}(u\doteq v)$ and $\varphi[w/y]\eq{\fun{Form}}(u\doteq w)$, and Lemma~\ref{lem:eq2-rewrite} produces $\fun{repl}_R(u,v,w)$.
 
         \item Apply the Antecedent Swap Lemma~\ref{lem:swap} to part~b).
     \end{enumerate}
@@ -1213,7 +1575,7 @@ To resolve this, we must define an explicit inductive type representing the synt
 \end{proof}
 
 \begin{cor}[Existential Witness Discharge]
-    \label{lem:existential-discharge}
+    \label{cor:existential-discharge}
     Let $\varphi,\chi\colon\fun{Form}$ be formulas, and $x\colon \fun{Var}$. Then, there is a map
     \[
         \fun{discharge}_\exists\colon
@@ -2250,7 +2612,7 @@ In this section we prove that the axioms and inference rules of Peano Arithmetic
         
         \item If $\varphi_z\equiv\forall w\,\psi$, then we claim that $G(\varphi_x,\forall w\,\psi)$ and $\psi\eq{\fun{Form}}\varphi_x$ are logically equivalent:
         \begin{itemize}
-            \item For the forwad map, given $\dep{v,e}\colon G(\varphi_x,\forall w\,\psi)$, Theorem~\ref{thm:constructor-injectivity} applied to $e\colon\forall w\,\psi\eq{\fun{Form}}\forall v\,\varphi_x$ extracts $\psi\eq{\fun{Form}}\varphi_x$.
+            \item For the forward map, given $\dep{v,e}\colon G(\varphi_x,\forall w\,\psi)$, Theorem~\ref{thm:constructor-injectivity} applied to $e\colon\forall w\,\psi\eq{\fun{Form}}\forall v\,\varphi_x$ extracts $\psi\eq{\fun{Form}}\varphi_x$.
         
             \item For the backward map, given $r\colon\psi\eq{\fun{Form}}\varphi_x$, Lemma~\ref{lem:constructor-congruence} applied to $\fun{refl}_w$ and $r$ yields $e\colon\forall w\,\psi\eq{\fun{Form}}\forall w\,\varphi_x$, so $\dep{w,e}$ is an inhabitant of $G(\varphi_x,\forall w\,\psi)$.
         \end{itemize}
@@ -2802,29 +3164,47 @@ Most axiom schemas of Peano Arithmetic can be recognized by direct pattern match
             Finally, $\psi[t_i/v]\equiv\neg(\psi'[t_i/v])$, so Lemma~\ref{lem:constructor-congruence} applied to $q_i$ yields paths $\psi[t_i/v]\eq{\fun{Form}}\neg\beta_i\equiv\alpha_i$ for $i=1,2$, giving an inhabitant of $\fun{Tmpl}_{\fun{Form}}(v,\alpha_1,\alpha_2)$.
 
             \item For $\alpha_1\equiv(\beta_1\imp\gamma_1)$ and $\alpha_2\equiv(\beta_2\imp\gamma_2)$, an inhabitant of
+        \[
+            M_{\fun{Form}}(v,\alpha_1,\alpha_2)
+            \equiv
+            M_{\fun{Form}}(v,\beta_1,\beta_2)
+            \times
+            M_{\fun{Form}}(v,\gamma_1,\gamma_2)
+        \]
+        is a pair $(m_\beta,m_\gamma)$. Applying the induction hypotheses for $(\beta_1,\beta_2)$ and $(\gamma_1,\gamma_2)$ to $m_\beta$ and $m_\gamma$ yields formula templates $\psi_\beta,\psi_\gamma\colon\fun{Form}$ together with witnesses
+        \begin{align*}
+            f_{\beta,i}
+                &\colon\fun{isFreeFor}(t_i,v,\psi_\beta),
+                &q_{\beta,i}&\colon\psi_\beta[t_i/v]
+                    \eq{\fun{Form}}
+                    \beta_i,\\
+            f_{\gamma,i}
+                &\colon\fun{isFreeFor}(t_i,v,\psi_\gamma),
+                &q_{\gamma,i}
+                &\colon\psi_\gamma[t_i/v]
+                    \eq{\fun{Form}}
+                    \gamma_i
+        \end{align*}
+        for $i=1,2$. Set $\psi\defeq\psi_\beta\imp\psi_\gamma$. For each $i=1,2$:
+        \begin{itemize}
+            \item By Definition~\ref{defn:free-for-in},
             \[
-                M_{\fun{Form}}(v,\alpha_1,\alpha_2)
-                \equiv
-                M_{\fun{Form}}(v,\beta_1,\beta_2)
-                \times
-                M_{\fun{Form}}(v,\gamma_1,\gamma_2)
-            \]
-            is a pair $(m_\beta,m_\gamma)$. Applying the induction hypotheses for $(\beta_1,\beta_2)$ and $(\gamma_1,\gamma_2)$ yields formula templates $\psi_\beta,\psi_\gamma\colon\fun{Form}$ with witnesses
-            \begin{align*}
-                f_{\beta,i}&\colon\fun{isFreeFor}(t_i,v,\psi_\beta), &
-                q_{\beta,i}&\colon\psi_\beta[t_i/v]\eq{\fun{Form}}\beta_i,\\
-                f_{\gamma,i}&\colon\fun{isFreeFor}(t_i,v,\psi_\gamma), &
-                q_{\gamma,i}&\colon\psi_\gamma[t_i/v]\eq{\fun{Form}}\gamma_i
-            \end{align*}
-            for $i=1,2$. Set $\psi\defeq(\psi_\beta\imp\psi_\gamma)$. Since
-            \[
-                \fun{isFreeFor}(t_i,v,\psi_\beta\imp\psi_\gamma)
+                \fun{isFreeFor}(t_i,v,\psi)
                 \equiv
                 \fun{isFreeFor}(t_i,v,\psi_\beta)
                 \times
                 \fun{isFreeFor}(t_i,v,\psi_\gamma),
             \]
-            the pairs $(f_{\beta,i},f_{\gamma,i})$ witness admissibility for $i=1,2$. Furthermore, $\psi[t_i/v]\equiv\bigl(\psi_\beta[t_i/v]\imp\psi_\gamma[t_i/v]\bigr)$, so Lemma~\ref{lem:constructor-congruence} applied to $q_{\beta,i}$ and $q_{\gamma,i}$ yields paths $\psi[t_i/v]\eq{\fun{Form}}\alpha_i$ for $i=1,2$, which together with $\psi$ and $(f_{\beta,i},f_{\gamma,i})$ give an inhabitant of $\fun{Tmpl}_{\fun{Form}}(v,\alpha_1,\alpha_2)$.
+            so $f_i\defeq(f_{\beta,i},f_{\gamma,i})$ witnesses $\fun{isFreeFor}(t_i,v,\psi)$.
+
+            \item By Definition~\ref{defn:substitution}, $\psi[t_i/v]\equiv\bigl(\psi_\beta[t_i/v]\imp\psi_\gamma[t_i/v]\bigr)$. Applying Lemma~\ref{lem:constructor-congruence}~d) to $q_{\beta,i}$ and $q_{\gamma,i}$ therefore yields a path
+            \[
+                q_i\defeq\fun{cong}_{\imp}(q_{\beta,i},q_{\gamma,i})
+                \colon
+                \psi[t_i/v]\eq{\fun{Form}}\alpha_i.
+            \]
+        \end{itemize}
+        Hence $\dep{\psi,((f_1,q_1),(f_2,q_2))}$ inhabits $\fun{Tmpl}_{\fun{Form}}(v,\alpha_1,\alpha_2)$.
 
             \item For $\alpha_1\equiv\forall y_1\,\beta_1$ and $\alpha_2\equiv\forall y_2\,\beta_2$, an inhabitant of
             \[
@@ -3009,7 +3389,7 @@ Most axiom schemas of Peano Arithmetic can be recognized by direct pattern match
             \end{itemize}
         \end{itemize}
     \end{enumerate}
-\end{proof}q
+\end{proof}
 
 \begin{lem}[Placeholder Replacement]
     \label{lem:eq2-freshness-reduction}
@@ -3193,7 +3573,9 @@ Most axiom schemas of Peano Arithmetic can be recognized by direct pattern match
 
     Moreover, Lemma~\ref{lem:subst-equality}~a) applied to $q_\psi$ yields $\psi[t/v]\eq{\fun{Form}}\psi'[t/v]$. Applying $\fun{ap}_{\lambda x.\,\psi'[t/x]}$ to $q_v$ yields $\psi'[t/v]\eq{\fun{Form}}\psi'[t/v']$. Concatenating these two paths with $p_2^{-1}$ gives a path $r\colon\psi[t/v]\eq{\fun{Form}}\chi$. Thus $\dep{t,(f,r)}$ inhabits $L$.
 
-    For the backward map assume $\dep{t,(f,r)}\colon L$, where $t\colon\fun{Term}$, $f\colon\fun{isFreeFor}(t,v,\psi)$, and $r\colon\psi[t/v]\eq{\fun{Form}}\chi$. Applying Lemma~\ref{lem:constructor-congruence} to $\fun{refl}_{\forall v\,\psi}$ and $r^{-1}$ yields a path
+    For the backward map assume $\dep{t,(f,r)}\colon L$, where $t\colon\fun{Term}$, $f\colon\fun{isFreeFor}(t,v,\psi)$, and $r\colon\psi[t/v]\eq{\fun{Form}}\chi$.
+    
+    Applying Lemma~\ref{lem:constructor-congruence}~d) to $\fun{refl}_{\forall v\,\psi}$ and $r^{-1}$ yields a path
     \[
         p\colon
         \varphi
@@ -3335,11 +3717,11 @@ Most axiom schemas of Peano Arithmetic can be recognized by direct pattern match
 
     For the backward map $T\to\fun{Ax}_{\fun{Eq2}}(\varphi)$, assume $\dep{v,\dep{\psi,((f_1,s_1),(f_2,s_2))}}\colon T$, where $v\colon\fun{Var}$, $\psi\colon\fun{Form}$, $f_i\colon\fun{isFreeFor}(t_i,v,\psi)$, and $s_i\colon\psi[t_i/v]\eq{\fun{Form}}\chi_i$.
     
-    Applying Lemma~\ref{lem:constructor-congruence} to $s_1^{-1}\colon\chi_1\eq{\fun{Form}}\psi[t_1/v]$ and $s_2^{-1}\colon\chi_2\eq{\fun{Form}}\psi[t_2/v]$ yields a path
+    Applying Lemma~\ref{lem:constructor-congruence}~d) to $s_1^{-1}\colon\chi_1\eq{\fun{Form}}\psi[t_1/v]$ and $s_2^{-1}\colon\chi_2\eq{\fun{Form}}\psi[t_2/v]$ yields a path
     \[
         p_2\colon(\chi_1\imp\chi_2)\eq{\fun{Form}}(\psi[t_1/v]\imp\psi[t_2/v]).
     \]
-    Applying Lemma~\ref{lem:constructor-congruence} again to $\fun{refl}_{t_1\doteq t_2}$ and $p_2$ gives a path
+    Applying Lemma~\ref{lem:constructor-congruence}~d) again to $\fun{refl}_{t_1\doteq t_2}$ and $p_2$ gives a path
     \[
         p\colon
         \varphi
@@ -3483,7 +3865,7 @@ Most axiom schemas of Peano Arithmetic can be recognized by direct pattern match
         \]
         yields an inhabitant of $E_{\fun{Ind}}$.
 
-        For the backward map, given $r\colon E_{\fun{Ind}}$, Lemma~\ref{lem:constructor-congruence} applied to $r$ and $\fun{refl}_{\forall v\,\psi}$ yields a path
+        For the backward map, given $r\colon E_{\fun{Ind}}$, Lemma~\ref{lem:constructor-congruence}~d) applied to $r$ and $\fun{refl}_{\forall v\,\psi}$ yields a path
         \[
             p\colon
             \varphi
@@ -3552,13 +3934,13 @@ Most axiom schemas of Peano Arithmetic can be recognized by direct pattern match
         \]
         Concatenating $p_1$ with $q_2^{-1}\colon\alpha'\eq{\fun{Form}}\gamma$ produces a path $\alpha\eq{\fun{Form}}\gamma$.
 
-        For the backward map $(\alpha\eq{\fun{Form}}\gamma)\to\fun{Ax}_{\fun{L1}}(\varphi)$, given $r\colon\alpha\eq{\fun{Form}}\gamma$, applying Lemma~\ref{lem:constructor-congruence} to $\fun{refl}_\beta$ and $r^{-1}\colon\gamma\eq{\fun{Form}}\alpha$ yields a path
+        For the backward map $(\alpha\eq{\fun{Form}}\gamma)\to\fun{Ax}_{\fun{L1}}(\varphi)$, given $r\colon\alpha\eq{\fun{Form}}\gamma$, applying Lemma~\ref{lem:constructor-congruence}~d) to $\fun{refl}_\beta$ and $r^{-1}\colon\gamma\eq{\fun{Form}}\alpha$ yields a path
         \[
             q\colon(\beta\imp\gamma)
             \eq{\fun{Form}}
             (\beta\imp\alpha).
         \]
-        Applying Lemma~\ref{lem:constructor-congruence} again to $\fun{refl}_\alpha$ and $q$ yields a path
+        Applying Lemma~\ref{lem:constructor-congruence}~d) again to $\fun{refl}_\alpha$ and $q$ yields a path
         \[
             p\colon
             \varphi
@@ -3707,11 +4089,13 @@ Most axiom schemas of Peano Arithmetic can be recognized by direct pattern match
             \eq{\fun{Form}}
             \forall v\,\beta.
         \]
-        Applying Lemma~\ref{lem:constructor-congruence} to $s_\alpha^{-1}\colon\alpha'\eq{\fun{Form}}\alpha$ and $u_1$ gives
+        Applying Lemma~\ref{lem:constructor-congruence}~d) to $s_\alpha^{-1}\colon\alpha'\eq{\fun{Form}}\alpha$ and $u_1$ gives
         \[
-            u_2\colon(\alpha'\imp\forall v'\,\beta')\eq{\fun{Form}}(\alpha\imp\forall v\,\beta),
+            u_2\colon(\alpha'\imp\forall v'\,\beta')
+            \eq{\fun{Form}}
+            (\alpha\imp\forall v\,\beta),
         \]
-        and applying Lemma~\ref{lem:constructor-congruence} once more to $\fun{refl}_{\forall v\,(\alpha\imp\beta)}$ and $u_2$ yields a path
+        and applying Lemma~\ref{lem:constructor-congruence}~d) once more to $\fun{refl}_{\forall v\,(\alpha\imp\beta)}$ and $u_2$ yields a path
         \[
             p\colon
             \varphi

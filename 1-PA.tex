@@ -212,6 +212,21 @@ Structural recursion is the specialization of induction when the motive is a con
         \item $(t_1+u)\eq{\fun{Term}}(t_2+u)$ and\/ $(u+t_1)\eq{\fun{Term}}(u+t_2)$
         
         \item $(t_1\doteq u)\eq{\fun{Form}}(t_2\doteq u)$ and\/ $(u\doteq t_1)\eq{\fun{Form}}(u\doteq t_2)$
+
+        \item For any formulas\/ $\alpha_1,\alpha_2,\beta_1,\beta_2\colon\fun{Form}$, there is a function
+        \[
+            \fun{cong}_{\imp}
+            \colon
+            (\alpha_1\eq{\fun{Form}}\alpha_2)
+            \to
+            (\beta_1\eq{\fun{Form}}\beta_2)
+            \to
+            \bigl(
+                (\alpha_1\imp\beta_1)
+                \eq{\fun{Form}}
+                (\alpha_2\imp\beta_2)
+            \bigr).
+        \]
     \end{enumerate}
     Analogous congruence properties hold for all other constructors in\/ $\fun{Term}$ and\/ $\fun{Form}$.
 \end{lem}
@@ -224,7 +239,87 @@ Structural recursion is the specialization of induction when the motive is a con
     \end{align*}
     Given $p\colon t_1\eq{\fun{Term}}t_2$, we obtain $\fun{ap}_{f_u}(p)\colon(t_1\doteq u)\eq{\fun{Form}}(t_2\doteq u)$.
     
-    The proofs for all other cases proceed similarly. For binary constructors like sum or multiplication, apply $\fun{binap}$ to the binary constructor function.
+    The proofs for all other cases proceed similarly.
+    
+    For binary constructors like sum or multiplication, apply $\fun{binap}$ to the binary constructor function.
+
+    In the case of part d) suppose we have paths
+    \[
+        p\colon\alpha_1\eq{\fun{Form}}\alpha_2
+        \quad\text{and}\quad
+        q\colon\beta_1\eq{\fun{Form}}\beta_2.
+    \]
+    Holding $\beta_1$ fixed and applying $\fun{ap}$ to $\lambda\alpha.\,(\alpha\imp\beta_1)$ along $p$ yields
+    \[
+        r_1
+        \defeq
+        \fun{ap}_{\lambda\alpha.\,(\alpha\imp\beta_1)}(p)
+        \colon
+        (\alpha_1\imp\beta_1)\eq{\fun{Form}}(\alpha_2\imp\beta_1).
+    \]
+    Holding $\alpha_2$ fixed and applying $\fun{ap}$ to $\lambda\beta.\,(\alpha_2\imp\beta)$ along $q$ yields
+    \[
+        r_2
+        \defeq
+        \fun{ap}_{\lambda\beta.\,(\alpha_2\imp\beta)}(q)
+        \colon
+        (\alpha_2\imp\beta_1)\eq{\fun{Form}}(\alpha_2\imp\beta_2).
+    \]
+    Concatenating $r_1$ and $r_2$ produces the path
+    \[
+        \fun{cong}_{\imp}(p,q)
+        \colon
+        (\alpha_1\imp\beta_1)\eq{\fun{Form}}(\alpha_2\imp\beta_2).
+    \]
+\end{proof}
+
+\begin{prop}\label{prop:derived-congruence}
+    For any formulas\/ $\alpha_1,\alpha_2,\beta_1,\beta_2\colon\fun{Form}$, any variable\/ $z\colon\fun{Var}$, and any paths\/ $p\colon\alpha_1\eq{\fun{Form}}\alpha_2$ and\/ $q\colon\beta_1\eq{\fun{Form}}\beta_2$, the following paths exist:
+    \begin{enumerate}[a),font=\upshape]
+        \item $(\alpha_1\land\beta_1)\eq{\fun{Form}}(\alpha_2\land\beta_2)$,
+        \item $(\alpha_1\lor\beta_1)\eq{\fun{Form}}(\alpha_2\lor\beta_2)$,
+        \item $(\alpha_1\Leftrightarrow\beta_1)\eq{\fun{Form}}(\alpha_2\Leftrightarrow\beta_2)$,
+        \item $\exists z\,\alpha_1\eq{\fun{Form}}\exists z\,\alpha_2$.
+    \end{enumerate}
+\end{prop}
+
+\begin{proof}\ 
+    \begin{enumerate}[a)]
+        \item Applying Lemma~\ref{lem:constructor-congruence} for $\neg$ to $q$ yields $q_1\colon\neg\beta_1\eq{\fun{Form}}\neg\beta_2$; applying Lemma~\ref{lem:constructor-congruence}~d) to $p$ and $q_1$ yields $q_2\colon(\alpha_1\imp\neg\beta_1)\eq{\fun{Form}}(\alpha_2\imp\neg\beta_2)$; and applying Lemma~\ref{lem:constructor-congruence} for $\neg$ to $q_2$ yields
+        \[
+            (\alpha_1\land\beta_1)
+            \equiv
+            \neg(\alpha_1\imp\neg\beta_1)
+            \eq{\fun{Form}}
+            \neg(\alpha_2\imp\neg\beta_2)
+            \equiv
+            (\alpha_2\land\beta_2).
+        \]
+
+        \item Applying Lemma~\ref{lem:constructor-congruence} for $\neg$ to $p$ yields $p_1\colon\neg\alpha_1\eq{\fun{Form}}\neg\alpha_2$, and applying Lemma~\ref{lem:constructor-congruence}~d) to $p_1$ and $q$ yields
+        \[
+            (\alpha_1\lor\beta_1)
+            \equiv
+            (\neg\alpha_1\imp\beta_1)
+            \eq{\fun{Form}}
+            (\neg\alpha_2\imp\beta_2)
+            \equiv
+            (\alpha_2\lor\beta_2).
+        \]
+
+        \item Applying Lemma~\ref{lem:constructor-congruence}~d) yields $r_1\colon(\alpha_1\imp\beta_1)\eq{\fun{Form}}(\alpha_2\imp\beta_2)$ (from $p$ and $q$) and $r_2\colon(\beta_1\imp\alpha_1)\eq{\fun{Form}}(\beta_2\imp\alpha_2)$ (from $q$ and $p$). Applying part~a) to $r_1$ and $r_2$ gives $(\alpha_1\Leftrightarrow\beta_1)\eq{\fun{Form}}(\alpha_2\Leftrightarrow\beta_2)$.
+
+        \item Applying Lemma~\ref{lem:constructor-congruence} successively for $\neg$, $\forall z$, and $\neg$ to $p$ yields
+        \[
+            \exists z\,\alpha_1
+            \equiv
+            \neg\forall z\,\neg\alpha_1
+            \eq{\fun{Form}}
+            \neg\forall z\,\neg\alpha_2
+            \equiv
+            \exists z\,\alpha_2.\qedhere
+        \]
+    \end{enumerate}
 \end{proof}
 
 \begin{thm}\label{thm:syntax-are-sets}
@@ -390,6 +485,78 @@ We begin with a set-theoretic approach to build intuition.
     Both claims now follow by structural induction on terms and formulas. Since $\fun{Var}$ is a set with decidable equality, $x\eq{\fun{Var}}y$ is a decidable mere proposition, establishing the base case $\fun{var}(y)$. The constant $0$ evaluates to $\fun0$, which is a decidable mere proposition. The successor case follows immediately from the induction hypothesis, and addition and multiplication evaluate to propositionally truncated coproducts of decidable types, which are decidable mere propositions.
     
     For formulas, $\tau_1\doteq\tau_2$ and $\varphi\imp\psi$ evaluate to propositionally truncated coproducts of decidable types, $\neg\varphi$ reduces directly to the induction hypothesis, and $\forall y\,\psi$ evaluates to the cartesian product of the decidable mere propositions $\fun{FV}(\psi)(x)\times\neg(x\eq{\fun{Var}}y)$.
+\end{proof}
+
+\begin{lem}\label{lem:closed-add-mult}
+    For any terms\/ $t_1,t_2\colon\fun{Term}$, if\/ $t_1$ and\/ $t_2$ are closed, then so are\/ $t_1+t_2$ and\/ $t_1\cdot t_2$. Formally, the following type is inhabited:
+    \[
+        \prod_{t_1,t_2\colon\fun{Term}}
+        \fun{isClosed}(t_1)
+        \to
+        \fun{isClosed}(t_2)
+        \to
+        \fun{isClosed}(t_1+t_2)
+        \times
+        \fun{isClosed}(t_1\cdot t_2).
+    \]
+\end{lem}
+
+\begin{proof}
+    Fix $t_1,t_2\colon\fun{Term}$ together with witnesses
+    \[
+        h_1\colon\fun{isClosed}(t_1)
+        \quad\text{and}\quad
+        h_2\colon\fun{isClosed}(t_2).
+    \]
+    By Definition~\ref{defn:FV}, for every $y\colon\fun{Var}$ we have
+    \[
+        \fun{FV}(t_1+t_2)(y)
+        \equiv
+        \lVert\fun{FV}(t_1)(y)+\fun{FV}(t_2)(y)\rVert
+        \equiv
+        \fun{FV}(t_1\cdot t_2)(y),
+    \]
+    and hence
+    \[
+        \fun{isClosed}(t_1+t_2)
+        \equiv
+        \fun{isClosed}(t_1\cdot t_2)
+        \equiv
+        \prod_{y\colon\fun{Var}}
+            \lVert\fun{FV}(t_1)(y)+\fun{FV}(t_2)(y)\rVert
+            \to
+            \fun0.
+    \]
+    Fix an arbitrary variable $y\colon\fun{Var}$, and set $A\defeq\fun{FV}(t_1)(y)$ and $B\defeq\fun{FV}(t_2)(y)$. Unfolding $\fun{isClosed}$, the hypotheses supply maps
+    \[
+        h_1(y)\colon A\to\fun0
+        \quad\text{and}\quad
+        h_2(y)\colon B\to\fun0.
+    \]
+    By coproduct recursion, define
+    \[
+        g_y
+        \defeq
+        \fun{rec}_{A+B}\bigl(\fun0,h_1(y),h_2(y)\bigr)
+        \colon
+        A+B\to\fun0.
+    \]
+    Because $\fun0$ is a mere proposition, the recursion principle of propositional truncation factors $g_y$ through a map
+    \[
+        \tilde g_y\colon\lVert A+B\rVert\to\fun0.
+    \]
+    Abstracting over $y$ yields a dependent function
+    \[
+        h\defeq\lambda y.\,\tilde g_y
+        \colon
+        \prod_{y\colon\fun{Var}}
+            \lVert\fun{FV}(t_1)(y)+\fun{FV}(t_2)(y)\rVert
+            \to
+            \fun0,
+    \]
+    which inhabits both $\fun{isClosed}(t_1+t_2)$ and $\fun{isClosed}(t_1\cdot t_2)$. Therefore, the pair $(h,h)$ inhabits $\fun{isClosed}(t_1+t_2)\times\fun{isClosed}(t_1\cdot t_2)$.
+    %
+    
 \end{proof}
 
 \begin{defn}[Variable Occurrence and Fresh Variables]\label{defn:fresh}
@@ -1075,6 +1242,48 @@ We begin with a set-theoretic approach to build intuition.
     Conversely, the term $s(z)$ is free for $x$ in $\varphi$. The substitution evaluates to $\forall y\,\neg(s(z) \doteq y)$, which preserves the freedom of~$z$.
 \end{rem}
 
+\begin{defn}[Atomic Formulas]
+    \label{defn:atomic-formulas}
+    A formula $\varphi\colon\fun{Form}$ is \textsl{atomic} when it has the form $t_1\doteq t_2$ for some terms $t_1,t_2\colon\fun{Term}$.
+
+    Formally, this corresponds to the predicate $\fun{isAtomic}\colon\fun{Form}\to\univ$ defined by structural recursion on $\fun{Form}$:
+    \begin{align*}
+        \fun{isAtomic}(t_1\doteq t_2)
+            &\defeq\fun1,
+            &\fun{isAtomic}(\neg\alpha)
+            &\defeq\fun0,\\
+        \fun{isAtomic}(\alpha\imp\beta)
+            &\defeq\fun0,
+            &\fun{isAtomic}(\forall x\,\alpha)
+            &\defeq\fun0.
+    \end{align*}
+    Equivalently, $\varphi$ is atomic when the type 
+    \[
+        \sum_{t_1,t_2\colon\fun{Term}}
+            \varphi\eq{\fun{Form}}(t_1\doteq t_2)
+    \]
+    is inhabited.
+\end{defn}
+
+\begin{rem}\label{rem:atomic-formulas}
+    Two syntactic properties make atomic formulas especially convenient in formal derivations:
+    \begin{enumerate}[a)]
+        \item By Definition~\ref{defn:substitution}, single substitution distributes definitionally over~$\doteq$, yielding
+        \[
+            (t_1\doteq t_2)[t/x]
+            \equiv
+            \bigl(t_1[t/x]\doteq t_2[t/x]\bigr)
+        \]
+        for every $t\colon\fun{Term}$ and $x\colon\fun{Var}$. Thus, substituting into an atomic formula always produces an atomic formula.
+
+        \item By the base case of Definition~\ref{defn:free-for-in},
+        \[
+            \fun{isFreeFor}(t,x,t_1\doteq t_2)\equiv\fun1
+        \]
+        for every $t\colon\fun{Term}$ and $x\colon\fun{Var}$. Hence every term is definitionally free for every variable in any atomic formula.
+    \end{enumerate}
+\end{rem}
+
 \begin{lem}[Substitution Preserves Equality]\label{lem:subst-equality}
     Let\/ $x,y\colon\fun{Var}$, $t,u\colon\fun{Term}$, and\/ $\varphi,\psi\colon\fun{Form}$. The substitution operation preserves propositional equality across all its arguments:
     \begin{enumerate}[a),font=\upshape]
@@ -1303,7 +1512,7 @@ We begin with a set-theoretic approach to build intuition.
                 \equiv\psi_1[x/x]\imp\psi_2[x/x]
                 \eq{\fun{Form}}\psi_1\imp\psi_2,
         \]
-        by the induction hypotheses and Lemma~\ref{lem:constructor-congruence}.
+        by the induction hypotheses and Lemma~\ref{lem:constructor-congruence}~d).
         
         The case $\varphi\equiv\neg\psi$ is analogous.
         
@@ -1319,7 +1528,7 @@ We begin with a set-theoretic approach to build intuition.
         \begin{itemize}
         \item If $\varphi\equiv\tau_1\doteq\tau_2$, then $\neg\fun{FV}(\tau_1\doteq\tau_2)(x)$ implies both $\neg\fun{FV}(\tau_1)(x)$ and $\neg\fun{FV}(\tau_2)(x)$, so the conclusion follows from Lemma~\ref{lem:term-substitution}~b) and Lemma~\ref{lem:constructor-congruence}.
         
-        \item If $\varphi\equiv\neg\psi$, the result follows directly from the induction hypothesis and Lemma~\ref{lem:constructor-congruence}. If $\varphi\equiv\psi_1\imp\psi_2$, then $\neg\fun{FV}(\psi_1\imp\psi_2)(x)$ implies both $\neg\fun{FV}(\psi_1)(x)$ and $\neg\fun{FV}(\psi_2)(x)$, and the result follows from the induction hypotheses and Lemma~\ref{lem:constructor-congruence}.
+        \item If $\varphi\equiv\neg\psi$, the result follows directly from the induction hypothesis and Lemma~\ref{lem:constructor-congruence}. If $\varphi\equiv\psi_1\imp\psi_2$, then $\neg\fun{FV}(\psi_1\imp\psi_2)(x)$ implies both $\neg\fun{FV}(\psi_1)(x)$ and $\neg\fun{FV}(\psi_2)(x)$, and the result follows from the induction hypotheses and Lemma~\ref{lem:constructor-congruence}~d).
         
         \item If $\varphi\equiv\forall z\,\psi$, we split on $\fun d_{\fun{FV}}^{\fun{Form}}(\forall z\,\psi,x)$. The left branch contradicts the hypothesis $\neg\fun{FV}(\forall z\,\psi)(x)$; in the right branch, Definition~\ref{defn:substitution} reduces $(\forall z\,\psi)[t/x]$ definitionally to $\forall z\,\psi$, which is witnessed by $\fun{refl}$.
         \end{itemize}
@@ -1359,7 +1568,7 @@ We begin with a set-theoretic approach to build intuition.
                 &\equiv
                     (\psi_1\imp\psi_2)[u/y][t[u/y]/x],
         \end{align*}
-        where the equality on $\fun{Form}$ follows from the induction hypotheses and Lemma~\ref{lem:constructor-congruence}.
+        where the equality on $\fun{Form}$ follows from the induction hypotheses and Lemma~\ref{lem:constructor-congruence}~d).
         
         \item The case $\varphi\equiv\neg\psi$ is analogous.
 
@@ -1435,6 +1644,169 @@ We begin with a set-theoretic approach to build intuition.
                     &&\text{; c)}.
         \end{align*}
         \end{enumerate}
+        \end{itemize}
+    \end{enumerate}
+\end{proof}
+
+\begin{lem}[Iterated Substitution]\label{lem:iterated-subst}
+    Let\/ $k\colon\N$, let\/ $x_1,\dots,x_k\colon\fun{Var}$ be pairwise distinct variables, and let\/ $t_1,\dots,t_k\colon\fun{Term}$ be terms such that\/ $\neg\fun{FV}(t_i)(x_j)$ holds for all\/ $1\le i<j\le k$ (in particular, this holds whenever\/ $t_1,\dots,t_k$ are closed). For any term\/ $\tau\colon\fun{Term}$ and formula\/ $\varphi\colon\fun{Form}$, abbreviate the iterated substitutions by
+    \[
+        \tau[\vec{t}/\vec{x}]
+            \defeq\tau[t_1/x_1]\cdots[t_k/x_k]
+        \quad\text{and}\quad
+        \varphi[\vec{t}/\vec{x}]
+            \defeq\varphi[t_1/x_1]\cdots[t_k/x_k].
+    \]
+    \needspace{2\baselineskip}
+    Then:
+    \begin{enumerate}[a),font=\upshape]
+        \item For every\/ $1\le j\le k$ and every term\/ $u\colon\fun{Term}$ satisfying\/ $\neg\fun{FV}(u)(x_j)$ for all\/ $1\le j\le k$ (in particular, every variable\/ $y\colon\fun{Var}$ distinct from\/ $x_1,\dots,x_k$ and every closed term\/ $u$),
+        \[
+            x_j[\vec{t}/\vec{x}]\eq{\fun{Term}}t_j
+            \quad\text{and}\quad
+            u[\vec{t}/\vec{x}]\eq{\fun{Term}}u.
+        \]
+
+        \item Iterated substitution distributes over all term constructors\/ $s$, $+$, ${}\cdot{}$ and propositional connectives\/ $\doteq$, $\neg$, $\imp$, $\land$, $\lor$, $\Leftrightarrow$; for instance,
+        \begin{align*}
+            (\tau_1+\tau_2)[\vec{t}/\vec{x}]
+                &\eq{\fun{Term}}
+                    \tau_1[\vec{t}/\vec{x}]
+                    +
+                    \tau_2[\vec{t}/\vec{x}],\\
+            (\varphi\imp\psi)[\vec{t}/\vec{x}]
+                &\eq{\fun{Form}}
+                    \varphi[\vec{t}/\vec{x}]
+                    \imp
+                    \psi[\vec{t}/\vec{x}].
+        \end{align*}
+
+        \item For every variable\/ $z\colon\fun{Var}$ distinct from\/ $x_1,\dots,x_k$ satisfying\/ $\neg\fun{FV}(t_j)(z)$ for all\/ $1\le j\le k$ (automatic when\/ $t_1,\dots,t_k$ are closed) and every formula\/ $\varphi\colon\fun{Form}$,
+        \begin{align*}
+            (\forall z\,\varphi)[\vec{t}/\vec{x}]
+                &\eq{\fun{Form}}
+                    \forall z\,(\varphi[\vec{t}/\vec{x}]),\\
+            (\exists z\,\varphi)[\vec{t}/\vec{x}]
+                &\eq{\fun{Form}}
+                    \exists z\,(\varphi[\vec{t}/\vec{x}]).
+        \end{align*}
+    \end{enumerate}
+\end{lem}
+
+\begin{proof}
+    All three parts are proved by induction on $k\colon\N$.
+
+    For $k\equiv 0$, every claim holds by reflexivity (vacuously for $1\le j\le 0$), since no substitution takes place.
+
+    For the inductive step $k\equiv 1+h$, write $\vec x_{|h}\defeq(x_1,\dots,x_h)$ and $\vec t_{|h}\defeq(t_1,\dots,t_h)$, so that
+    \begin{equation}\label{eq:subst2}\tag{$\dag$}
+        (\dummy)[\vec{t}/\vec{x}]
+        \equiv
+        (\dummy)[\vec t_{|h}/\vec x_{|h}][t_k/x_k].
+    \end{equation}
+    Note that the prefix $\vec x_{|h},\vec t_{|h}$ automatically satisfies the hypotheses of the lemma at $h$.
+    \begin{enumerate}[a)]
+        \item First observe that for any variable $v\colon\fun{Var}$ and term $t\colon\fun{Term}$, splitting on $\fun d_{\fun{Var}}(v,v)$ in Definition~\ref{defn:ht-ren}~ii) rules out the right branch via $\fun{refl}_v$ and yields $v[t/v]\eq{\fun{Term}}t$.
+
+        \begin{itemize}
+            \item For any term $u\colon\fun{Term}$ satisfying $\neg\fun{FV}(u)(x_i)$ for all $1\le i\le k$, this condition holds in particular for all $1\le i\le h$, so the induction hypothesis gives
+            \[
+                u[\vec t_{|h}/\vec x_{|h}]\eq{\fun{Term}}u.
+            \]
+            Equation~\eqref{eq:subst2} and Lemma~\ref{lem:subst-equality}~a) for terms yield $u[\vec{t}/\vec{x}]\eq{\fun{Term}}u[t_k/x_k]$, and $\neg\fun{FV}(u)(x_k)$ together with Lemma~\ref{lem:term-substitution}~b) yields
+            \[
+                u[\vec{t}/\vec{x}]
+                \eq{\fun{Term}}
+                u[t_k/x_k]
+                \eq{\fun{Term}}
+                u.
+            \]
+
+            \item For $1\le j\le h$, the induction hypothesis gives
+            \[
+                x_j[\vec t_{|h}/\vec x_{|h}]
+                \eq{\fun{Term}}
+                t_j.
+            \]
+            Equation~\eqref{eq:subst2} and Lemma~\ref{lem:subst-equality}~a) give $x_j[\vec{t}/\vec{x}]\eq{\fun{Term}}t_j[t_k/x_k]$. Since $j\le h<k$, we have $\neg\fun{FV}(t_j)(x_k)$ by hypothesis, and Lemma~\ref{lem:term-substitution}~b) yields
+            \[
+                x_j[\vec{t}/\vec{x}]
+                \eq{\fun{Term}}
+                t_j[t_k/x_k]
+                \eq{\fun{Term}}
+                t_j.
+            \]
+
+            \item For $j\eq\N k$, since $x_k$ is distinct from $x_1,\dots,x_h$, we have $\neg\fun{FV}(x_k)(x_i)\equiv\neg(x_i\eq{\fun{Var}}x_k)$ for all $1\le i\le h$. Applying the induction hypothesis from the first case to $u\defeq x_k$ gives $x_k[\vec t_{|h}/\vec x_{|h}]\eq{\fun{Term}}x_k$. Applying~\eqref{eq:subst2}, Lemma~\ref{lem:subst-equality}~a), and the opening observation gives
+            \[
+                x_k[\vec{t}/\vec{x}]
+                \eq{\fun{Term}}
+                x_k[t_k/x_k]
+                \eq{\fun{Term}}
+                t_k.
+            \]
+        \end{itemize}
+
+        \item For each non-binding constructor, single substitution $[t_k/x_k]$ distributes definitionally by Definitions~\ref{defn:ht-ren}~ii) and~\ref{defn:substitution}. Because the derived connectives $\land$, $\lor$, and $\Leftrightarrow$ are defined solely from $\neg$ and $\imp$, single substitution distributes definitionally over them as well. For example, for implication, equation~\eqref{eq:subst2}, the induction hypothesis, and Lemma~\ref{lem:subst-equality}~a) yield
+        \[
+            (\varphi\imp\psi)[\vec{t}/\vec{x}]
+            \eq{\fun{Form}}\bigl(
+                \varphi[\vec t_{|h}/\vec x_{|h}]
+                \imp
+                \psi[\vec t_{|h}/\vec x_{|h}]
+            \bigr)[t_k/x_k]
+            \equiv
+                \varphi[\vec{t}/\vec{x}]
+                \imp
+                \psi[\vec{t}/\vec{x}].
+        \]
+        The remaining term constructors $s$, $+$, ${}\cdot{}\,$, the primitive connectives $\doteq$, $\neg$, and the derived connectives $\land$, $\lor$, $\Leftrightarrow$ all proceed identically.
+
+        \item Let $z\colon\fun{Var}$ be distinct from $x_1,\dots,x_k$ and satisfy $\neg\fun{FV}(t_i)(z)$ for all $1\le i\le k$. In particular, this holds for all $1\le i\le h$ (so the induction hypothesis applies) and for $i\equiv k$, giving $\neg\fun{FV}(t_k)(z)$.
+        \begin{itemize}
+            \item For $\forall z\,\varphi$, \eqref{eq:subst2}, the induction hypothesis, and Lemma~\ref{lem:subst-equality}~a), followed by Proposition~\ref{prop:substitution-properties}~c) (with $\neg(x_k\eq{\fun{Var}}z)$ and $\neg\fun{FV}(t_k)(z)$), yield
+            \begin{align*}
+                (\forall z\,\varphi)[\vec{t}/\vec{x}]
+                    &\eq{\fun{Form}}
+                        (
+                            \forall z\,(
+                                \varphi[
+                                    \vec t_{|h}/\vec x_{|h}
+                                ]
+                            )
+                        )[t_k/x_k]\\
+                    &\eq{\fun{Form}}
+                        \forall z\,(
+                            \varphi[
+                                \vec t_{|h}/\vec x_{|h}
+                            ][t_k/x_k]
+                        )\\
+                    &\equiv
+                        \forall z\,(\varphi[\vec{t}/\vec{x}]).
+            \end{align*}
+
+            \item For $\exists z\,\varphi\equiv\neg\forall z\,\neg\varphi$, applying part~b) for $\neg$, the universal case above for $\neg\varphi$, and part~b) once more for $\neg\varphi$ (lifting the inner paths via Lemma~\ref{lem:constructor-congruence}) yields
+            \begin{align*}
+                (\neg\forall z\,\neg\varphi)[\vec{t}/\vec{x}]
+                    &\eq{\fun{Form}}
+                        \neg(
+                            (
+                                \forall z\,\neg\varphi
+                            )[\vec{t}/\vec{x}]
+                        )\\
+                    &\eq{\fun{Form}}
+                        \neg\forall z\,(
+                            (\neg\varphi)[\vec{t}/\vec{x}]
+                        )\\
+                    &\eq{\fun{Form}}
+                        \neg\forall z\,\neg(
+                            \varphi[\vec{t}/\vec{x}]
+                        )\\
+                    &\equiv
+                        \exists z\,(
+                            \varphi[\vec{t}/\vec{x}]
+                        ).
+            \end{align*}
         \end{itemize}
     \end{enumerate}
 \end{proof}

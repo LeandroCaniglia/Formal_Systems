@@ -98,68 +98,100 @@ To internalize metatheoretic statements into the formal system of Peano Arithmet
     \label{lem:numeral-addition}
     For any natural numbers\/ $n,m\colon\N$, the following type is inhabited:
     \[
-        \fun{Der}(\num n+\num m\doteq \num{n+m}).
+        \fun{Der}(\num{n}+\num{m}\doteq\num{n+m}).
     \]
 \end{lem}
 
 \begin{proof}
-    We proceed by induction on $n\colon\N$.
+    Fix $m\colon\N$ and proceed by induction on $n\colon\N$.
 
-    \textsc{Base case} $n\equiv 0$. Since $0+m\equiv m$ and $\num 0\equiv 0$, the goal reduces to inhabiting:
+    \textsc{Base case} $n\equiv 0$. Since $\num{0}\equiv 0$ and $0+m\equiv m$, the goal reduces to inhabiting $\fun{Der}(0+\num{m}\doteq\num{m})$. Because $0+x\doteq x$ is atomic, $\num{m}$ is free for $x$ in $0+x\doteq x$ , by Remark~\ref{rem:atomic-formulas}~b), so Lemma~\ref{lem:universal-instantiation}~a) applied to $\fun{ax}_{\fun{PA3}}\colon\fun{Der}\bigl(\forall x\,(0+x\doteq x)\bigr)$ yields
     \[
-        \fun{Der}(0+\num m\doteq\num m).
+        d_0
+        \defeq
+        \fun{inst}_1(\fun{ax}_{\fun{PA3}},\num{m})
+        \colon
+        \fun{Der}\bigl((0+x\doteq x)[\num{m}/x]\bigr).
     \]
-    Because $\num{m}$ is closed (Proposition~\ref{prop:num-gives-closed-terms}), it is free for $x$ in $0+x\doteq x$. Applying Lemma~\ref{lem:universal-instantiation} to $\fun{ax}_{\fun{PA3}}\colon\fun{Der}(\forall x\,(0+x\doteq x))$, we obtain:
+    Since $\num{m}$ is closed (Proposition~\ref{prop:num-gives-closed-terms}), Lemma~\ref{lem:iterated-subst}~a) (at $k\equiv 1$) supplies a path $p\colon x[\num{m}/x]\eq{\fun{Term}}\num{m}$. Applying $\fun{ap}$ to $\lambda\tau.\,(0+\tau\doteq\tau)$ along $p$ gives
     \[
-        \fun{inst}_1(\fun{ax}_{\fun{PA3}},\num{m})\colon
-        \fun{Der}(0+\num m\doteq\num m).
+        q_0\colon
+        (0+x\doteq x)[\num{m}/x]
+        \equiv
+        \bigl(0+x[\num{m}/x]\doteq x[\num{m}/x]\bigr)
+        \eq{\fun{Form}}
+        (0+\num{m}\doteq\num{m}),
     \]
+    and $\fun{transport}^{\fun{Der}}(q_0,d_0)$ inhabits $\fun{Der}(0+\num{m}\doteq\num{m})$.
 
-    \textsc{Inductive step} $n\equiv\fun{succ}(n')$. By the inductive hypothesis, we have
+    \textsc{Inductive step} $n\equiv\fun{succ}(h)$. Assume the inductive hypothesis
     \[
-        d_{\fun{IH}}\colon\fun{Der}(\num{n'}+\num m\doteq\num{n'+m}).
+        d_{\fun{IH}}\colon\fun{Der}(\num{h}+\num{m}\doteq\num{h+m}).
     \]
-    We must inhabit the type $\fun{Der}(\num{\fun{succ}(n')}+\num m\doteq\num{\fun{succ}(n')+m})$. Taking into account that
+    Because $\num{\fun{succ}(h)}\equiv s(\num{h})$ and $\num{\fun{succ}(h)+m}\equiv\num{\fun{succ}(h+m)}\equiv s(\num{h+m})$, the goal reduces to inhabiting
     \[
-        \num{\fun{succ}(k)}\equiv s(\num{k})
+        \fun{Der}\bigl(s(\num{h})+\num{m}\doteq s(\num{h+m})\bigr).
+    \]
+    Write $\psi\defeq s(x)+y\doteq s(x+y)$, where the variables $x,y\colon\fun{Var}$ occurring in $\fun{ax}_{\fun{PA4}}\colon\fun{Der}(\forall x\,\forall y\,\psi)$ are distinct. We verify the two admissibility conditions of Lemma~\ref{lem:universal-instantiation}~b):
+    \begin{itemize}
+        \item Because $\num{h}$ is closed (Proposition~\ref{prop:num-gives-closed-terms}), $\neg\fun{FV}(\num{h})(y)$ holds; because $\psi$ is atomic, $\fun{isFreeFor}(\num{h},x,\psi)$ holds definitionally (Remark~\ref{rem:atomic-formulas}~b)). Together with $\neg(x\eq{\fun{Var}}y)$, Lemma~\ref{lem:isFreeFor-forall}~b) yields $\fun{isFreeFor}(\num{h},x,\forall y\,\psi)$.
+
+        \item By Remark~\ref{rem:atomic-formulas}~a), $\psi[\num{h}/x]$ remains atomic, so $\fun{isFreeFor}(\num{m},y,\psi[\num{h}/x])$ holds by Remark~\ref{rem:atomic-formulas}~b).
+    \end{itemize}
+    Thus, Lemma~\ref{lem:universal-instantiation}~b) produces
+    \[
+        d_0
+        \defeq
+        \fun{inst}_2(\fun{ax}_{\fun{PA4}},\num{h},\num{m})
+        \colon
+        \fun{Der}\bigl(\psi[\num{h}/x][\num{m}/y]\bigr).
+    \]
+    Define $f\colon\fun{Term}\times\fun{Term}\to\fun{Form}$ by $f(a,b)\defeq s(a)+b\doteq s(a+b)$. Since single substitution distributes definitionally over $\doteq$, $s$, and $+$ (Definitions~\ref{defn:ht-ren}~ii) and~\ref{defn:substitution}),
+    \[
+        \psi[\num{h}/x][\num{m}/y]
+        \equiv
+        f\bigl(x[\num{h}/x][\num{m}/y],\,y[\num{h}/x][\num{m}/y]\bigr).
+    \]
+    Because $\num{h}$ and $\num{m}$ are closed (Proposition~\ref{prop:num-gives-closed-terms}), Lemma~\ref{lem:iterated-subst}~a) (at $k\equiv 2$) yields paths
+    \[
+        p_x\colon x[\num{h}/x][\num{m}/y]\eq{\fun{Term}}\num{h}
         \quad\text{and}\quad
-        \fun{succ}(n')+m\equiv\fun{succ}(n'+m),
+        p_y\colon y[\num{h}/x][\num{m}/y]\eq{\fun{Term}}\num{m}.
     \]
-    the goal becomes:
+    Applying Lemma~\ref{lem:binap} produces
     \[
+        q\defeq\fun{binap}_f(p_x,p_y)
+        \colon
+        \psi[\num{h}/x][\num{m}/y]
+        \eq{\fun{Form}}
+        \bigl(s(\num{h})+\num{m}\doteq s(\num{h}+\num{m})\bigr),
+    \]
+    and transporting $d_0$ along $q$ gives 
+    \[
+        d_1\defeq\fun{transport}^{\fun{Der}}(q,d_0)\colon
+            \fun{Der}\bigl(
+                s(\num{h})+\num{m}
+                \doteq
+                s(\num{h}+\num{m})
+            \bigr).
+    \]
+    Finally, Lemma~\ref{lem:term-congruence}~a) supplies
+    \[
+    \fun{cong}_s(d_{\fun{IH}})\colon
         \fun{Der}\bigl(
-            s(\num{n'})+\num m\doteq s(\num{n'+m})
+            s(\num{h}+\num{m})
+            \doteq
+            s(\num{h+m})\bigr),
+    \]
+    and Lemma~\ref{lem:transitivity-equality} yields
+    \[
+        \fun{trans}\bigl(d_1,\fun{cong}_s(d_{\fun{IH}})\bigr)
+        \colon\fun{Der}\bigl(
+            s(\num{h})+\num{m}
+            \doteq
+            s(\num{h+m})
         \bigr).
     \]
-    Set $u\defeq\num{n'}+\num m$ and $v\defeq\num{n'+m}$, and choose a variable $z\colon\fun{Var}$ occurring in neither $u$ nor $v$. Applying $\fun{ax}_{\fun{Eq2}}$ to the atomic template $\varphi\defeq\bigl(s(u)\doteq s(z)\bigr)$ alongside $\fun{ax}_{\fun{PA4}}$ and Lemma~\ref{lem:transitivity-equality} yields:
-    \begin{align*}
-        d_1&\colon\fun{Der}\bigl(
-            s(\num{n'})+\num m\doteq s(u)
-        \bigr)
-                &&;\ \fun{inst}_2(\fun{ax}_{\fun{PA4}},\num{n'},\num m)\\
-        e_1&\colon\fun{Der}\bigl(
-            (u\doteq v)\imp\bigl((s(u)\doteq s(u))\imp(s(u)\doteq s(v))\bigr)
-        \bigr)
-                &&;\ \fun{ax}_{\fun{Eq2}}\\
-        e_2&\colon\fun{Der}\bigl(
-            (s(u)\doteq s(u))\imp\bigl((u\doteq v)\imp(s(u)\doteq s(v))\bigr)
-        \bigr)
-                &&;\ \fun{swap}(e_1)\\
-        r_1&\colon\fun{Der}(s(u)\doteq s(u))
-                &&;\ \fun{ax}_{\fun{Eq1}}\\
-        d_2&\colon\fun{Der}\bigl(
-            (u\doteq v)\imp(s(u)\doteq s(v))
-        \bigr)
-                &&;\ \fun{mp}(e_2,r_1)\\
-        d_3&\colon\fun{Der}\bigl(
-            s(u)\doteq s(v)
-        \bigr)
-                &&;\ \fun{mp}(d_2,d_{\fun{IH}})\\
-        d_4&\colon\fun{Der}\bigl(
-            s(\num{n'})+\num m\doteq s(\num{n'+m})
-        \bigr)
-                &&;\ \fun{trans}(d_1,d_3).
-    \end{align*}
 \end{proof}
 
 \begin{lem}[Numeral Multiplication]
@@ -197,22 +229,159 @@ To internalize metatheoretic statements into the formal system of Peano Arithmet
     \]
     By Lemma~\ref{lem:freshness}~a), $\neg(z\eq{\fun{Var}}x)$ and $\neg(z\eq{\fun{Var}}y)$, so $x$, $y$, and $z$ are pairwise distinct. Because $\neg(x\eq{\fun{Var}}y)$ is a mere proposition, we suppress the witness~$\zeta$ and write simply $\varphi_{<}(x,y)$.
 
-    Fixing $\dep{x,\dep{y,\zeta}}\colon\fun{DistVar}_2$ with $z\defeq\fun{fresh}\bigl(\max(x,y)\bigr)$, for any terms $t_1,t_2\colon\fun{Term}$ in which $z$ does not occur free we write $\varphi_{<}(t_1,t_2)$ as shorthand for 
+    Fixing $\dep{x,\dep{y,\zeta}}\colon\fun{DistVar}_2$ with $z\defeq\fun{fresh}\bigl(\max(x,y)\bigr)$, for any terms $t_1,t_2\colon\fun{Term}$ in which $z$ does not occur free we write $\varphi_{<}(t_1,t_2)$ as shorthand for
     \[
         \exists z\,(s(z)+t_1\doteq t_2).
     \]
-    Since numerals are closed by Proposition~\ref{prop:num-gives-closed-terms}, Proposition~\ref{prop:substitution-properties}~c), and Lemmas~\ref{lem:term-substitution}~b), \ref{lem:subst-equality}~a), and~\ref{lem:constructor-congruence} yield paths
+\end{defn}
+
+\begin{lem}\label{lem:inequality-subst}
+    Fix a pair of distinct variables\/ $\dep{x,\dep{y,\zeta}}\colon\fun{DistVar}_2$ and natural numbers\/ $n,m\colon\N$. Using the notation of\/ {\upshape Definition~\ref{defn:inequality}}, the following paths exist:
+    \begin{enumerate}[a),font=\upshape]
+        \item $\varphi_{<}(x,y)[\num{n}/x][\num{m}/y]\eq{\fun{Form}}\varphi_{<}(\num{n},\num{m})$,
+        \item $\varphi_{<}(x,\num{m})[\num{n}/x]\eq{\fun{Form}}\varphi_{<}(\num{n},\num{m})$.
+    \end{enumerate}
+\end{lem}
+
+\begin{proof}
+    Let $z\defeq\fun{fresh}\bigl(\max(x,y)\bigr)$ be the bound variable of $\varphi_{<}(x,y)$. By Definition~\ref{defn:inequality}, the variables $x$, $y$, and $z$ are pairwise distinct, and by Proposition~\ref{prop:num-gives-closed-terms}, the numerals $\num{n}$ and $\num{m}$ are closed terms. In particular, $z$ does not occur free in $x$, $\num{n}$, or $\num{m}$, so the shorthands $\varphi_{<}(x,\num{m})$ and $\varphi_{<}(\num{n},\num{m})$ are well-defined.
+
+    Observe first that for any terms $a,b,c\colon\fun{Term}$ equipped with paths
     \[
-        \varphi_{<}(x,y)[\num{n}/x][\num{m}/y]
-        \eq{\fun{Form}}
-        \varphi_{<}(\num{n},\num{m})
-        \quad\text{and}\quad
-        \varphi_{<}(x,\num{m})[\num{n}/x]
+        q_1\colon a\eq{\fun{Term}}z,\quad
+        q_2\colon b\eq{\fun{Term}}\num{n},\quad
+        q_3\colon c\eq{\fun{Term}}\num{m},
+    \]
+    we construct a path
+    \[
+        L(q_1,q_2,q_3)\colon
+        \exists z\,(s(a)+b\doteq c)
         \eq{\fun{Form}}
         \varphi_{<}(\num{n},\num{m})
     \]
-    for all $n,m\colon\N$.
-\end{defn}
+    in four steps:
+    \begin{enumerate}[1)]
+        \item Applying Lemma~\ref{lem:constructor-congruence}~a) to $q_1$ yields a path
+        \[
+            r_1\colon s(a)\eq{\fun{Term}}s(z).
+        \]
+
+        \item Applying Lemma~\ref{lem:constructor-congruence}~b) first to $r_1$ (with right operand $b$ fixed) and then to $q_2$ (with left operand $s(z)$ fixed), and concatenating the two paths, yields
+        \[
+            r_2\colon
+            s(a)+b
+            \eq{\fun{Term}}
+            s(z)+b
+            \eq{\fun{Term}}
+            s(z)+\num{n}.
+        \]
+
+        \item Applying Lemma~\ref{lem:constructor-congruence}~c) first to $r_2$ (with right side $c$ fixed) and then to $q_3$ (with left side $s(z)+\num{n}$ fixed), and concatenating the two paths, yields
+        \[
+            r_3\colon
+            (s(a)+b\doteq c)
+            \eq{\fun{Form}}
+            (s(z)+\num{n}\doteq c)
+            \eq{\fun{Form}}
+            (s(z)+\num{n}\doteq\num{m}).
+        \]
+
+        \item Lifting $r_3$ through $\exists z$ via Proposition~\ref{prop:derived-congruence}~d) produces
+        \[
+            L(q_1,q_2,q_3)\colon
+            \exists z\,(s(a)+b\doteq c)
+            \eq{\fun{Form}}
+            \varphi_{<}(\num{n},\num{m}).
+        \]
+    \end{enumerate}
+
+    We now establish both parts:
+    \begin{enumerate}[a)]
+        \item Set $\vec{x}\defeq(x,y)$ and $\vec{t}\defeq(\num{n},\num{m})$. Since $x$ and $y$ are distinct, $\num{n}$ and $\num{m}$ are closed, and $z$ is distinct from $x$ and $y$, Lemma~\ref{lem:iterated-subst}~c) (at $k\equiv 2$) yields a path
+        \[
+            p_1\colon
+            \varphi_{<}(x,y)[\vec{t}/\vec{x}]
+            \equiv
+            \bigl(\exists z\,(s(z)+x\doteq y)\bigr)[\vec{t}/\vec{x}]
+            \eq{\fun{Form}}
+            \exists z\,\bigl((s(z)+x\doteq y)[\vec{t}/\vec{x}]\bigr).
+        \]
+        By Definitions~\ref{defn:ht-ren}~ii) and~\ref{defn:substitution}, single substitution distributes definitionally over $\doteq$, $+$, and $s$, giving
+        \[
+            (s(z)+x\doteq y)[\vec{t}/\vec{x}]
+            \equiv
+            \bigl(
+                s(z[\vec{t}/\vec{x}])
+                +
+                x[\vec{t}/\vec{x}]
+                \doteq
+                y[\vec{t}/\vec{x}]
+            \bigr).
+        \]
+        Applying Lemma~\ref{lem:iterated-subst}~a) (at $k\equiv 2$) supplies the term paths
+        \[
+            q_z\colon z[\vec{t}/\vec{x}]\eq{\fun{Term}}z,\quad
+            q_x\colon x[\vec{t}/\vec{x}]\eq{\fun{Term}}\num{n},\quad
+            q_y\colon y[\vec{t}/\vec{x}]\eq{\fun{Term}}\num{m}.
+        \]
+        Setting $p_2\defeq L(q_z,q_x,q_y)$ gives a path
+        \[
+            \exists z\,\bigl(
+                (s(z)+x\doteq y)[\vec{t}/\vec{x}]
+            \bigr)
+            \eq{\fun{Form}}
+            \varphi_{<}(\num{n},\num{m}),
+        \]
+        and concatenating yields
+        \[
+            p_1\ct p_2\colon
+            \varphi_{<}(x,y)[\num{n}/x][\num{m}/y]
+            \eq{\fun{Form}}
+            \varphi_{<}(\num{n},\num{m}).
+        \]
+
+        \item Since $\num{n}$ is closed and $\neg(z\eq{\fun{Var}}x)$, Lemma~\ref{lem:iterated-subst}~c) (at $k\equiv 1$) yields a path
+        \[
+            p_1\colon
+            \varphi_{<}(x,\num{m})[\num{n}/x]
+            \eq{\fun{Form}}
+            \exists z\,\bigl((s(z)+x\doteq\num{m})[\num{n}/x]\bigr).
+        \]
+        As in part~a), Definitions~\ref{defn:ht-ren}~ii) and~\ref{defn:substitution} give the definitional equality
+        \[
+            (s(z)+x\doteq\num{m})[\num{n}/x]
+            \equiv
+            \bigl(
+                s(z[\num{n}/x])
+                +
+                x[\num{n}/x]
+                \doteq
+                \num{m}[\num{n}/x]
+            \bigr).
+        \]
+        Because $\num{m}$ is closed, Lemma~\ref{lem:iterated-subst}~a) (at $k\equiv 1$, using the closed-term clause for $\num{m}$) supplies the term paths
+        \[
+            q_z\colon z[\num{n}/x]\eq{\fun{Term}}z,\quad
+            q_x\colon x[\num{n}/x]\eq{\fun{Term}}\num{n},\quad
+            q_m\colon \num{m}[\num{n}/x]\eq{\fun{Term}}\num{m}.
+        \]
+        Setting $p_2\defeq L(q_z,q_x,q_m)$ gives a path
+        \[
+            \exists z\,\bigl(
+                (s(z)+x\doteq\num{m})[\num{n}/x]
+            \bigr)
+            \eq{\fun{Form}}
+            \varphi_{<}(\num{n},\num{m}),
+        \]
+        and concatenating yields
+        \[
+            p_1\ct p_2\colon
+            \varphi_{<}(x,\num{m})[\num{n}/x]
+            \eq{\fun{Form}}
+            \varphi_{<}(\num{n},\num{m}).
+        \]
+    \end{enumerate}
+\end{proof}
 
 \begin{thm}[Numeral Bounding]
     \label{thm:numeral-bounding}
@@ -232,7 +401,7 @@ To internalize metatheoretic statements into the formal system of Peano Arithmet
 \end{thm}
 
 \begin{proof}
-    Assume the bound variable $z$ in $\varphi_<(x,y)$ is chosen distinct from $x$. We proceed by induction on $m\colon\N$.
+    Let $z\colon\fun{Var}$ be the bound variable of $\varphi_{<}(x,\num{m})$, distinct from $x$ as in Definition~\ref{defn:inequality}. We proceed by induction on $m\colon\N$.
 
     \textsc{Base case $m\equiv 0$.} In this case \eqref{eq:bound} becomes
     \[
@@ -251,26 +420,20 @@ To internalize metatheoretic statements into the formal system of Peano Arithmet
         e_1&\colon\fun{Der}\bigl((s(z+x)\doteq 0)\imp\neg(0\doteq 0)\bigr)
         &&;\ \fun{mp}(\fun{expl},a_3).
     \end{align*}
-    Working under the witness assumption $\psi$, we obtain:
+    Chaining $t_1$ and $e_1$ via Lemma~\ref{lem:hyp-syllogism}, eliminating $\exists z$ via Lemma~\ref{lem:existential-elimination} (using the trivial witness $\zeta\colon\neg\fun{FV}(\neg(0\doteq 0))(z)$), and generalizing over $x$ yield
     \begin{align*}
-        h_0&\colon\fun{HypDer}(\psi,s(z)+x\doteq 0)
-        &&;\ \fun{hyp\_assum}\\
-        h_1&\colon\fun{HypDer}\bigl(
-            \psi,(s(z)+x\doteq 0)\imp(s(z+x)\doteq 0)
+        d_0&\colon\fun{Der}\bigl(\psi\imp\neg(0\doteq 0)\bigr)
+            &&;\ \fun{trans}_{\imp}(t_1,e_1)\\
+        d_1&\colon\fun{Der}\Bigl(
+            \explain[\varphi_{<}(x,0)]{\exists z\,(s(z)+x\doteq 0)}
+            \imp
+            \neg(0\doteq 0)
+        \Bigr)
+            &&;\ \fun{exists\_elim}(d_0)\\
+        d_2&\colon\fun{Der}\bigl(
+            \forall x\,(\varphi_{<}(x,0)\imp\neg(0\doteq 0))
         \bigr)
-        &&;\ \fun{hyp\_ax}(t_1)\\
-        h_2&\colon\fun{HypDer}\bigl(
-            \psi,s(z+x)\doteq 0
-        \bigr)
-        &&;\ \fun{hyp\_mp}(h_1,h_0)\\
-        h_3&\colon\fun{HypDer}\bigl(
-            \psi,(s(z+x)\doteq 0)\imp\neg(0\doteq 0)
-        \bigr)
-        &&;\ \fun{hyp\_ax}(e_1)\\
-        h_4&\colon\fun{HypDer}\bigl(
-            \psi,\neg(0\doteq 0)
-        \bigr)
-        &&;\ \fun{hyp\_mp}(h_3,h_2).
+            &&;\ \fun{gen}(d_1,x).
     \end{align*}
     Given the trivial witness $\zeta\colon\neg\fun{FV}(\neg(0\doteq 0))(z)$, we discharge the existential assumption back into $\fun{Der}$ and generalize over $x$:
     \begin{align*}
@@ -325,14 +488,48 @@ To internalize metatheoretic statements into the formal system of Peano Arithmet
         r&\colon\fun{Der}\bigl(\psi\imp(z+x\doteq\num{m'})\bigr)
         &&;\ \fun{trans}_{\imp}(t_1,j_1).
     \end{align*}
-    Next, we derive $\gamma$ by splitting on $z$ via Lemma~\ref{lem:predecesor}.
+    Next, we construct an internal left-addition congruence for $z+x$.
+    
+    Choose a variable $v\colon\fun{Var}$ with $\neg\fun{FV}(z+x)(v)$.
+    
+    As noted in the proof of Lemma~\ref{lem:term-congruence}~b), $\neg\fun{FV}(x)(v)$ holds as well.
+    
+    Set the atomic template $\chi\defeq z+x\doteq v+x$. For any term $t\colon\fun{Term}$, both~$z$ and~$t$ are free for $v$ in $\chi$ by Remark~\ref{rem:atomic-formulas}~b).
+    
+    For $\tau\equiv z$ and $\tau\equiv t$, Lemma~\ref{lem:term-substitution}~b) gives
+    \[
+        (z+x)[\tau/v]\eq{\fun{Term}}z+x
+        \quad\text{and}\quad
+        x[\tau/v]\eq{\fun{Term}}x,
+    \]
+    while splitting on $\fun d_{\fun{Var}}(v,v)$ in Definition~\ref{defn:ht-ren}~ii) gives $v[\tau/v]\eq{\fun{Term}}\tau$. Lifting via Lemma~\ref{lem:constructor-congruence}~b) and~c) yields paths
+    \[
+        p_1\colon\chi[z/v]\eq{\fun{Form}}(z+x\doteq z+x)
+        \quad\text{and}\quad
+        p_2\colon\chi[t/v]\eq{\fun{Form}}(z+x\doteq t+x).
+    \]
+    Applying Lemma~\ref{lem:eq2-rewrite} to $\chi$, $v$, $z$, $t$, $p_1$, and $p_2$ gives
+    \[
+        e\colon\fun{Der}\bigl(
+            (z\doteq t)\imp(
+                (z+x\doteq z+x)\imp(z+x\doteq t+x)
+            )
+        \bigr).
+    \]
+    Applying $\fun{swap}$ (Lemma~\ref{lem:swap}) to $e$ and detaching $\fun{ax}_{\fun{Eq1}}(z+x)$ via $\fun{mp}$ yields
+    \[
+        \fun{add}_L(t)
+        \colon
+        \fun{Der}\bigl((z\doteq t)\imp(z+x\doteq t+x)\bigr).
+    \]
+    We now derive $\gamma$ by splitting on $z$ via Lemma~\ref{lem:predecesor}.
 
-    \textbf{Case $z\doteq 0$.} Applying Lemma~\ref{lem:cong-add} and $\fun{ax}_{\fun{PA3}}$,
+    \textbf{Case $z\doteq 0$.} Using $\fun{add}_L(0)$ and $\fun{ax}_{\fun{PA3}}$,
     \begin{align*}
         k_1&\colon\fun{Der}\bigl(
             (z\doteq 0)\imp(z+x\doteq 0+x)
         \bigr)
-        &&;\ \fun{cong}_+\\
+            &&;\ \fun{add}_L(0)\\
         k_2&\colon\fun{Der}(0+x\doteq x)
         &&;\ \fun{inst}_1(\fun{ax}_{\fun{PA3}},x)\\
         k_3&\colon\fun{Der}\bigl(
@@ -367,7 +564,7 @@ To internalize metatheoretic statements into the formal system of Peano Arithmet
 
     \textbf{Case} $\exists w\,(z\doteq s(w))$. We proceed in several steps:
 
-    Step 1:
+    Step 1 (for $e_1$, since $s(z)+x\doteq\num{m'}$ is atomic, $w$ is free for $z$ in $\neg(s(z)+x\doteq\num{m'})$ by Remark~\ref{rem:atomic-formulas}~b); using $z[w/z]\eq{\fun{Term}}w$, $\neg(z\eq{\fun{Var}}x)$, Proposition~\ref{prop:num-gives-closed-terms}, and Lemma~\ref{lem:term-substitution}~b), lifting via Lemma~\ref{lem:constructor-congruence}---ending with part~d)---transports $\fun{ax}_{\fun{L4}}$ to the type shown):
     \begin{align*}
         e_0&\colon\fun{Der}\bigl(
             \neg\explain[\varphi_<(x,\num{m'})]{
@@ -468,7 +665,7 @@ To internalize metatheoretic statements into the formal system of Peano Arithmet
         m_1&\colon\fun{Der}\bigl(
             \psi_w\imp(z+x\doteq s(w)+x)
         \bigr)
-        &&;\ \fun{cong}_+\\
+            &&;\ \fun{add}_L(s(w))\\
         m_2&\colon\fun{Der}\bigl(
             (z+x\doteq s(w)+x)\\
         &\qquad\imp(
@@ -476,7 +673,7 @@ To internalize metatheoretic statements into the formal system of Peano Arithmet
                 \imp(s(w)+x\doteq\num{m'})
             )
         \bigr)
-        &&;\ \fun{repl}_L\\
+            &&;\ \fun{repl}_L\\
         m_3&\colon\fun{Der}\bigl(
             \psi_w
             \imp(
@@ -485,9 +682,9 @@ To internalize metatheoretic statements into the formal system of Peano Arithmet
                 (s(w)+x\doteq\num{m'})
             )
         \bigr)
-        &&;\ \fun{trans}_{\imp}(m_1,m_2)\\
+            &&;\ \fun{trans}_{\imp}(m_1,m_2)\\
         m_4&\colon\fun{Der}(\psi_w\imp\gamma)
-        &&;\ \fun{trans}_{\imp}(m_3,p_2).
+            &&;\ \fun{trans}_{\imp}(m_3,p_2).
     \end{align*}
 
     Step 5: Because $\zeta_w\colon\neg\fun{FV}(\gamma)(w)$, Lemma~\ref{lem:existential-elimination} applies directly to $m_4$:
@@ -1360,7 +1557,7 @@ The following proposition proves that $\fun{evalF}$ is well-defined.
         \prod_{\rho\colon\fun{Env}}\fun{evalF}(\varphi,\rho).
     \]
     Note first that, for any environment $\rho\colon\fun{Env}$, variable $x\colon\fun{Var}$, and natural number $n\colon\N$, splitting on $\fun d_{\fun{Var}}(x,x)$ in Definition~\ref{defn:evalT-evalF} gives a path
-    \begin{equation}\label{eqn:p_rho_x_n}\tag{$*$}
+    \begin{equation}\label{eq:p_rho_x_n}\tag{$*$}
         p_{\rho,x,n}\colon\rho[n/x](x)\eq{\N}n.
     \end{equation}
     In each of the cases that follow, fix an arbitrary environment $\rho\colon\fun{Env}$.
@@ -1533,7 +1730,7 @@ The following proposition proves that $\fun{evalF}$ is well-defined.
         \[
             q\colon\fun{succ}\bigl(\rho[n/x](x)\bigr)\eq{\N}0.
         \]
-        We must produce an inhabitant of $\fun0$. Recall the lookup path $p_{\rho,x,n}$ from~\eqref{eqn:p_rho_x_n}. Applying $\fun{ap}_{\fun{succ}}$ to $p_{\rho,x,n}$ yields a path
+        We must produce an inhabitant of $\fun0$. Recall the lookup path $p_{\rho,x,n}$ from~\eqref{eq:p_rho_x_n}. Applying $\fun{ap}_{\fun{succ}}$ to $p_{\rho,x,n}$ yields a path
         \[
             \fun{ap}_{\fun{succ}}(p_{\rho,x,n})
             \colon
@@ -1863,7 +2060,7 @@ By contrast, an \textsl{object-level relation} is purely syntactic. It is expres
     \begin{enumerate}[a),font=\upshape]
         \item Suppose $E(n,m)$ holds, meaning $n\eq\N m$. Then, the sequence of substitutions evaluates as follows:
 
-        Using $\neg(x_1\eq{\fun{Var}}x_2)$ together with Lemma~\ref{lem:term-substitution}~b), Lemma~\ref{lem:constructor-congruence}, and Proposition~\ref{prop:num-gives-closed-terms}, we obtain a path
+        Using $\neg(x_1\eq{\fun{Var}}x_2)$ together with Lemma~\ref{lem:term-substitution}~b), Lemma~\ref{lem:constructor-congruence}~c), and Proposition~\ref{prop:num-gives-closed-terms}, we obtain a path
         \begin{align*}
             \varphi[\num{n}/x_1][\num{m}/x_2]
                 &\equiv(
@@ -1875,7 +2072,7 @@ By contrast, an \textsl{object-level relation} is purely syntactic. It is expres
                     x_2[\num{m}/x_2]\\
                 &\eq{\fun{Form}}\num{n}\doteq\num{m}.
         \end{align*}
-        Since $n\eq\N m$, Lemma~\ref{lem:num-is-embedding} gives $\num n\eq{\fun{Term}}\num m$. By Lemma~\ref{lem:constructor-congruence}, this yields a propositional equality between the resulting formulas:
+        Since $n\eq\N m$, Lemma~\ref{lem:num-is-embedding} gives $\num n\eq{\fun{Term}}\num m$. By Lemma~\ref{lem:constructor-congruence}~c), this yields a propositional equality between the resulting formulas:
         \[
             p\colon
                 (\num n\doteq\num n)
@@ -2081,13 +2278,44 @@ By contrast, an \textsl{object-level relation} is purely syntactic. It is expres
             s_5&\colon\fun{Der}(\neg C)
                 &&;\ \fun{mp}(s_4,b_2).
         \end{align*}
-        Because $x[\num{n}/x]\eq{\fun{Term}}\num{n}$ and $\num{m'}[\num{n}/x]\eq{\fun{Term}}\num{m'}$ and Lemma~\ref{lem:term-substitution}~b)), Lemma~\ref{lem:constructor-congruence} and the definition of $\fun{Bound}$ yield a path
+        By Theorem~\ref{thm:numeral-bounding} and the definitional distribution of single substitution over $\neg$, $\imp$ (hence $\lor$), and $\doteq$ (Definition~\ref{defn:substitution}),
         \[
+            \fun{Bound}(x,\fun{succ}(m'))[\num{n}/x]
+            \equiv
+            \alpha\lor\bigl(x[\num{n}/x]\doteq\num{m'}[\num{n}/x]\bigr).
+        \]
+        Because $\num{n}$ and $\num{m'}$ are closed (Proposition~\ref{prop:num-gives-closed-terms}), Lemma~\ref{lem:iterated-subst}~a) (at $k\equiv 1$) supplies paths
+        \[
+            q_1\colon x[\num{n}/x]\eq{\fun{Term}}\num{n}
+            \quad\text{and}\quad
+            q_2\colon\num{m'}[\num{n}/x]\eq{\fun{Term}}\num{m'}.
+        \]
+        Applying Lemma~\ref{lem:constructor-congruence}~c) to $q_1^{-1}$ and $q_2^{-1}$ (concatenating the left and right steps) yields a path
+        \[
+            r_1\colon
+            \beta
+            \equiv
+            (\num{n}\doteq\num{m'})
+            \eq{\fun{Form}}
+            \bigl(x[\num{n}/x]\doteq\num{m'}[\num{n}/x]\bigr).
+        \]
+        Lifting $\fun{refl}_\alpha$ and $r_1$ through $\lor$ via Proposition~\ref{prop:derived-congruence}~b) gives
+        \[
+            r_2\colon
+            C
+            \equiv
+            (\alpha\lor\beta)
+            \eq{\fun{Form}}
+            \fun{Bound}(x,\fun{succ}(m'))[\num{n}/x],
+        \]
+        and lifting $r_2$ through $\neg$ via Lemma~\ref{lem:constructor-congruence} yields
+        \[
+            r_3\colon
             \neg C
             \eq{\fun{Form}}
             \neg\bigl(\fun{Bound}(x,\fun{succ}(m'))[\num{n}/x]\bigr).
         \]
-        Transporting $s_5$ along this path in $\fun{Der}$ completes the induction.
+        Transporting $s_5$ along $r_3$ in $\fun{Der}$ completes the induction.
     \end{itemize}
 \end{proof}
 
@@ -2112,7 +2340,7 @@ By contrast, an \textsl{object-level relation} is purely syntactic. It is expres
 \end{thm}
 
 \begin{proof}
-    Because $z$ is bound in $\varphi_{<}(x,y)\equiv\exists z\,(s(z)+x\doteq y)$, all free variables of $\varphi_{<}(x,y)$ lie among $x,y$. By Definition~\ref{defn:inequality}, there is a path
+    Because $z$ is bound in $\varphi_{<}(x,y)\equiv\exists z\,(s(z)+x\doteq y)$, all free variables of $\varphi_{<}(x,y)$ lie among $x,y$. By Lemma~\ref{lem:inequality-subst}~a), there is a path
      \[
         p\colon\varphi_<(x,y)[\num n/x][\num m/y]
         \eq{\fun{Form}}
@@ -2128,7 +2356,7 @@ By contrast, an \textsl{object-level relation} is purely syntactic. It is expres
             \num{\fun{succ}(k)+n}
         \bigr),
     \]
-    which is definitionally $\fun{Der}\bigl(s(\num{k})+\num{n}\doteq\num{\fun{succ}(k)+n}\bigr)$. Applying $\fun{ap}_{\fun{num}}(q)$ gives $\num{\fun{succ}(k)+n}\eq{\fun{Term}}\num{m}$, and Lemma~\ref{lem:constructor-congruence} lifts this to a path
+    which is definitionally $\fun{Der}\bigl(s(\num{k})+\num{n}\doteq\num{\fun{succ}(k)+n}\bigr)$. Applying $\fun{ap}_{\fun{num}}(q)$ gives $\num{\fun{succ}(k)+n}\eq{\fun{Term}}\num{m}$, and Lemma~\ref{lem:constructor-congruence}~c) lifts this to a path
     \[
         r_1\colon\bigl(
             s(\num{k})+\num{n}\doteq\num{\fun{succ}(k)+n}
@@ -2144,7 +2372,7 @@ By contrast, an \textsl{object-level relation} is purely syntactic. It is expres
         s(\num{k})+\num{n}\doteq\num{m}
     \bigr).
     \]
-    Since $z[\num{k}/z]\eq{\fun{Term}}\num{k}$ and $\num{n},\num{m}$ are closed (Proposition~\ref{prop:num-gives-closed-terms}), Lemmas~\ref{lem:term-substitution}~b) and~\ref{lem:constructor-congruence} provide a path
+    Since $z[\num{k}/z]\eq{\fun{Term}}\num{k}$ and $\num{n},\num{m}$ are closed (Proposition~\ref{prop:num-gives-closed-terms}), Lemmas~\ref{lem:term-substitution}~b) and~\ref{lem:constructor-congruence}~c) provide a path
     \[
         r_2\colon\bigl(
             s(\num k)+\num n\doteq\num m
@@ -2216,7 +2444,7 @@ By contrast, an \textsl{object-level relation} is purely syntactic. It is expres
             \eq{\fun{Form}}
             \varphi_{<}(\num{n},\num{m})
     \]
-    be the path from Definition~\ref{defn:inequality}. Applying Lemma~\ref{lem:constructor-congruence} to $r$ and $\fun{refl}_{B_n}$ gives a path
+    be the path from Lemma~\ref{lem:inequality-subst}~b). Applying Lemma~\ref{lem:constructor-congruence}~d) to $r$ and $\fun{refl}_{B_n}$ gives a path
     \[
         r'\colon\bigl(
             \varphi_<(x,\num m)[\num n/x]
@@ -2280,6 +2508,39 @@ By contrast, an \textsl{object-level relation} is purely syntactic. It is expres
     \end{align*}
 \end{defn}
 
+\begin{rem}
+    Peano Arithmetic has no mechanism for adding new function symbols beyond $0$, $s$, $+$, and ${}\cdot{}$, so an external function $f\colon\N^k\to\N$ must be internalized by a formula $\varphi\colon\fun{Form}$ describing its graph. For a fixed input tuple $\vec{n}\equiv(n_1,\dots,n_k)\colon\N^k$, abbreviate
+    \[
+        \varphi_{\vec{n}}
+            \defeq
+                \varphi[\num{n_1}/x_1]\cdots[\num{n_k}/x_k]
+        \quad\text{and}\quad
+        v\defeq
+            f(n_1,\dots,n_k).
+    \]
+    \needspace{2\baselineskip}
+    The two clauses of Definition~\ref{defn:representable-function} play complementary roles:
+    \begin{itemize}
+        \item The first condition, $\fun{Der}\bigl(\varphi_{\vec{n}}[\num{v}/y]\bigr)$, ensures that Peano Arithmetic certifies the true output on every standard input tuple. On its own, however, this requirement is vacuous: because the free-variable condition does not require $x_1,\dots,x_k$ to occur free in $\varphi$, the trivial formula $\varphi\defeq(y\doteq y)$ satisfies it for \textsl{every} metatheoretic function $f\colon\N^k\to\N$, since
+        \[
+            \varphi_{\vec{n}}[\num{v}/y]
+            \eq{\fun{Form}}
+            (\num{v}\doteq\num{v})
+        \]
+        is always derivable via $\fun{ax}_{\fun{Eq1}}(\num{v})$.
+        
+        \item The second condition, $\fun{Der}\bigl(\forall y\,(\varphi_{\vec{n}}\imp(y\doteq\num{v}))\bigr)$, rules out false positives inside the formal system itself. Together with the first condition and equality replacement ($\fun{ax}_{\fun{Eq2}}$), it yields a derivation of
+        \[
+            \forall y\,\bigl(
+                \varphi_{\vec{n}}
+                \Leftrightarrow
+                (y\doteq\num{v})
+            \bigr),
+        \]
+        expressing that $\num{v}$ is the unique value satisfying $\varphi_{\vec{n}}$.
+    \end{itemize}
+\end{rem}
+
 \begin{xmpl}
     Fix variables $x,y\colon\fun{Var}$ with $\neg(x\eq{\fun{Var}}y)$, and consider the metatheoretic successor function $\fun{succ}\colon\N\to\N$. We claim that this function is representable by the atomic formula
     \[
@@ -2289,7 +2550,7 @@ By contrast, an \textsl{object-level relation} is purely syntactic. It is expres
     \begin{enumerate}[a)]
         \item $\fun{Der}\bigl(\varphi[\num{n}/x][\num{\fun{succ}(n)}/y]\bigr)$,
 
-        \item $\fun{Der}\Bigl(\forall y\,\bigl(\varphi[\num{n}/x]\imp (y\doteq\num{\fun{succ}(n)})\bigr)\Bigr)$.
+        \item $\fun{Der}\bigl(\forall y\,(\varphi[\num{n}/x]\imp (y\doteq\num{\fun{succ}(n)}))\bigr)$.
     \end{enumerate}
     The first condition asserts that the function's evaluation graph is provable; the second enforces uniqueness of the output.
     
@@ -2299,7 +2560,7 @@ By contrast, an \textsl{object-level relation} is purely syntactic. It is expres
         \quad\text{and}\quad
         y[\num{n}/x]\eq{\fun{Term}}y.
     \]
-    By Lemma~\ref{lem:constructor-congruence}, we obtain a path
+    Lifting $x[\num{n}/x]\eq{\fun{Term}}\num{n}$ through $s$ via Lemma~\ref{lem:constructor-congruence}~a) and combining with $y[\num{n}/x]\eq{\fun{Term}}y$ via Lemma~\ref{lem:constructor-congruence}~c) yields a path
     \[
         q\colon\varphi[\num{n}/x]\eq{\fun{Form}}\bigl(
             y\doteq s(\num{n})
@@ -2329,7 +2590,13 @@ By contrast, an \textsl{object-level relation} is purely syntactic. It is expres
         \eq{\fun{Term}}
         s(\num{n}),
     \]
-    Lemma~\ref{lem:constructor-congruence} and concatenation with $p_1$ construct a path
+    Since
+    \[
+        y[\num{\fun{succ}(n)}/y]
+        \eq{\fun{Term}}
+        \num{\fun{succ}(n)}\equiv s(\num{n})
+    \]
+    and, by Proposition~\ref{prop:num-gives-closed-terms} and Lemma~\ref{lem:term-substitution}~b), $s(\num{n})[\num{\fun{succ}(n)}/y]\eq{\fun{Term}}s(\num{n})$, applying Lemma~\ref{lem:constructor-congruence}~c) and concatenating with $p_1$ construct a path
     \[
         p\colon
         \varphi[\num{n}/x][\num{\fun{succ}(n)}/y]
@@ -2351,20 +2618,19 @@ By contrast, an \textsl{object-level relation} is purely syntactic. It is expres
     \]
     
     For condition~b), since $\num{\fun{succ}(n)}\equiv s(\num{n})$, we first construct:
-    {\small
     \begin{align*}
         d_1&\colon\fun{Der}\bigl(
             (y\doteq s(\num{n}))\imp(y\doteq s(\num{n}))
         \bigr)
             &&;\ \text{Lem.~\ref{lem:identity}}\\
-        d_2&\colon\fun{Der}\Bigl(
-            \forall y\,\bigl(
+        d_2&\colon\fun{Der}\bigl(
+            \forall y\,(
                 (y\doteq s(\num{n}))\imp(y\doteq s(\num{n}))
-            \bigr)
-        \Bigr)
+            )
+        \bigr)
             &&;\ \fun{gen}(d_1,y).
-    \end{align*}}
-    Applying Lemma~\ref{lem:constructor-congruence} to $q$ lifts it to a path
+    \end{align*}
+    Applying Lemma~\ref{lem:constructor-congruence}~d) to $q$ and $\fun{refl}_{y\doteq s(\num{n})}$, and then Lemma~\ref{lem:constructor-congruence} for $\forall y$, lifts $q$ to a path
     \[
         q_1\colon
         \forall y\,\bigl(
@@ -3286,6 +3552,186 @@ We now record the object-language order abbreviation and two basic arithmetic le
     \]
 \end{ntn}
 
+\begin{lem}\label{lem:single-<-subst}
+    Let\/ $s_1,s_2,t\colon\fun{Term}$ be terms and\/ $x,w\colon\fun{Var}$ be variables such that\/ $\neg(x\eq{\fun{Var}}w)$ and\/ $w$ does not occur free in any of\/ $s_1,s_2$, or\/ $t$. Using\/ $w$ as the bound variable for strict order as in\/ {\upshape Notation~\ref{ntn:pa-order}}:
+    \begin{enumerate}[a),font=\upshape]
+        \item The variable\/ $w$ does not occur free in either\/ $s_1[t/x]$ or\/ $s_2[t/x]$, and
+        \[
+            \fun{isFreeFor}(t,x,s_1<s_2)
+        \]
+        holds.
+
+        \item There is a path
+        \[
+            (s_1<s_2)[t/x]
+            \eq{\fun{Form}}
+            (s_1[t/x]<s_2[t/x]).
+        \]
+    \end{enumerate}
+\end{lem}
+
+\begin{proof}
+    Set the atomic formula $\alpha\defeq(\num{1}+w)+s_1\doteq s_2$, so that
+    \[
+        s_1<s_2
+        \equiv
+        \exists w\,\alpha
+        \equiv
+        \neg\forall w\,\neg\alpha.
+    \]
+    \begin{enumerate}[a)]
+        \item For each $i=1,2$, we have $\neg\fun{FV}(s_i)(w)$ and $\neg\fun{FV}(t)(w)$ by hypothesis. Applying Lemma~\ref{lem:term-substitution}~d) with $\tau\defeq s_i$, $u\defeq t$, $y\defeq x$, and $z\defeq w$ yields $\neg\fun{FV}(s_i[t/x])(w)$. In particular, $w$ is a valid bound variable for $s_1[t/x]<s_2[t/x]$ in Notation~\ref{ntn:pa-order}.
+
+        Because $\alpha$ is atomic, Remark~\ref{rem:atomic-formulas}~b) gives $\fun{isFreeFor}(t,x,\alpha)$, which is definitionally $\fun{isFreeFor}(t,x,\neg\alpha)$ by Definition~\ref{defn:free-for-in}.
+        
+        Combining this with $\neg(x\eq{\fun{Var}}w)$ and $\neg\fun{FV}(t)(w)$, Lemma~\ref{lem:isFreeFor-forall}~b) yields $\fun{isFreeFor}(t,x,\forall w\,\neg\alpha)\equiv\fun{isFreeFor}(t,x,s_1<s_2)$.
+
+        \item Since $\neg(x\eq{\fun{Var}}w)$ and $\neg\fun{FV}(t)(w)$, Proposition~\ref{prop:substitution-properties}~c) yields a path
+        \[\tag{$\dag$}
+            (\forall w\,\neg\alpha)[t/x]
+            \eq{\fun{Form}}
+            \forall w\,((\neg\alpha)[t/x])
+            \equiv
+            \forall w\,\neg(\alpha[t/x]).
+        \]
+        Because $(\neg\forall w\,\neg\alpha)[t/x]\equiv\neg((\forall w\,\neg\alpha)[t/x])$ by Definition~\ref{defn:substitution}, lifting this path through the outer $\neg$ via Lemma~\ref{lem:constructor-congruence} produces
+        \begin{align*}
+            (\neg\forall w\,\neg\alpha)[t/x]
+            &\equiv
+                \neg\bigl((\forall w\,\neg\alpha)[t/x]\bigr)\\
+            &\eq{\fun{Form}}
+                \neg\forall w\,\bigl((\neg\alpha)[t/x]\bigr)
+                    &&;\ \text{by }(\dag)\\
+            &\equiv
+                \neg\forall w\,\neg(\alpha[t/x])\\
+            &\equiv
+                \exists w\,(\alpha[t/x]),
+        \end{align*}
+        giving
+        \[
+            p_1\colon
+            (s_1<s_2)[t/x]
+            \eq{\fun{Form}}
+            (\neg\forall w\neg\alpha)[t/x]
+            \equiv
+            \exists w\,(\alpha[t/x]).
+        \]
+        Next, single substitution distributes definitionally over $\doteq$ and $+$, so
+        \[
+            \alpha[t/x]
+            \equiv
+                (\num{1}[t/x]+w[t/x])+s_1[t/x]
+                \doteq
+                s_2[t/x].
+        \]
+        Because $\num{1}$ is closed, $\neg\fun{FV}(\num{1})(x)$ holds, and $\neg(x\eq{\fun{Var}}w)$ is definitionally $\neg\fun{FV}(w)(x)$. Applying Lemma~\ref{lem:term-substitution}~b) to $\num{1}$ and $w$ gives paths
+        \[
+            q_1\colon\num{1}[t/x]\eq{\fun{Term}}\num{1}
+            \quad\text{and}\quad
+            q_2\colon w[t/x]\eq{\fun{Term}}w.
+        \]
+        Lifting $q_1$ and $q_2$ through the inner $+$ via Lemma~\ref{lem:constructor-congruence}~b) (concatenating the left and right steps), through the outer $+$ via Lemma~\ref{lem:constructor-congruence}~b) with $s_1[t/x]$ fixed, and through $\doteq$ via Lemma~\ref{lem:constructor-congruence}~c) with $s_2[t/x]$ fixed yields
+        \[
+            r\colon
+            \alpha[t/x]
+            \eq{\fun{Form}}
+            (\num{1}+w)+s_1[t/x]\doteq s_2[t/x].
+        \]
+        Finally, lifting $r$ through $\exists w$ via Proposition~\ref{prop:derived-congruence}~d) produces
+        \[
+            p_2\colon
+            \exists w\,(\alpha[t/x])
+            \eq{\fun{Form}}
+            \exists w\,(
+                (\num{1}+w)+s_1[t/x]\doteq s_2[t/x]
+            )
+            \equiv
+            s_1[t/x]<s_2[t/x]
+        \]
+        and $p_1\ct p_2$ establishes part~b).
+    \end{enumerate}
+\end{proof}
+
+\begin{lem}\label{lem:iterated-<-subst}
+    Fix a natural number\/ $k\colon\N$. Let\/ $x_1,\dots,x_k\colon\fun{Var}$ be\/ $k$ variables, $t_1,\dots,t_k,s_1,s_2\colon\fun{Term}$ $k+2$ terms, and\/ $w\colon\fun{Var}$ a variable distinct from\/ $x_1,\dots,x_k$ and not occurring free in any of\/ $t_1,\dots,t_k,s_1,s_2$. Using\/ $w$ as the bound variable of strict order as in\/ {\upshape Notation~\ref{ntn:pa-order}} and writing
+    \[
+        (\dummy)[\vec{t}/\vec{x}]\defeq(\dummy)[t_1/x_1]\cdots[t_k/x_k],
+    \]
+    we have
+    \begin{enumerate}[a),font=\upshape]
+        \item The variable\/ $w$ does not occur free in either\/ $s_1[\vec{t}/\vec{x}]$ or\/ $s_2[\vec{t}/\vec{x}]$.
+
+        \item There is a path
+        \[
+            (s_1<s_2)[\vec{t}/\vec{x}]
+            \eq{\fun{Form}}
+            (s_1[\vec{t}/\vec{x}]<s_2[\vec{t}/\vec{x}]).
+        \]
+
+        \item For any variable\/ $y\colon\fun{Var}$ with\/ $\neg(y\eq{\fun{Var}}w)$ and any term\/ $u\colon\fun{Term}$ with\/ $\neg\fun{FV}(u)(w)$, the condition\/ $\fun{isFreeFor}(u,y,(s_1<s_2)[\vec{t}/\vec{x}])$ holds.
+    \end{enumerate}
+\end{lem}
+
+\begin{proof}\ 
+    \begin{enumerate}[a)]
+        \item We proceed by induction on $k\colon\N$.
+        \begin{itemize}
+            \item For $k\equiv 0$, $s_i[\vec{t}/\vec{x}]\equiv s_i$, and so $\neg\fun{FV}(s_i[\vec t/\vec x])(w)$ holds by hypothesis for $i=1,2$.
+            
+            \item For $k\equiv 1+h$, write $\vec{x}_{|h}\defeq(x_1,\dots,x_h)$ and $\vec{t}_{|h}\defeq(t_1,\dots,t_h)$. The induction hypothesis gives $\neg\fun{FV}(s_i[\vec{t}_{|h}/\vec{x}_{|h}])(w)$ for $i=1,2$.
+            
+            Since $\neg(x_k\eq{\fun{Var}}w)$ and $\neg\fun{FV}(t_k)(w)$ by hipothesis, Lemma~\ref{lem:single-<-subst}~a) yields $\neg\fun{FV}(s_i[\vec t_{|h}/\vec x_{|h}][t_k/x_k])\equiv\neg\fun{FV}(s_i[\vec{t}/\vec{x}])(w)$.
+        \end{itemize}
+
+        \item We again proceed by induction on $k\colon\N$. 
+        \begin{itemize}
+            \item For $k\equiv 0$, both sides are definitionally $s_1<s_2$, witnessed by $\fun{refl}_{s_1<s_2}$.
+            
+            \item For $k\equiv 1+h$, the induction hypothesis gives a path
+            \[
+                p\colon
+                (s_1<s_2)[\vec{t}_{|h}/\vec{x}_{|h}]
+                \eq{\fun{Form}}
+                (
+                    s_1[\vec{t}_{|h}/\vec{x}_{|h}]
+                    <
+                    s_2[\vec{t}_{|h}/\vec{x}_{|h}]
+                ).
+            \]
+            Applying Lemma~\ref{lem:subst-equality}~a) with $[t_k/x_k]$ yields
+            \[
+                p_1\colon
+                (s_1<s_2)[\vec{t}/\vec{x}]
+                \eq{\fun{Form}}
+                (
+                    s_1[\vec{t}_{|h}/\vec{x}_{|h}]
+                    <
+                    s_2[\vec{t}_{|h}/\vec{x}_{|h}]
+                )[t_k/x_k].
+            \]
+            By part~a) at $h$, $w$ does not occur free in $s_1[\vec{t}_{|h}/\vec{x}_{|h}]$ or $s_2[\vec{t}_{|h}/\vec{x}_{|h}]$. Since $\neg(x_k\eq{\fun{Var}}w)$ and $\neg\fun{FV}(t_k)(w)$, Lemma~\ref{lem:single-<-subst}~b) yields
+            \[
+                p_2\colon
+                (
+                    s_1[\vec{t}_{|h}/\vec{x}_{|h}]
+                    <
+                    s_2[\vec{t}_{|h}/\vec{x}_{|h}]
+                )[t_k/x_k]
+                \eq{\fun{Form}}
+                (
+                    s_1[\vec{t}/\vec{x}]
+                    <
+                    s_2[\vec{t}/\vec{x}]
+                ),
+            \]
+            and concatenating $p_1\ct p_2$ completes the induction.
+        \end{itemize}
+        
+
+        \item By part~a), $w$ does not occur free in $s_1[\vec{t}/\vec{x}]$ or $s_2[\vec{t}/\vec{x}]$, so Lemma~\ref{lem:single-<-subst}~a) yields $\fun{isFreeFor}(u,y,s_1[\vec{t}/\vec{x}]<s_2[\vec{t}/\vec{x}])$. Transporting this witness along the inverse of path $p_2$ from part~b) in the family $\lambda\psi.\,\fun{isFreeFor}(u,y,\psi)$ establishes $\fun{isFreeFor}\bigl(u,y,(s_1<s_2)[\vec{t}/\vec{x}]\bigr)$.
+    \end{enumerate}
+\end{proof}
+
 \begin{prop}[Order Properties in Peano Arithmetic]\label{prop:pa-order}
     For any distinct variables\/ $u,v\colon\fun{Var}$, the following types are inhabited:
     \begin{enumerate}[a),font=\upshape]
@@ -3349,6 +3795,7 @@ We now record the object-language order abbreviation and two basic arithmetic le
             so $u<v$.
         \end{itemize}
 
+        \needspace{2\baselineskip}
         For the converse:
         \begin{itemize}
             \item If $u\doteq v$, taking witness $\num{0}$ gives
@@ -3433,17 +3880,41 @@ We now record the object-language order abbreviation and two basic arithmetic le
         \begin{itemize}
             \item $u<\num{n'}$: here $\psi$ follows from the induction hypothesis
             
-            \item $u\doteq\num{n'}$: by symmetry of~$\doteq$, we have $\num{n'}\doteq u$. Since the closed numeral $\num{n'}$ has no free variables (and $u$ is trivially admissible for itself in~$\psi$), substitution of equals ($\fun{ax}_{\fun{Eq2}}$) yields $\psi[\num{n'}/u]\imp\psi[u/u]$. Combining this with the given derivation of $\psi[\num{n'}/u]$ via modus ponens gives $\psi[u/u]$, so the Deduction Theorem~\ref{thm:deduction-theorem} yields a derivation in $\fun{Der}(u\doteq\num{n'}\imp\psi[u/u])$.
-            
-            Transporting along the path $p\colon\psi[u/u]\eq{\fun{Form}}\psi$ in the family
-            \[
-                \chi\mapsto\fun{Der}(
-                    u\doteq\num{n'}\imp\chi
-                )
-            \]
-            produces a derivation in $\fun{Der}(u\doteq\num{n'}\imp\psi)$, yielding~$\psi$ under the assumption $u\doteq\num{n'}$.
+            \item $u\doteq\num{n'}$: let $d_{n'}\colon\fun{Der}\bigl(\psi[\num{n'}/u]\bigr)$ be the given derivation at $i\equiv n'$. Since $\num{n'}$ is closed, it is free for $u$ in $\psi$, and $u$ is free for itself in $\psi$. Applying Lemma~\ref{lem:eq2-rewrite} to $\psi$, $u$, $\num{n'}$, and $u$ with the paths $\fun{refl}_{\psi[\num{n'}/u]}$ and $p\colon\psi[u/u]\eq{\fun{Form}}\psi$ (Proposition~\ref{prop:substitution-properties}~a)) yields:
+            \begin{align*}
+                e_1&\colon\fun{Der}\bigl(
+                    (\num{n'}\doteq u)
+                    \imp
+                    (\psi[\num{n'}/u]\imp\psi)
+                \bigr)
+                    &&;\ \text{Lem.~\ref{lem:eq2-rewrite}}\\
+                e_2&\colon\fun{Der}\bigl(
+                    \psi[\num{n'}/u]
+                    \imp
+                    ((\num{n'}\doteq u)\imp\psi)
+                \bigr)
+                    &&;\ \fun{swap}(e_1)\\
+                e_3&\colon\fun{Der}\bigl(
+                    (\num{n'}\doteq u)
+                    \imp
+                    \psi
+                \bigr)
+                    &&;\ \fun{mp}(e_2,d_{n'})\\
+                s&\colon\fun{Der}\bigl(
+                    (u\doteq\num{n'})
+                    \imp
+                    (\num{n'}\doteq u)
+                \bigr)
+                    &&;\ \text{Lem.~\ref{lem:symmetry-equality}}\\
+                e_4&\colon\fun{Der}\bigl(
+                    (u\doteq\num{n'})
+                    \imp
+                    \psi
+                \bigr)
+                    &&;\ \fun{trans}_{\imp}(s,e_3).
+            \end{align*}
         \end{itemize}
-        Universal generalization over $u$ yields $\forall u.\,u<\num{1+n'}\to\psi$.\qedhere
+        Universal generalization over $u$ yields $\forall u.\,u<\num{1+n'}\imp\psi$.
     \end{itemize}
 \end{proof}
 
@@ -3453,10 +3924,10 @@ We now record the object-language order abbreviation and two basic arithmetic le
         \fun{Der}\bigl(
             \forall b\,
             \forall q_1\,\forall q_2\,
-            \forall r_1\,\forall r_2.\;\;
-                q_1\cdot b+r_1\doteq q_2\cdot b+r_2
-                \land r_1<b
-                \land r_2<b
+            \forall r_1\,\forall r_2.\;
+                ((q_1\cdot b+r_1\doteq q_2\cdot b+r_2
+                \land r_1<b)
+                \land r_2<b)
                 \to r_1\doteq r_2
         \bigr)
     \]
@@ -3489,85 +3960,1122 @@ We now record the object-language order abbreviation and two basic arithmetic le
     Universal generalization over $b,q_1,q_2,r_1,r_2$ completes the derivation.
 \end{proof}
 
+\begin{lem}\label{lem:pa-euclid-unique-terms}
+    Fix terms\/ $B,Q_1,Q_2,R_1,R_2\colon\fun{Term}$. For any variable\/ $w\colon\fun{Var}$ not occurring free in any of\/ $B,Q_1,Q_2,R_1,R_2$ (used to bind\/ $R_1<B$ and\/ $R_2<B$ as in\/ {\upshape Notation~\ref{ntn:pa-order}}), the type
+    \[
+        \fun{Der}\bigl(
+            (Q_1\cdot B+R_1\doteq Q_2\cdot B+R_2)
+            \imp
+            (
+                (R_1<B)
+                \imp
+                (
+                    (R_2<B)
+                    \imp
+                    (R_1\doteq R_2)
+                )
+            )
+        \bigr)
+    \]
+    is inhabited.
+\end{lem}
+
+\begin{proof}
+    For any five terms $t_1,\dots,t_5\colon\fun{Term}$, define
+    \begin{align*}
+        \Psi_w(t_1,t_2,t_3,t_4,t_5)
+        &\defeq
+            (t_2\cdot t_1+t_4\doteq t_3\cdot t_1+t_5)
+            \imp
+            \bigl(
+                \exists w\,((\num{1}+w)+t_4\doteq t_1)\\
+        &\qquad\quad\imp(
+            \exists w\,(
+                (\num{1}+w)+t_5\doteq t_1)
+                \imp
+                (t_4\doteq t_5)
+        )
+            \bigr).
+    \end{align*}
+    Whenever $w$ does not occur free in $t_1,t_4,t_5$, this formula coincides definitionally with
+    \[
+        (t_2\cdot t_1+t_4\doteq t_3\cdot t_1+t_5)
+        \imp
+        \bigl(
+            (t_4<t_1)
+            \imp
+            \bigl(
+                (t_5<t_1)
+                \imp
+                (t_4\doteq t_5)
+            \bigr)
+        \bigr);
+    \]
+    our goal is therefore $\fun{Der}\bigl(\Psi_w(B,Q_1,Q_2,R_1,R_2)\bigr)$.
+    
+    Set 
+    \begin{align*}
+        \vec{T}&\defeq(T_1,T_2,T_3,T_4,T_5)
+            \defeq(B,Q_1,Q_2,R_1,R_2),\\
+        U&\defeq w+(B+(Q_1+(Q_2+(R_1+R_2)))).
+    \end{align*}
+    Applying Lemma~\ref{lem:freshness}~b) successively 
+    \begin{align*}
+        U_0&\defeq U\\
+        U_1&\defeq U_0+b
+            &&;\ \neg\fun{Occ}(U_0)(b)\\
+        U_2&\defeq(U+b)+q_1,
+            &&;\ \neg\fun{Occ}(U_1)(q_1)\\
+        U_3&\defeq((U+b)+q_1)+q_2
+            &&;\ \neg\fun{Occ}(U_2)(q_2)\\
+        U_4&\defeq(((U+b)+q_1)+q_2)+r_1
+            &&;\ \neg\fun{Occ}(U_3)(r_1),
+    \end{align*}
+    plus $r_2$ not occurring in $U_4$, yields five pairwise distinct variables 
+    \[
+        \vec{v}
+            \defeq(v_1,v_2,v_3,v_4,v_5)
+            \defeq(b,q_1,q_2,r_1,r_2),
+    \]
+    each distinct from $w$ and not occurring free in any of $T_1,\dots,T_5$.
+
+    Applying Lemma~\ref{lem:pa-euclid-unique} to $b,q_1,q_2,r_1,r_2$ (with bound variable $w$), stripping the five quantifiers via Lemma~\ref{lem:der-subst}~b), and currying twice via Lemma~\ref{lem:curry} produce a derivation
+    \[
+        d_0\colon\fun{Der}\bigl(\Psi_w(b,q_1,q_2,r_1,r_2)\bigr).
+    \]
+    Abbreviate
+    \begin{align*}
+        \Phi&\defeq\Psi_w(b,q_1,q_2,r_1,r_2),\\
+        E&\defeq q_1\cdot b+r_1\doteq q_2\cdot b+r_2,\\ C&\defeq r_1\doteq r_2,\\ \vec{v}_{|j}&\defeq(v_1,\dots,v_j),\text{ and}\\
+        \vec{T}_{|j}&\defeq(T_1,\dots,T_j).
+    \end{align*}
+    Then,
+    \[
+        \Phi\defeq E\imp((r_1< b)
+            \imp((r_2\doteq b)
+            \imp(r_1\doteq r_2))).
+    \]
+    By Definition~\ref{defn:substitution}, for each $j\in\{1,\dots,5\}$,
+    \begin{align*}
+        \Phi[\vec{T}_{|j-1}/\vec{v}_{|j-1}]
+        &\equiv
+        E[\vec{T}_{|j-1}/\vec{v}_{|j-1}]
+        \imp
+        \bigl(
+            (r_1<b)[\vec{T}_{|j-1}/\vec{v}_{|j-1}]\\
+        &\qquad\quad\imp
+            (
+                (r_2<b)[\vec{T}_{|j-1}/\vec{v}_{|j-1}]
+        \imp
+                C[\vec{T}_{|j-1}/\vec{v}_{|j-1}]
+            )
+        \bigr).
+    \end{align*}
+    By Remark~\ref{rem:atomic-formulas}~a), $E[\vec{T}_{|j-1}/\vec{v}_{|j-1}]$ and $C[\vec{T}_{|j-1}/\vec{v}_{|j-1}]$ remain atomic, so $T_j$ is free for $v_j$ in both (Remark~\ref{rem:atomic-formulas}~b)).
+    
+    By Lemma~\ref{lem:iterated-<-subst}~c), $T_j$ is also free for $v_j$ in both $(r_1<b)[\vec{T}_{|j-1}/\vec{v}_{|j-1}]$ and $(r_2<b)[\vec{T}_{|j-1}/\vec{v}_{|j-1}]$.
+    
+    Hence $\fun{isFreeFor}\bigl(T_j,v_j,\Phi[\vec{T}_{|j-1}/\vec{v}_{|j-1}]\bigr)$ holds by Definition~\ref{defn:free-for-in}, and five successive applications of Lemma~\ref{lem:der-subst}~c) to $d_0$ yield
+    \[
+        d_5\colon\fun{Der}\bigl(\Phi[\vec{T}/\vec{v}]\bigr).
+    \]
+    Because single substitution distributes definitionally over $\imp$, $\doteq$, $+$, and ${}\cdot{}$ (Definitions~\ref{defn:ht-ren}~ii) and~\ref{defn:substitution}), $E[\vec{T}/\vec{v}]$ and $C[\vec{T}/\vec{v}]$ already coincide definitionally with the corresponding subformulas of $\Psi_w\bigl(b[\vec{T}/\vec{v}],\dots,r_2[\vec{T}/\vec{v}]\bigr)$.
+    
+    Applying Lemma~\ref{lem:iterated-<-subst}~b) to $(r_1<b)[\vec{T}/\vec{v}]$ and $(r_2<b)[\vec{T}/\vec{v}]$ and lifting through $\imp$ via Lemma~\ref{lem:constructor-congruence}~d) produce a path
+    \[
+        p_1\colon
+        \Phi[\vec{T}/\vec{v}]
+        \eq{\fun{Form}}
+        \Psi_w\bigl(b[\vec{T}/\vec{v}],\,q_1[\vec{T}/\vec{v}],\,q_2[\vec{T}/\vec{v}],\,r_1[\vec{T}/\vec{v}],\,r_2[\vec{T}/\vec{v}]\bigr).
+    \]
+    By Lemma~\ref{lem:iterated-subst}~a), we have paths $v_i[\vec{T}/\vec{v}]\eq{\fun{Term}}T_i$ for $i=1,\dots,5$. Applying $\fun{ap}$ to $\Psi_w$ one coordinate at a time along these five paths and concatenating yields
+    \[
+        p_2\colon
+        \Psi_w(
+            b[\vec{T}/\vec{v}],
+            q_1[\vec{T}/\vec{v}],
+            q_2[\vec{T}/\vec{v}],
+            r_1[\vec{T}/\vec{v}],
+            r_2[\vec{T}/\vec{v}]
+        )
+        \eq{\fun{Form}}
+        \Psi_w(B,Q_1,Q_2,R_1,R_2).
+    \]
+    Transporting $d_5$ along $p_1\ct p_2$ in $\fun{Der}$ inhabits $\fun{Der}\bigl(\Psi_w(B,Q_1,Q_2,R_1,R_2)\bigr)$.
+    %
+    
+\end{proof}
+
+\begin{lem}\label{lem:iterated-closed-<-subst}
+    Let\/ $k\colon\N$ and fix\/ $k$ pairwise distinct variables\/ $x_1,\dots,x_k\colon\fun{Var}$, and\/ $k$ closed terms\/ $t_1,\dots,t_k\colon\fun{Term}$. As in\/ {\upshape Lemma~\ref{lem:iterated-subst}}, for any term\/ $\tau\colon\fun{Term}$ and formula\/ $\varphi\colon\fun{Form}$, abbreviate the iterated substitutions by
+    \[
+        \tau[\vec{t}/\vec{x}]
+            \defeq\tau[t_1/x_1]\cdots[t_k/x_k]
+        \quad\text{and}\quad
+        \varphi[\vec{t}/\vec{x}]
+            \defeq\varphi[t_1/x_1]\cdots[t_k/x_k].
+    \]
+    Let\/ $s_1,s_2\colon\fun{Term}$, and let\/ $w\colon\fun{Var}$ be a fresh variable, not occurring free in either\/ $s_1$ or\/ $s_2$, used to bind\/ $s_1<s_2$ as in\/ {\upshape Notation~\ref{ntn:pa-order}}. If\/ $w$ is distinct from\/ $x_1,\dots,x_k$, then\/ $w$ does not occur free in either\/ $s_1[\vec{t}/\vec{x}]$ or\/ $s_2[\vec{t}/\vec{x}]$ and, using the same bound variable\/ $w$ for\/ $s_1[\vec{t}/\vec{x}]<s_2[\vec{t}/\vec{x}]$,
+    \[
+        (s_1<s_2)[\vec{t}/\vec{x}]
+        \eq{\fun{Form}}
+        \bigl(
+            s_1[\vec{t}/\vec{x}]<s_2[\vec{t}/\vec{x}]
+        \bigr).
+    \]
+\end{lem}
+
+\begin{proof}
+    We first show by induction on $k\colon\N$ that the variable $w$ does not occur free in either $s_1[\vec{t}/\vec{x}]$ or $s_2[\vec{t}/\vec{x}]$.
+    \begin{itemize}
+        \item For $k\equiv 0$, no substitution takes place, so $s_i[\vec{t}/\vec{x}]\equiv s_i$ and $\neg\fun{FV}(s_i)(w)$ holds by hypothesis for $i=1,2$.
+
+        \item For $k\equiv 1+h$, write $\vec x_{|h}\defeq(x_1,\dots,x_h)$ and $\vec t_{|h}\defeq(t_1,\dots,t_h)$, so that
+        \begin{equation}\label{eq:subst-2}\tag{$\dag$}
+            (\dummy)[\vec{t}/\vec{x}]
+            \equiv
+            (\dummy)[\vec t_{|h}/\vec x_{|h}][t_k/x_k].
+        \end{equation}
+        For each $i=1,2$, the induction hypothesis gives $\neg\fun{FV}(s_i[\vec t_{|h}/\vec x_{|h}])(w)$. Since $t_k$ is closed, $\neg\fun{FV}(t_k)(w)$ also holds. Applying~\eqref{eq:subst-2} together with Lemma~\ref{lem:term-substitution}~d) for
+        \[
+            \tau\defeq s_i[\vec t_{|h}/\vec x_{|h}],\quad u\defeq t_k,\quad
+            y\defeq x_k,\quad\text{and}\quad
+            z\defeq w
+        \]
+        yields $\neg\fun{FV}(s_i[\vec{t}/\vec{x}])(w)\equiv\neg\fun{Occ}(s_i[\vec{t}/\vec{x}])(w)$.
+    \end{itemize}
+    In particular, $w$ is a valid bound variable for $s_1[\vec{t}/\vec{x}]<s_2[\vec{t}/\vec{x}]$ in Notation~\ref{ntn:pa-order}.
+
+    To establish the path, we proceed in three steps:
+    \begin{enumerate}[1)]
+        \item Because $w$ is distinct from $x_1,\dots,x_k$, Lemma~\ref{lem:iterated-subst}~c) pushes $[\vec{t}/\vec{x}]$ past $\exists w$.
+
+        \item Applying Lemma~\ref{lem:iterated-subst}~b) distributes $[\vec{t}/\vec{x}]$ over $\doteq$ and both $+$ constructors (lifting the inner term paths via Lemma~\ref{lem:constructor-congruence}~b) and~c)), and Proposition~\ref{prop:derived-congruence}~d) lifts the resulting path through $\exists w$.
+
+        \item Since $\num{1}$ is closed and $w$ is distinct from $x_1,\dots,x_k$, Lemma~\ref{lem:iterated-subst}~a) yields
+        \[
+            \num{1}[\vec{t}/\vec{x}]\eq{\fun{Term}}\num{1}
+            \quad\text{and}\quad
+            w[\vec{t}/\vec{x}]\eq{\fun{Term}}w;
+        \]
+        lifting these paths through $+$ and $\doteq$ via Lemma~\ref{lem:constructor-congruence}~b) and~c) and through $\exists w$ via Proposition~\ref{prop:derived-congruence}~d) yields the final simplification.
+    \end{enumerate}
+    Concatenating these paths gives:
+    \begin{align*}
+        (s_1<s_2)[\vec{t}/\vec{x}]
+            &\equiv
+                \bigl(
+                    \exists w\,\bigl((\num{1}+w)+s_1\doteq s_2\bigr)
+                \bigr)[\vec{t}/\vec{x}]\\
+            &\eq{\fun{Form}}
+                \exists w\,\bigl(
+                    (
+                        (\num{1}+w)+s_1\doteq s_2
+                    )[\vec{t}/\vec{x}]
+                \bigr)\\
+            &\eq{\fun{Form}}
+                \exists w\,\bigl(
+                    (
+                        \num{1}[\vec{t}/\vec{x}]
+                        +
+                        w[\vec{t}/\vec{x}]
+                    )
+                    +
+                    s_1[\vec{t}/\vec{x}]
+                    \doteq
+                    s_2[\vec{t}/\vec{x}]
+                \bigr)\\
+            &\eq{\fun{Form}}
+                \exists w\,\bigl(
+                    (\num{1}+w)+s_1[\vec{t}/\vec{x}]
+                    \doteq
+                    s_2[\vec{t}/\vec{x}]
+                \bigr)\\
+            &\equiv
+                (
+                    s_1[\vec{t}/\vec{x}]
+                    <
+                    s_2[\vec{t}/\vec{x}]
+                ).
+    \end{align*}
+\end{proof}
+
+\begin{lem}[Evaluation of Closed Terms]\label{lem:closed-term-eval}
+    Let\/ $\rho\colon\fun{Env}$ be an environment.
+    \begin{enumerate}[a),font=\upshape]
+        \item For every natural number\/ $n\colon\N$, we have\/ $\fun{evalT}(\num{n},\rho)\eq\N n$.
+
+        \item For every closed term\/ $t\colon\fun{Term}$, if\/ $n\colon\N$ satisfies\/ $\fun{evalT}(t,\rho)\eq\N n$, then the type\/ $\fun{Der}(t\doteq\num{n})$ is inhabited.
+    \end{enumerate}
+\end{lem}
+
+\begin{proof}\ 
+    \begin{enumerate}[a)]
+        \item We proceed by induction on $n\colon\N$.
+        \begin{itemize}
+            \item For $n\equiv 0$, we have $\fun{evalT}(\num{0},\rho)\equiv\fun{evalT}(0,\rho)\equiv 0$, witnessed by $\fun{refl}_0$.
+        
+            \item For $n\equiv\fun{succ}(k)$, we have
+            \[
+                \fun{evalT}(\num{\fun{succ}(k)},\rho)
+                \equiv
+                \fun{evalT}\bigl(s(\num{k}),\rho\bigr)
+                \equiv
+                \fun{succ}\bigl(\fun{evalT}(\num{k},\rho)\bigr),
+            \]
+            so applying $\fun{ap}_{\fun{succ}}$ to the induction hypothesis $\fun{evalT}(\num{k},\rho)\eq\N k$ yields $\fun{evalT}(\num{\fun{succ}(k)},\rho)\eq\N\fun{succ}(k)$.
+        \end{itemize}
+
+        \item We first show by structural induction on $t\colon\fun{Term}$ that whenever $t$ is closed, the type $\fun{Der}\bigl(t\doteq\num{\fun{evalT}(t,\rho)}\bigr)$ is inhabited:
+        \begin{itemize}
+            \item \textsc{Case} $\fun{var}(x)$. Closedness supplies a witness $h\colon\prod_{y\colon\fun{Var}}\neg(y\eq{\fun{Var}}x)$, so $h(x)(\fun{refl}_x)\colon\fun0$, and $\fun{rec}_{\fun0}$ inhabits the goal.
+
+            \item \textsc{Case} $0$. Since $\fun{evalT}(0,\rho)\equiv 0$ and $\num{0}\equiv 0$, the reflexivity axiom $\fun{ax}_{\fun{Eq1}}(0)$ inhabits $\fun{Der}\bigl(0\doteq\num{\fun{evalT}(0,\rho)}\bigr)$.
+
+            \item \textsc{Case} $s(t')$. By Definition~\ref{defn:FV}, $\fun{FV}(s(t'))\equiv\fun{FV}(t')$, so $t'$ is closed. The induction hypothesis yields $d'\colon\fun{Der}\bigl(t'\doteq\num{\fun{evalT}(t',\rho)}\bigr)$. Applying Lemma~\ref{lem:term-congruence}~a) produces
+            \[
+                \fun{cong}_s(d')
+                \colon
+                \fun{Der}\bigl(s(t')\doteq s(\num{\fun{evalT}(t',\rho)})\bigr)
+                \equiv
+                \fun{Der}\bigl(s(t')\doteq\num{\fun{evalT}(s(t'),\rho)}\bigr).
+            \]
+
+            \item \textsc{Case} $t_1+t_2$. For every $y\colon\fun{Var}$, the closedness witness
+            \[
+                h(y)\colon\neg\lVert\fun{FV}(t_1)(y)+\fun{FV}(t_2)(y)\rVert
+            \]
+            restricts via $\lvert\fun{inl}(\dummy)\rvert$ and $\lvert\fun{inr}(\dummy)\rvert$ to witness that both $t_1$ and $t_2$ are closed. The induction hypotheses supply
+            \[
+                d_1\colon\fun{Der}\bigl(t_1\doteq\num{\fun{evalT}(t_1,\rho)}\bigr)
+                \quad\text{and}\quad
+                d_2\colon\fun{Der}\bigl(t_2\doteq\num{\fun{evalT}(t_2,\rho)}\bigr).
+            \]
+            By Lemma~\ref{lem:term-congruence}~b), Lemma~\ref{lem:numeral-addition}, and Lemma~\ref{lem:transitivity-equality},
+            \begin{align*}
+                c&\colon\fun{Der}\bigl(
+                    t_1+t_2
+                    \doteq
+                    \num{\fun{evalT}(t_1,\rho)}+\num{\fun{evalT}(t_2,\rho)}
+                \bigr)\\
+                a&\colon\fun{Der}\bigl(
+                    \num{\fun{evalT}(t_1,\rho)}+\num{\fun{evalT}(t_2,\rho)}
+                    \doteq
+                    \num{\fun{evalT}(t_1,\rho)+\fun{evalT}(t_2,\rho)}
+                \bigr)\\
+                d&\colon\fun{Der}\bigl(
+                    t_1+t_2\doteq\num{\fun{evalT}(t_1+t_2,\rho)}
+                \bigr).
+            \end{align*}
+            
+            \item \textsc{Case} $t_1\cdot t_2$. Analogous to addition.
+        \end{itemize}
+        Finally, given a path $p\colon\fun{evalT}(t,\rho)\eq\N n$, lifting
+        \[
+            \fun{ap}_{\fun{num}}(p)\colon
+                \num{\fun{evalT}(t,\rho)}
+                \eq{\fun{Term}}
+                \num{n}
+        \]
+        via Lemma~\ref{lem:constructor-congruence}~c) yields a path $\bigl(t\doteq\num{\fun{evalT}(t,\rho)}\bigr)\eq{\fun{Form}}(t\doteq\num{n})$. Transporting the derivation constructed above along this path in $\fun{Der}$ inhabits $\fun{Der}(t\doteq\num{n})$.\qedhere
+    \end{enumerate}
+\end{proof}
+
+\begin{lem}[Order of Closed Terms]\label{lem:closed-term-order}
+    Let\/ $t_1,t_2\colon\fun{Term}$ be closed terms, $\rho\colon\fun{Env}$ an environment, and\/ $w\colon\fun{Var}$ the bound variable used for\/ $t_1<t_2$ in\/ {\upshape Notation~\ref{ntn:pa-order}}. If\/ $\fun{evalT}(t_1,\rho)<\fun{evalT}(t_2,\rho)$, then the type\/ $\fun{Der}(t_1<t_2)$ is inhabited.
+\end{lem}
+
+\begin{proof}
+    Since $t_1$ and $t_2$ are closed, $w$ does not occur free in either term, so $t_1<t_2\equiv\exists w\,\bigl((\num{1}+w)+t_1\doteq t_2\bigr)$ is well-formed.
+    
+    Set $n_1\defeq\fun{evalT}(t_1,\rho)$ and $n_2\defeq\fun{evalT}(t_2,\rho)$. Because $n_1<n_2$, there exist $k_0\colon\N$ and a path $q\colon(1+k_0)+n_1\eq\N n_2$.
+
+    Consider the term $u\defeq(\num{1}+\num{k_0})+t_1$, which is closed by Proposition~\ref{prop:num-gives-closed-terms} and Lemma~\ref{lem:closed-add-mult}. By Definition~\ref{defn:evalT-evalF}, Lemma~\ref{lem:closed-term-eval}~a), Lemma~\ref{lem:binap} ($\fun{binap}_+$), and concatenation with $q$, we obtain a path
+    \[
+        \fun{evalT}(u,\rho)
+        \equiv
+        \bigl(\fun{evalT}(\num{1},\rho)+\fun{evalT}(\num{k_0},\rho)\bigr)+n_1
+        \eq\N
+        (1+k_0)+n_1
+        \eq\N
+        n_2.
+    \]
+    Applying Lemma~\ref{lem:closed-term-eval}~b) to $u$ and to $t_2$ (with $\fun{refl}_{n_2}$) yields derivations
+    \[
+        d_1\colon\fun{Der}(u\doteq\num{n_2})
+        \quad\text{and}\quad
+        d_2\colon\fun{Der}(t_2\doteq\num{n_2}).
+    \]
+    Applying Lemma~\ref{lem:symmetry-equality} to $d_2$ via $\fun{mp}$ gives $d_2'\colon\fun{Der}(\num{n_2}\doteq t_2)$, and Lemma~\ref{lem:transitivity-equality} yields
+    \[
+        d_3\defeq\fun{trans}(d_1,d_2')
+        \colon
+        \fun{Der}\bigl((\num{1}+\num{k_0})+t_1\doteq t_2\bigr).
+    \]
+    Now set the atomic formula $\alpha\defeq\bigl((\num{1}+w)+t_1\doteq t_2\bigr)$, so that $t_1<t_2\equiv\exists w\,\alpha$. By Remark~\ref{rem:atomic-formulas}~b), $\num{k_0}$ is free for $w$ in $\alpha$. By Definitions~\ref{defn:ht-ren}~ii) and~\ref{defn:substitution},
+    \[
+        \alpha[\num{k_0}/w]
+        \equiv
+            \bigl(\num{1}[\num{k_0}/w]+w[\num{k_0}/w]\bigr)
+            +t_1[\num{k_0}/w]
+            \doteq
+            t_2[\num{k_0}/w].
+    \]
+    Because $\num{1}$, $\num{k_0}$, $t_1$, and $t_2$ are closed, Lemma~\ref{lem:term-substitution}~b) gives $\num{1}[\num{k_0}/w]\eq{\fun{Term}}\num{1}$, $t_1[\num{k_0}/w]\eq{\fun{Term}}t_1$, and $t_2[\num{k_0}/w]\eq{\fun{Term}}t_2$, while Lemma~\ref{lem:iterated-subst}~a) (at $k\equiv 1$) gives $w[\num{k_0}/w]\eq{\fun{Term}}\num{k_0}$. Lifting these four term paths via Lemma~\ref{lem:constructor-congruence}~b) and~c) produces a path
+    \[
+        r\colon
+        \alpha[\num{k_0}/w]
+        \eq{\fun{Form}}
+        \bigl((\num{1}+\num{k_0})+t_1\doteq t_2\bigr).
+    \]
+    Transporting $d_3$ along $r^{-1}$ in $\fun{Der}$ and applying Lemma~\ref{lem:intro-exists} ($\fun{intro}_\exists$) with witness $\num{k_0}$ inhabit $\fun{Der}(\exists w\,\alpha)\equiv\fun{Der}(t_1<t_2)$.
+\end{proof}
+
 \subsection{Representability of Primitive Recursive Functions}
 
-To treat the primitive recursion constructor inside Peano Arithmetic, we must quantify over finite computation traces $\formseq{a_0,\dots,a_n}$ using only quantification over single natural numbers. Using Definition~\ref{defn:euclidean-division}, we define G\"odel's $\beta$-function metatheoretically by
-\[
-    \beta(c,d,i)\defeq\fun{rem}\bigl(c,\,1+(1+i)\cdot d\bigr).
-\]
+In this section we show how to quantify over finite sequences of natural numbers $\formseq{a_0,\dots,a_n}$ using only quantification over single natural numbers, and use this coding to prove that every primitive recursive function is representable in Peano Arithmetic.
 
-\begin{lem}[G\"odel's $\beta$-Function]\label{lem:beta-function}
-    The function\/ $\beta\colon\N^3\to\N$ satisfies the following two properties:
+\begin{rem}[The Obstruction to Prime-Power Decoding]\label{rem:prime-coding-obstruction}
+    It is instructive to pinpoint exactly where prime-power coding $c\defeq p_0^{a_0}\cdot p_1^{a_1}\cdots p_n^{a_n}$ stalls inside Peano Arithmetic.
+    
+    The obstruction is \textsl{not} divisibility or primality; using only $+$, ${}\cdot{}$, and $<$, we can define divisibility, primality, and the prime-power predicate:
+    \begin{align*}
+        u\mid v
+            &\defeq\exists q\,(q\cdot u\doteq v),\\
+        \fun{Prime}(p)
+            &\defeq
+                (\num{1}<p)
+                \land
+                \forall d\,\bigl(
+                    d\mid p
+                    \imp
+                    (d\doteq\num{1}\lor d\doteq p)
+                \bigr),\\
+        \fun{Pow}(p,z)
+            &\defeq
+                \fun{Prime}(p)
+                \land
+                (\num{0}<z)
+                \land
+                \forall q\,\bigl(
+                    \fun{Prime}(q)\land q\mid z
+                    \imp
+                    q\doteq p
+                \bigr).
+    \end{align*}
+    Indeed, for any $c\ge 1$ and any prime $p$, the formula
+    \[
+        \fun{Pow}(p,z)
+        \land
+        (z\mid c)
+        \land
+        \neg(p\cdot z\mid c)
+    \]
+    isolates the exact $p$-primary component $z\eq\N p^a$ dividing $c$ (including $z\eq\N 1$ when $a\eq\N 0$).
+
+    The obstruction is that a first-order formula has fixed finite length and therefore cannot directly express unbounded iteration or the cardinality of a definable finite set.
+    
+    To verify a primitive recursion step $a_{1+i}\eq\N h(\vec{x},i,a_i)$ for a \textsl{variable} index~$i$, the decoder must take $i$ as input and recover the numerical value $a_i$ itself. This requires overcoming two issues that fixed-length formulas in $(+,{}\cdot{})$ cannot span directly:
+    \begin{enumerate}[1.]
+        \item \textit{From index to prime\/ $i\mapsto p_i$:} For a concrete numeral such as $\num{2}$, one can chain the definable next-prime relation a fixed number of times. For a bound variable $i$, specifying that $p$ is the $i$-th prime requires either iterating the next-prime step $i$ times or asserting that the set $\{q<p\mid\fun{Prime}(q)\}$ has cardinality $i$.
+
+        \item \textit{From prime power to exponent $(p^y\eq\N z)\mapsto y$:} Although $z\eq\N p_i^{a_i}$ can be isolated from $c$ once $p_i$ is known, recovering the exponent $y\eq\N a_i$ as a number requires either iterating multiplication by $p_i$ exactly $y$ times starting from $\num{1}$, or asserting that the set of proper divisors $\{d<z\mid d\mid z\}$ has cardinality $y$.
+    \end{enumerate}
+    Both issues reduce to quantifying over finite sequences of unbounded length, which is precisely the capability we are trying to establish in order to represent primitive recursion.
+
+    As we will see below, G\"odel's $\beta$-function removes both obstructions at once: it replaces the $i$th prime~$p_i$ by the polynomial modulus
+    \[
+        m(i)\defeq \num{1}+(\num{1}+i)\cdot d,
+    \]
+    and replaces exponent extraction by a single existentially quantified remainder condition
+    \[
+        \exists q\,\bigl(
+            c\doteq q\cdot m(i)+y\land y<m(i)
+        \bigr).
+    \]
+\end{rem}
+
+\begin{defn}
+    The \textsl{factorial} function $\dummy!\colon\N\to\N$ is recursively defined by
+    \[
+        0!\defeq 1
+        \quad\text{and}\quad
+        (1+k)!\defeq(1+k)\cdot k!.
+    \]
+\end{defn}
+
+\begin{lem}\label{lem:factorial}
+    For every\/ $k\colon\N$, the factorial\/ $k!$ satisfies:
     \begin{enumerate}[a),font=\upshape]
-        \item \textsc{Representability:} The function\/ $\beta$ is representable in Peano Arithmetic in the sense of Definition~\ref{defn:representable-function}.
+        \item $1\le k!$;
 
-        \item \textsc{Sequence Coding:} For every\/ $n\colon\N$ and every function\/ $a\colon\N\to\N$, there exist\/ $c,d\colon\N$ such that for every\/ $i\colon\N$ with\/ $i\le n$,
+        \item $k\le k!$;
+
+        \item $p\mid k!$ for every\/ $p\colon\N$ with\/ $1\le p\le k$.
+    \end{enumerate}
+\end{lem}
+
+\needspace{2\baselineskip}
+\begin{proof} In all cases we proceed by induction on $k\colon\N$.
+    \begin{enumerate}[a)]
+        \item For $k\equiv 0$, we have $0!\equiv 1\ge 1$.
+        
+        For $k\equiv 1+h$, the induction hypothesis gives $1\le h!$ and so
         \[
-            \beta(c,d,i)\eq\N a(i).
+            (1+h)!
+            \equiv(1+h)\cdot h!
+            \eq\N h!+h\cdot h!
+            \ge h!
+            \ge1.
+        \]
+
+        \item For $k\equiv 0$, we have $0\le 1\equiv 0!$.
+        
+        For $k\equiv 1+h$, part~a) gives $1\le h!$, so
+        \[
+            1+h
+            \eq\N (1+h)\cdot 1
+            \le (1+h)\cdot h!
+            \equiv (1+h)!.
+        \]
+
+        \item For $k\equiv 0$, there is no $p\colon\N$ satisfying $1\le p\le 0$, so the claim holds vacuously.
+        
+        For $k\equiv 1+h$, suppose $1\le p\le 1+h$; then either $p\le h$ or $p\eq\N 1+h$.
+        \begin{itemize}
+            \item If $p\le h$, the induction hypothesis gives $p\mid h!$, say $h!\eq\N t\cdot p$ for some $t\colon\N$. Then
+            \[
+                (1+h)!
+                \equiv (1+h)\cdot h!
+                \eq\N (1+h)\cdot (t\cdot p)
+                \eq\N \bigl((1+h)\cdot t\bigr)\cdot p,
+            \]
+            so $p\mid (1+h)!$.
+
+            \item If $p\eq\N 1+h$, commutativity of multiplication gives
+            \[
+                (1+h)!
+                \equiv (1+h)\cdot h!
+                \eq\N h!\cdot (1+h)
+                \eq\N h!\cdot p,
+            \]
+            and $p\mid (1+h)!$. \qedhere
+        \end{itemize}
+    \end{enumerate}
+\end{proof}
+
+\begin{lem}[G\"odel's Moduli]\label{lem:beta-moduli}
+    Let\/ $M\colon\N$, set\/ $d\defeq M!$, and define the family of moduli
+    \begin{align*}
+        m&\colon\N\to\N\\
+        m(i)&\defeq1+(1+i)\cdot d.
+    \end{align*}
+    Then:
+    \begin{enumerate}[a),font=\upshape]
+        \item For every\/ $i\colon\N$, we have\/ $M<m(i)$ and\/ $m(i)\ge1$.
+
+        \item For every\/ $i\colon\N$, we have\/ $\fun{gcd}\bigl(m(i),d\bigr)\eq\N 1$.
+
+        \item For all\/ $i,j\colon\N$ with\/ $i<j\le M$, we have\/ $\fun{gcd}\bigl(m(i),m(j)\bigr)\eq\N 1$.
+    \end{enumerate}
+\end{lem}
+
+\needspace{2\baselineskip}
+\begin{proof}\ 
+    \begin{enumerate}[a)]
+        \item Since $M\le M!\equiv d$ by Lemma~\ref{lem:factorial}~b), and $1+i\ge 1$, we have
+        \[
+            M\le d\le (1+i)\cdot d < 1+(1+i)\cdot d\equiv m(i),
+        \]
+        which in particular gives $m(i)\ge 1$.
+
+        \item Set $g\defeq\fun{gcd}\bigl(m(i),d\bigr)$. Since $g\mid m(i)$ and $g\mid d$, we can write 
+        \[
+            m(i)\eq\N s\cdot g
+            \quad\text{and}\quad
+            (1+i)\cdot d\eq\N t\cdot g.
+        \]
+        Then,
+        \[
+            s\cdot g\eq\N 1+t\cdot g.
+        \]
+        Because $m(i)\ge 1$, we have $g\ge 1$, and $t\cdot g<s\cdot g$ forces $t<s$. Writing $s\eq\N w+t$ with $w\ge 1$ gives $w\cdot g+t\cdot g\eq\N 1+t\cdot g$, so additive cancellation yields $w\cdot g\eq\N 1$ and hence $g\eq\N 1$.
+
+        \item Set $g\defeq\fun{gcd}\bigl(m(i),m(j)\bigr)$, and write $j\eq\N k+i$ with $1\le k\le j\le M$.
+        
+        If $c\mid g$ and $c\mid d$, then $c\mid m(i)$ and $c\mid d$. Hence, $c\mid\fun{gcd}\bigl(m(i),d\bigr)\eq\N1$ by part~b) and Proposition~\ref{prop:coprimality}~a). Thus 
+        \[\tag{$\dag$}
+            \fun{gcd}(g,d)\eq\N1.
+        \]
+        Expanding $m(j)$ gives
+        \begin{align*}
+            m(j)
+                &\equiv1+(1+j)\cdot d\\
+                &\eq\N1+\bigl(k+(1+i)\bigr)\cdot d\\
+                &\eq\N
+                    \bigl(1+(1+i)\cdot d\bigr)+k\cdot d\\
+                &\equiv m(i)+k\cdot d.\tag{$\ddag$}
+        \end{align*}
+        Since $g\mid m(i)$ and $g\mid m(j)$ with $m(i)<m(j)$, we must have $g\ge 1$. Write $m(i)\eq\N u\cdot g$ and $m(j)\eq\N v\cdot g$. Then $u<v$, say $v\eq\N w+u$.
+        
+        After replacing in ($\ddag$) and canceling, we obtain $k\cdot d\eq\N w\cdot g$, i.e., $g\mid k\cdot d$.
+        
+        By Proposition~\ref{prop:coprimality}~c) and ($\dag$), we deduce $g\mid k$. Because $k\ge 1$, this gives $1\le g\le k\le M$, so $g\mid M!\equiv d$ by Lemma~\ref{lem:factorial}~c).
+        
+        Then $g$ divides both $g$ and $d$ and so Proposition~\ref{prop:coprimality}~a) yields 
+        \[
+            g\mid\fun{gcd}(g,d)\eq\N 1,
+        \]
+        which implies $g\eq\N 1$, as wanted. \qedhere
+    \end{enumerate}
+\end{proof}
+
+\begin{defn}\label{defn:beta}
+    Using Definition~\ref{defn:euclidean-division}, we define the \textsl{G\"odel $\beta$-function} metatheoretically by
+    \[
+        \beta(c,d,i)\defeq\fun{rem}\bigl(c,\,1+(1+i)\cdot d\bigr).
+    \]
+\end{defn}
+
+\begin{defn}[$\beta$-Formula]\label{defn:beta-formula}
+    For any terms $t_2,t_3\colon\fun{Term}$, define the \textsl{modulus term}
+    \[
+        M(t_2,t_3)\defeq\num{1}+(\num{1}+t_3)\cdot t_2.
+    \]
+    Fix pairwise distinct variables $x_1,x_2,x_3,y,q,w\colon\fun{Var}$, using $w$ as the bound variable of strict order as in Notation~\ref{ntn:pa-order}. For any five terms $t_1,t_2,t_3,u,s\colon\fun{Term}$, define the formulas
+    \begin{align*}
+        \theta_\beta(t_1,t_2,t_3,u,s)
+        &\defeq
+            \bigl(t_1\doteq s\cdot M(t_2,t_3)+u\bigr)
+            \land
+            \exists w\,\bigl((\num{1}+w)+u\doteq M(t_2,t_3)\bigr),\\
+        \varphi_\beta(t_1,t_2,t_3,u)
+        &\defeq
+            \exists q\,\theta_\beta(t_1,t_2,t_3,u,q).
+    \end{align*}
+    Whenever $w$ does not occur free in either $t_2$, $t_3$, or $u$, Definition~\ref{defn:FV} and closedness of $\num{1}$ ensure that $w$ does not occur free in $M(t_2,t_3)$, so $\theta_\beta(t_1,t_2,t_3,u,s)$ coincides definitionally with
+    \[
+        \bigl(t_1\doteq s\cdot M(t_2,t_3)+u\bigr)
+        \land
+        \bigl(u<M(t_2,t_3)\bigr).
+    \]
+    In particular, we define the \textsl{$\beta$-formula} as
+    \[
+        \varphi_\beta\defeq\varphi_\beta(x_1,x_2,x_3,y),
+    \]
+    whose free variables are all among $x_1,x_2,x_3,y$.
+\end{defn}
+
+\begin{lem}\label{lem:beta-inner-subst}
+    Fix\/ $w\colon\fun{Var}$ as in {\upshape Definition~\ref{defn:beta-formula}}, let\/ $k\colon\N$, $\vec{z}\defeq(z_1,\dots,z_k)$ with pairwise distinct variables, distinct from\/ $w$, and let\/ $\vec{\tau}\defeq(\tau_1,\dots,\tau_k)$ be terms such that\/ $\neg\fun{FV}(\tau_i)(z_j)$ holds for all\/ $1\le i<j\le k$ and\/ $\neg\fun{FV}(\tau_j)(w)$ holds for all\/ $1\le j\le k$ (both automatic when\/ $\tau_1,\dots,\tau_k$ are closed). Then:
+    \begin{enumerate}[a),font=\upshape]
+        \item For any terms\/ $a_2,a_3\colon\fun{Term}$,
+        \[
+            M(a_2,a_3)[\vec{\tau}/\vec{z}]
+            \eq{\fun{Term}}
+            M\bigl(a_2[\vec{\tau}/\vec{z}],\,a_3[\vec{\tau}/\vec{z}]\bigr).
+        \]
+
+        \item For any terms\/ $a_1,a_2,a_3,b,s\colon\fun{Term}$ such that\/ $w$ does not occur free in any of\/ $a_2,a_3,b$,
+        \[
+            \theta_\beta(a_1,a_2,a_3,b,s)[\vec{\tau}/\vec{z}]
+            \eq{\fun{Form}}
+            \theta_\beta\bigl(
+                a_1[\vec{\tau}/\vec{z}],\,
+                a_2[\vec{\tau}/\vec{z}],\,
+                a_3[\vec{\tau}/\vec{z}],\,
+                b[\vec{\tau}/\vec{z}],\,
+                s[\vec{\tau}/\vec{z}]
+            \bigr).
+        \]
+    \end{enumerate}
+\end{lem}
+
+\begin{proof}\ 
+    \begin{enumerate}[a)]
+        \item Recall that $M(a_2,a_3)\equiv\num{1}+(\num{1}+a_3)\cdot a_2$. Applying Lemma~\ref{lem:iterated-subst}~b) successively to the outer $+$, ${}\cdot{}$, and the inner $+$ (lifting the inner term paths via Lemma~\ref{lem:constructor-congruence}) gives
+        \[
+            M(a_2,a_3)[\vec{\tau}/\vec{z}]
+            \eq{\fun{Term}}
+            \num{1}[\vec{\tau}/\vec{z}]
+            +\bigl(\num{1}[\vec{\tau}/\vec{z}]+a_3[\vec{\tau}/\vec{z}]\bigr)\cdot a_2[\vec{\tau}/\vec{z}].
+        \]
+        Because $\num{1}$ is closed, Lemma~\ref{lem:iterated-subst}~a) gives $\num{1}[\vec{\tau}/\vec{z}]\eq{\fun{Term}}\num{1}$. Lifting this path into both occurrences of $\num{1}[\vec{\tau}/\vec{z}]$ via Lemma~\ref{lem:constructor-congruence} (using part~b) for $+$) yields
+        \[
+            p_M\colon
+            M(a_2,a_3)[\vec{\tau}/\vec{z}]
+            \eq{\fun{Term}}
+            M\bigl(a_2[\vec{\tau}/\vec{z}],\,a_3[\vec{\tau}/\vec{z}]\bigr).
+        \]
+
+        \item Because $w$ does not occur free in $a_2,a_3$, or $b$, it does not occur free in $M(a_2,a_3)$ either, so
+        \[
+            \theta_\beta(a_1,a_2,a_3,b,s)
+            \equiv
+            \bigl(a_1\doteq s\cdot M(a_2,a_3)+b\bigr)
+            \land
+            \bigl(b<M(a_2,a_3)\bigr).
+        \]
+        Distributing $[\vec{\tau}/\vec{z}]$ over $\land$ via Lemma~\ref{lem:iterated-subst}~b) yields
+        \begin{align*}
+            p_\land\colon
+            \theta_\beta(a_1,a_2,a_3,b,s)[\vec{\tau}/\vec{z}]
+            &\eq{\fun{Form}}(
+                a_1\doteq s\cdot M(a_2,a_3)+b
+            )[\vec{\tau}/\vec{z}]\\
+            &\qquad\qquad\land
+            (b<M(a_2,a_3))[\vec{\tau}/\vec{z}].
+        \end{align*}
+        For the left conjunct, applying Lemma~\ref{lem:iterated-subst}~b) to $\doteq$, ${}\cdot{}$, and $+$ and lifting $p_M$ from part~a) through ${}\cdot{}$, $+$, and $\doteq$ via Lemma~\ref{lem:constructor-congruence} (parts~b) and~c) for $+$ and $\doteq$) produce
+        \begin{align*}
+            r_1\colon
+            (a_1\doteq s\cdot M(a_2,a_3)+b)[\vec{\tau}/\vec{z}]
+            &\eq{\fun{Form}}
+            (
+                a_1[\vec{\tau}/\vec{z}]
+                \doteq\\
+            &\quad s[\vec{\tau}/\vec{z}]
+                    \cdot M(
+                        a_2[\vec{\tau}/\vec{z}],
+                        a_3[\vec{\tau}/\vec{z}]
+                    )
+                    +
+                    b[\vec{\tau}/\vec{z}]
+            ).
+        \end{align*}
+        For the right conjunct, since $w$ is distinct from $z_1,\dots,z_k$ and does not occur free in $b$, $M(a_2,a_3)$, or any $\tau_j$, Lemma~\ref{lem:iterated-<-subst}~b) yields
+        \[
+            \bigl(b<M(a_2,a_3)\bigr)[\vec{\tau}/\vec{z}]
+            \eq{\fun{Form}}
+            \exists w\,\bigl(
+                (\num{1}+w)+b[\vec{\tau}/\vec{z}]
+                \doteq
+                M(a_2,a_3)[\vec{\tau}/\vec{z}]
+            \bigr).
+        \]
+        Lifting $p_M$ through $\doteq$ via Lemma~\ref{lem:constructor-congruence}~c) and through $\exists w$ via Proposition~\ref{prop:derived-congruence}~d), and concatenating, yield
+        \[
+            r_2\colon
+            (b<M(a_2,a_3))[\vec{\tau}/\vec{z}]
+            \eq{\fun{Form}}
+            \exists w(
+                (\num{1}+w)+b[\vec{\tau}/\vec{z}]
+                \doteq
+                M(
+                    a_2[\vec{\tau}/\vec{z}],
+                    a_3[\vec{\tau}/\vec{z}]
+                )
+            ).
+        \]
+        Combining $r_1$ and $r_2$ via Proposition~\ref{prop:derived-congruence}~a) and concatenating with $p_\land$ establish part~b).
+    \end{enumerate}
+\end{proof}
+
+\begin{lem}\label{lem:beta-subst}
+    Fix pairwise distinct variables\/ $x_1,x_2,x_3,y,q,w\colon\fun{Var}$ as in {\upshape Definition~\ref{defn:beta-formula}}, and natural numbers\/ $c,d,i,r_0,q_0\colon\N$. Write\/ $\vec{x}\defeq(x_1,x_2,x_3)$ and\/ $\vec{t}\defeq(\num{c},\num{d},\num{i})$. Then:
+    \begin{enumerate}[a),font=\upshape]
+        \item There is a path
+        \[
+            \varphi_\beta[\vec{t}/\vec{x}]
+            \eq{\fun{Form}}
+            \varphi_\beta(\num{c},\num{d},\num{i},y).
+        \]
+
+        \item There is a path
+        \[
+            \varphi_\beta[\vec{t}/\vec{x}][\num{r_0}/y]
+            \eq{\fun{Form}}
+            \varphi_\beta(\num{c},\num{d},\num{i},\num{r_0}).
+        \]
+
+        \item The admissibility condition\/ $\fun{isFreeFor}\bigl(\num{q_0},q,\theta_\beta(\num{c},\num{d},\num{i},\num{r_0},q)\bigr)$ holds, and there is a path
+        \[
+            \theta_\beta(\num{c},\num{d},\num{i},\num{r_0},q)[\num{q_0}/q]
+            \eq{\fun{Form}}
+            \theta_\beta(\num{c},\num{d},\num{i},\num{r_0},\num{q_0}).
         \]
     \end{enumerate}
 \end{lem}
 
 \begin{proof}
-    \textsc{Proof of (a).}
-    Fix four distinct variables $c,d,i,y\colon\fun{Var}$ and a fresh variable $q\colon\fun{Var}$. Using Notation~\ref{ntn:pa-order}, define $\varphi_\beta\colon\fun{Form}$ (with free variables $c,d,i,y$) by
-    \[
-        \varphi_\beta(c,d,i,y)
-        \defeq
-        \exists q.\,\Bigl(
-            c \doteq q\cdot\bigl(\num{1}+(\num{1}+i)\cdot d\bigr)+y
-            \;\land\;
-            y < \num{1}+(\num{1}+i)\cdot d
-        \Bigr).
-    \]
-    Fix arbitrary $c_0,d_0,i_0\colon\N$, and set
-    \[
-        b_0\defeq 1+(1+i_0)\cdot d_0,
-        \qquad
-        q_0\defeq\fun{quot}(c_0,b_0),
-        \qquad
-        r_0\defeq\fun{rem}(c_0,b_0)\equiv\beta(c_0,d_0,i_0).
-    \]
-    By Proposition~\ref{prop:euclidean-division}(a), we have $c_0\eq\N q_0\cdot b_0+r_0$ and $r_0<b_0$, so there exists $w_0\colon\N$ with $(1+w_0)+r_0\eq\N b_0$. By Lemma~\ref{lem:pa-numeral-faithfulness}, Peano Arithmetic proves
-    \[
-        \num{1}+(\num{1}+\num{i_0})\cdot\num{d_0}\doteq\num{b_0},
-        \qquad
-        \num{c_0}\doteq\num{q_0}\cdot\num{b_0}+\num{r_0},
-        \qquad
-        (\num{1}+\num{w_0})+\num{r_0}\doteq\num{b_0}.
-    \]
-    \begin{itemize}
-        \item \textsc{Positive derivation:} Substituting the first equality into the other two and applying existential introduction with witnesses $\num{w_0}$ and $\num{q_0}$ yields an inhabitant of $\fun{Der}\bigl(\varphi_\beta(\num{c_0},\num{d_0},\num{i_0},\num{r_0})\bigr)$.
-
-        \item \textsc{Functional uniqueness:} Working inside Peano Arithmetic, assume $\varphi_\beta(\num{c_0},\num{d_0},\num{i_0},y)$ and unpack a witness $q$. Substituting $\num{1}+(\num{1}+\num{i_0})\cdot\num{d_0}\doteq\num{b_0}$ and $\num{c_0}\doteq\num{q_0}\cdot\num{b_0}+\num{r_0}$ gives
+    By Proposition~\ref{prop:num-gives-closed-terms}, the numerals $\num{c},\num{d},\num{i},\num{r_0},\num{q_0}$ are closed.
+    \begin{enumerate}[a)]
+        \item Because $q$ is distinct from $x_1,x_2,x_3$, Lemma~\ref{lem:iterated-subst}~c) (at $k\equiv 3$) yields
         \[
-            q\cdot\num{b_0}+y\doteq\num{q_0}\cdot\num{b_0}+\num{r_0},
-            \qquad
-            y<\num{b_0},
-            \qquad
-            \num{r_0}<\num{b_0},
+            \varphi_\beta[\vec{t}/\vec{x}]
+            \eq{\fun{Form}}
+            \exists q\,\bigl(\theta_\beta(x_1,x_2,x_3,y,q)[\vec{t}/\vec{x}]\bigr).
         \]
-        whence Lemma~\ref{lem:pa-euclid-unique} immediately yields $y\doteq\num{r_0}$. Universal generalization over $y$ establishes functional uniqueness; combining this with Theorem~\ref{thm:inequality} gives $\fun{Der}\bigl(\neg\varphi_\beta(\num{c_0},\num{d_0},\num{i_0},\num{m})\bigr)$ whenever $\neg(m\eq\N r_0)$.
-    \end{itemize}
+        Applying Lemma~\ref{lem:beta-inner-subst}~b) (since $w$ is distinct from $x_1,x_2,x_3,y$) distributes $[\vec{t}/\vec{x}]$ onto the five arguments of $\theta_\beta$. By Lemma~\ref{lem:iterated-subst}~a), these five terms reduce to $\num{c},\num{d},\num{i},y,q$; applying $\fun{ap}$ to $\theta_\beta$ one coordinate at a time and concatenating yield
+        \[
+            \theta_\beta(x_1,x_2,x_3,y,q)[\vec{t}/\vec{x}]
+            \eq{\fun{Form}}
+            \theta_\beta(\num{c},\num{d},\num{i},y,q).
+        \]
+        Lifting this path through $\exists q$ via Proposition~\ref{prop:derived-congruence}~d) and concatenating with the first path give $\varphi_\beta[\vec{t}/\vec{x}]\eq{\fun{Form}}\varphi_\beta(\num{c},\num{d},\num{i},y)$.
 
-    \medskip
-    \noindent\textsc{Proof of (b).}
-    Given $n\colon\N$ and $a\colon\N\to\N$, define $M\defeq\fun{max}\bigl(n,a(0),\dots,a(n)\bigr)$, $d\defeq M!$, and $m(i)\defeq 1+(1+i)\cdot d$ for $i\colon\N$. Recall that $1\le M!$, $M\le M!$, and $p\mid M!$ for every $p\colon\N$ with $1\le p\le M$. Hence, for every $i\le n$, we have $m(i)\ge 1$ and
-    \[
-        a(i)\le M\le M!\equiv d\le (1+i)\cdot d < 1+(1+i)\cdot d\equiv m(i).
-    \]
-    We verify that $\fun{gcd}\bigl(m(i),m(j)\bigr)\eq\N 1$ whenever $i<j\le n$. Set $p\defeq\fun{gcd}\bigl(m(i),m(j)\bigr)$ and write $j\eq\N k+i$ with $1\le k\le n\le M$:
-    \begin{itemize}
-        \item Any common divisor $e$ of $p$ and $d$ divides both $m(i)\equiv 1+(1+i)\cdot d$ and $(1+i)\cdot d$, hence divides~$1$; thus $\fun{gcd}(p,d)\eq\N 1$.
+        \item Set $\vec{x}'\defeq(x_1,x_2,x_3,y)$ and $\vec{t}'\defeq(\num{c},\num{d},\num{i},\num{r_0})$, so that $\varphi_\beta[\vec{t}/\vec{x}][\num{r_0}/y]\equiv\varphi_\beta[\vec{t}'/\vec{x}']$. Repeating the argument of part~a) at $k\equiv 4$—using Lemma~\ref{lem:iterated-subst}~c) for $\exists q$, Lemma~\ref{lem:beta-inner-subst}~b) for $\theta_\beta$, Lemma~\ref{lem:iterated-subst}~a) to reduce the five arguments to $\num{c},\num{d},\num{i},\num{r_0},q$, and Proposition~\ref{prop:derived-congruence}~d) for $\exists q$—yields $\varphi_\beta[\vec{t}'/\vec{x}']\eq{\fun{Form}}\varphi_\beta(\num{c},\num{d},\num{i},\num{r_0})$.
 
-        \item Expanding $m(j)$ gives $m(j)\eq\N m(i)+k\cdot d$. Since $p\mid m(i)$ and $p\mid m(j)$ with $m(i)<m(j)$, it follows that $p\mid k\cdot d$.
+        \item By Lemma~\ref{lem:closed-add-mult}, $M(\num{d},\num{i})$ is closed, so $w$ does not occur free in $\num{r_0}$, $M(\num{d},\num{i})$, or $\num{q_0}$, and $\theta_\beta(\num{c},\num{d},\num{i},\num{r_0},q)\equiv\bigl(\num{c}\doteq q\cdot M(\num{d},\num{i})+\num{r_0}\bigr)\land\bigl(\num{r_0}<M(\num{d},\num{i})\bigr)$. The left conjunct is atomic, so $\num{q_0}$ is free for $q$ in it by Remark~\ref{rem:atomic-formulas}~b); since $\neg(q\eq{\fun{Var}}w)$, Lemma~\ref{lem:single-<-subst}~a) gives $\fun{isFreeFor}\bigl(\num{q_0},q,\num{r_0}<M(\num{d},\num{i})\bigr)$ for the right conjunct. Since $\alpha\land\beta\equiv\neg(\alpha\imp\neg\beta)$, Definition~\ref{defn:free-for-in} combines both witnesses to inhabit $\fun{isFreeFor}\bigl(\num{q_0},q,\theta_\beta(\num{c},\num{d},\num{i},\num{r_0},q)\bigr)$.
 
-        \item By Proposition~\ref{prop:coprimality}(c), $\fun{gcd}(p,d)\eq\N 1$ and $p\mid k\cdot d$ imply $p\mid k$. Because $k\ge 1$, this gives $1\le p\le k\le M$, so $p\mid M!\equiv d$.
-
-        \item Since $p$ divides both $p$ and $d$, Proposition~\ref{prop:coprimality}(a) gives $p\mid\fun{gcd}(p,d)\eq\N 1$, whence $p\eq\N 1$.
-    \end{itemize}
-    Applying Theorem~\ref{thm:crt} to the family of moduli $m$ and the function $a$ yields $c\colon\N$ such that $\beta(c,d,i)\equiv\fun{rem}\bigl(c,m(i)\bigr)\eq\N a(i)$ for all $i\le n$.
+        For the path, applying Lemma~\ref{lem:beta-inner-subst}~b) at $k\equiv 1$ with $z_1\equiv q$ and $\tau_1\equiv\num{q_0}$ distributes $[\num{q_0}/q]$ onto the five arguments of $\theta_\beta(\num{c},\num{d},\num{i},\num{r_0},q)$. By Lemma~\ref{lem:iterated-subst}~a), these reduce to $\num{c},\num{d},\num{i},\num{r_0},\num{q_0}$, and applying $\fun{ap}$ coordinatewise to $\theta_\beta$ produces $\theta_\beta(\num{c},\num{d},\num{i},\num{r_0},q)[\num{q_0}/q]\eq{\fun{Form}}\theta_\beta(\num{c},\num{d},\num{i},\num{r_0},\num{q_0})$.\qedhere
+    \end{enumerate}
 \end{proof}
+
+\begin{thm}[G\"odel's $\beta$-Function]\label{thm:beta-function}
+    The function\/ $\beta\colon\N^3\to\N$ satisfies the following two properties:
+    \begin{enumerate}[a),font=\upshape]
+        \item The function\/ $\beta$ is representable in the sense of\/ {\upshape Definition~\ref{defn:representable-function}}.
+
+        \item For every\/ $n\colon\N$ and every function\/ $a\colon\N\to\N$, there exist\/ $c,d\colon\N$ such that for every\/ $i\colon\N$ with\/ $i\le n$,
+        \[
+            \beta(c,d,i)\eq\N a(i).
+        \]
+    \end{enumerate}
+\end{thm}
+
+\begin{proof}\ 
+    \begin{enumerate}[a)]
+        \item Fix pairwise distinct variables $x_1,x_2,x_3,y,q,w\colon\fun{Var}$, using $w$ as the bound variable in the strict order abbreviations of Notation~\ref{ntn:pa-order} below. Writing
+        \[
+            M(t_2,t_3)\defeq\num{1}+(\num{1}+t_3)\cdot t_2
+        \]
+        for any terms $t_2,t_3\colon\fun{Term}$, define
+        \[
+            \varphi_\beta
+            \defeq
+            \exists q\,\bigl(
+                (x_1\doteq q\cdot M(x_2,x_3)+y)
+                \land
+                (y<M(x_2,x_3))
+            \bigr).
+        \]
+        Since $q$ and $w$ are bound and $\num{1}$ is closed (Proposition~\ref{prop:num-gives-closed-terms}), all free variables of $\varphi_\beta$ lie among $x_1,x_2,x_3,y$.
+
+        Fix $c,d,i\colon\N$, and set
+        \[
+            m\defeq 1+(1+i)\cdot d\ge 1,\quad
+            q_0\defeq\fun{quot}(c,m),\quad
+            r_0\defeq\fun{rem}(c,m)\equiv\beta(c,d,i).
+        \]
+        By Proposition~\ref{prop:euclidean-division}~a),
+        \[
+            c\eq\N q_0\cdot m+r_0
+            \quad\text{and}\quad
+            r_0<m.
+        \]
+        Write $\vec{x}\defeq(x_1,x_2,x_3)$ and $\vec{t}\defeq(\num{c},\num{d},\num{i})$, and set
+        \begin{align*}
+            \psi_1
+            &\defeq
+                \varphi_\beta[\vec{t}/\vec{x}],\\
+            \psi_1'
+            &\defeq
+                \exists q\,\bigl(
+                    (
+                        \num{c}
+                        \doteq
+                        q\cdot M(\num{d},\num{i})+y
+                    )
+                    \land
+                    (y<M(\num{d},\num{i}))
+                \bigr),\\
+            \psi_2
+            &\defeq
+                \psi_1[\num{r_0}/y],\\
+            \psi_2'
+            &\defeq
+                \exists q\,\bigl(
+                    (
+                        \num{c}
+                        \doteq
+                        q\cdot M(\num{d},\num{i})+\num{r_0}
+                    )
+                    \land
+                    (\num{r_0}<M(\num{d},\num{i}))
+                \bigr).
+        \end{align*}
+        By Proposition~\ref{prop:num-gives-closed-terms} and Lemma~\ref{lem:closed-add-mult}, the numerals $\num{1},\num{c},\num{d},\num{i},\num{r_0}$ and the term $M(\num{d},\num{i})$ are closed. Because $w$ is distinct from $x_2,x_3,y$, it does not occur free in any of $y$, $\num{r_0}$, $M(x_2,x_3)$, or $M(\num{d},\num{i})$, so $w$ is a valid bound variable in $\varphi_\beta$, $\psi_1'$, and $\psi_2'$.
+
+        \textsc{Step~1:} By Lemma~\ref{lem:iterated-subst}~b) and~a) (at $k\equiv 3$, using closedness of $\num{1}$) together with Lemma~\ref{lem:constructor-congruence} (for $+$ and ${}\cdot{}$), we obtain
+        \[
+            M(x_2,x_3)[\vec{t}/\vec{x}]
+            \eq{\fun{Term}}
+            M(\num{d},\num{i}),
+        \]
+        as well as
+        \[
+            x_1[\vec{t}/\vec{x}]\eq{\fun{Term}}\num{c},\quad
+            q[\vec{t}/\vec{x}]\eq{\fun{Term}}q,
+            \quad\text{and}\quad
+            y[\vec{t}/\vec{x}]\eq{\fun{Term}}y.
+        \]
+        To construct a path 
+        \[
+            p_1\colon\psi_1\eq{\fun{Form}}\psi_1',
+        \]
+        we push $[\vec{t}/\vec{x}]$ past $\exists q$ via Lemma~\ref{lem:iterated-subst}~c) and across $\land$ via part~b) of the same lemma (lifting through $\exists q$ via Proposition~\ref{prop:derived-congruence}~d)).
+        
+        For the left conjunct, Lemmas~\ref{lem:iterated-subst}~b) and~\ref{lem:constructor-congruence} reduce
+        \[
+            \bigl(
+                x_1\doteq
+                q\cdot M(x_2,x_3)+y
+            \bigr)[\vec{t}/\vec{x}]
+        \]
+        to
+        \[
+            \num{c}
+            \doteq
+            q\cdot M(\num{d},\num{i})+y.
+        \]
+        For the right conjunct, Lemma~\ref{lem:iterated-closed-<-subst} gives
+        \[
+            \bigl(y<M(x_2,x_3)\bigr)[\vec{t}/\vec{x}]
+            \eq{\fun{Form}}
+            \bigl(y[\vec{t}/\vec{x}]<M(x_2,x_3)[\vec{t}/\vec{x}]\bigr),
+        \]
+        and lifting the term paths for $y[\vec{t}/\vec{x}]$ and $M(x_2,x_3)[\vec{t}/\vec{x}]$ through $+$ and~$\doteq$ via Lemma~\ref{lem:constructor-congruence}~b), c) and through $\exists w$ via Proposition~\ref{prop:derived-congruence}~d) yields $y<M(\num{d},\num{i})$. Combining the two conjunct paths via Proposition~\ref{prop:derived-congruence}~a) and lifting through $\exists q$ via Proposition~\ref{prop:derived-congruence}~d) produce
+        \begin{align*}
+            p_1\colon\psi_1
+            &\eq{\fun{Form}}
+                \exists q\,\bigl(
+                    (
+                        x_1[\vec{t}/\vec{x}]
+                        \doteq
+                        q[\vec{t}/\vec{x}]
+                            \cdot
+                            M(x_2,x_3)[\vec{t}/\vec{x}]
+                            +
+                            y[\vec{t}/\vec{x}]
+                    )\\
+                    &\qquad\qquad\quad
+                    \land
+                    \bigl(
+                        y[\vec{t}/\vec{x}]<M(x_2,x_3)[\vec{t}/\vec{x}]
+                    \bigr)
+                \bigr)\\
+            &\eq{\fun{Form}}
+                \psi_1'.
+        \end{align*}
+        Applying the same argument at $k\equiv 4$ to $(x_1,x_2,x_3,y)$ and $(\num{c},\num{d},\num{i},\num{r_0})$ (since $q$ and $w$ are also distinct from $y$, while $y$ maps to $\num{r_0}$ and $M(x_2,x_3)$ still reduces to $M(\num{d},\num{i})$) yields a path
+        \[
+            p_2\colon\psi_2\eq{\fun{Form}}\psi_2'.
+        \]
+        Define $F\colon\fun{Form}\to\fun{Form}$ by $F(\chi)\defeq\forall y\,\bigl(\chi\imp(y\doteq\num{r_0})\bigr)$, and set $q_1\defeq\fun{ap}_F(p_1^{-1})\colon F(\psi_1')\eq{\fun{Form}}F(\psi_1)$. Because $r_0\equiv\beta(c,d,i)$, Definition~\ref{defn:representable-function} asks for inhabitants of $\fun{Der}(\psi_2)$ and $\fun{Der}\bigl(F(\psi_1)\bigr)$. Transporting in $\fun{Der}$ along $p_2^{-1}$ and $q_1$ reduces both obligations to inhabiting $\fun{Der}(\psi_2')$ and $\fun{Der}\bigl(F(\psi_1')\bigr)$.
+
+        \textsc{Step~2:} Using Lemmas~\ref{lem:numeral-addition}, \ref{lem:numeral-multiplication}, \ref{lem:term-congruence}~b), c), and~\ref{lem:transitivity-equality}, we derive $M(\num{d},\num{i})\doteq\num{m}$:
+        \begin{align*}
+            a_1&\colon\fun{Der}(\num{1}+\num{i}\doteq\num{1+i})
+                &&;\ \text{Lem.~\ref{lem:numeral-addition}}\\
+            d_1&\colon\fun{Der}\bigl((\num{1}+\num{i})\cdot\num{d}\doteq\num{1+i}\cdot\num{d}\bigr)
+                &&;\ \fun{cong}_{\,\cdot}\bigl(a_1,\fun{ax}_{\fun{Eq1}}(\num{d})\bigr)\\
+            a_2&\colon\fun{Der}\bigl(\num{1+i}\cdot\num{d}\doteq\num{(1+i)\cdot d}\bigr)
+                &&;\ \text{Lem.~\ref{lem:numeral-multiplication}}\\
+            d_2&\colon\fun{Der}\bigl((\num{1}+\num{i})\cdot\num{d}\doteq\num{(1+i)\cdot d}\bigr)
+                &&;\ \fun{trans}(d_1,a_2)\\
+            d_3&\colon\fun{Der}\bigl(M(\num{d},\num{i})\doteq\num{1}+\num{(1+i)\cdot d}\bigr)
+                &&;\ \fun{cong}_+\bigl(\fun{ax}_{\fun{Eq1}}(\num{1}),d_2\bigr)\\
+            a_3&\colon\fun{Der}\bigl(\num{1}+\num{(1+i)\cdot d}\doteq\num{m}\bigr)
+                &&;\ \text{Lem.~\ref{lem:numeral-addition}}\\
+            d_M&\colon\fun{Der}\bigl(M(\num{d},\num{i})\doteq\num{m}\bigr)
+                &&;\ \fun{trans}(d_3,a_3).
+        \end{align*}
+
+        \textsc{Step~3:} We first derive the division identity:
+        \begin{align*}
+            b_1&\colon\fun{Der}\bigl(\num{q_0}\cdot M(\num{d},\num{i})\doteq\num{q_0}\cdot\num{m}\bigr)
+                &&;\ \fun{cong}_{\,\cdot}\bigl(\fun{ax}_{\fun{Eq1}}(\num{q_0}),d_M\bigr)\\
+            b_2&\colon\fun{Der}\bigl(\num{q_0}\cdot\num{m}\doteq\num{q_0\cdot m}\bigr)
+                &&;\ \text{Lem.~\ref{lem:numeral-multiplication}}\\
+            b_3&\colon\fun{Der}\bigl(\num{q_0}\cdot M(\num{d},\num{i})\doteq\num{q_0\cdot m}\bigr)
+                &&;\ \fun{trans}(b_1,b_2)\\
+            b_4&\colon\fun{Der}\bigl(\num{q_0}\cdot M(\num{d},\num{i})+\num{r_0}\doteq\num{q_0\cdot m}+\num{r_0}\bigr)
+                &&;\ \fun{cong}_+\bigl(b_3,\fun{ax}_{\fun{Eq1}}(\num{r_0})\bigr)\\
+            b_5&\colon\fun{Der}\bigl(\num{q_0\cdot m}+\num{r_0}\doteq\num{q_0\cdot m+r_0}\bigr)
+                &&;\ \text{Lem.~\ref{lem:numeral-addition}}\\
+            b_6&\colon\fun{Der}\bigl(\num{q_0}\cdot M(\num{d},\num{i})+\num{r_0}\doteq\num{q_0\cdot m+r_0}\bigr)
+                &&;\ \fun{trans}(b_4,b_5).
+        \end{align*}
+        Applying $\fun{ap}_{\fun{num}}$ to the path $q_0\cdot m+r_0\eq\N c$ and lifting via Lemma~\ref{lem:constructor-congruence}~c) transports $b_6$ in $\fun{Der}$ to $\num{q_0}\cdot M(\num{d},\num{i})+\num{r_0}\doteq\num{c}$. Applying Lemma~\ref{lem:symmetry-equality} via $\fun{mp}$ yields
+        \begin{equation}\label{eq:beta-div}
+            d_{\fun{div}}\colon
+            \fun{Der}\bigl(
+                \num{c}\doteq\num{q_0}\cdot M(\num{d},\num{i})+\num{r_0}
+            \bigr).
+        \end{equation}
+
+        Next, because $r_0<m$, there exist $k_0\colon\N$ and a path $q_r\colon(1+k_0)+r_0\eq\N m$. By Lemma~\ref{lem:numeral-addition}, Lemma~\ref{lem:term-congruence}~b), and Lemma~\ref{lem:transitivity-equality},
+        \begin{align*}
+            g_1&\colon\fun{Der}(\num{1}+\num{k_0}\doteq\num{1+k_0})
+                &&;\ \text{Lem.~\ref{lem:numeral-addition}}\\
+            g_2&\colon\fun{Der}\bigl((\num{1}+\num{k_0})+\num{r_0}\doteq\num{1+k_0}+\num{r_0}\bigr)
+                &&;\ \fun{cong}_+\bigl(g_1,\fun{ax}_{\fun{Eq1}}(\num{r_0})\bigr)\\
+            g_3&\colon\fun{Der}\bigl(\num{1+k_0}+\num{r_0}\doteq\num{(1+k_0)+r_0}\bigr)
+                &&;\ \text{Lem.~\ref{lem:numeral-addition}}\\
+            g_4&\colon\fun{Der}\bigl((\num{1}+\num{k_0})+\num{r_0}\doteq\num{(1+k_0)+r_0}\bigr)
+                &&;\ \fun{trans}(g_2,g_3).
+        \end{align*}
+        Transporting $g_4$ along $\fun{ap}_{\fun{num}}(q_r)$ lifted via Lemma~\ref{lem:constructor-congruence}~c) gives 
+        \[
+            g_5\colon\fun{Der}\bigl(
+                (\num{1}+\num{k_0})+\num{r_0}\doteq\num{m}
+            \bigr).
+        \]
+        Applying Lemma~\ref{lem:symmetry-equality} to $d_M$ yields
+        \[
+            d_M'\colon\fun{Der}\bigl(
+                \num{m}\doteq M(\num{d},\num{i})
+            \bigr),
+        \]
+        and Lemma~\ref{lem:transitivity-equality} produces
+        \[
+            g_6\defeq\fun{trans}(g_5,d_M')\colon
+            \fun{Der}\bigl((\num{1}+\num{k_0})+\num{r_0}\doteq M(\num{d},\num{i})\bigr).
+        \]
+        Set $\alpha_w\defeq\bigl((\num{1}+w)+\num{r_0}\doteq M(\num{d},\num{i})\bigr)$. Since $\alpha_w$ is atomic, $\num{k_0}$ is free for~$w$ in~$\alpha_w$. Because $\num{1}$, $\num{k_0}$, $\num{r_0}$, and $M(\num{d},\num{i})$ are closed, Lemma~\ref{lem:iterated-subst}~a) (at $k\equiv 1$) and Lemma~\ref{lem:constructor-congruence}~b), c) yield a path
+        \[
+            \alpha_w[\num{k_0}/w]
+            \eq{\fun{Form}}
+            \bigl(
+                (\num{1}+\num{k_0})+\num{r_0}
+                \doteq
+                M(\num{d},\num{i})
+            \bigr).
+        \]
+        Transporting $g_6$ along its inverse and applying Lemma~\ref{lem:intro-exists} give
+        \begin{equation}\label{eq:beta-rem}
+            d_{\fun{rem}}\colon
+            \fun{Der}\bigl(\num{r_0}<M(\num{d},\num{i})\bigr).
+        \end{equation}
+
+        Now set
+        \[
+            \theta_2
+            \defeq
+            \bigl(\num{c}\doteq q\cdot M(\num{d},\num{i})+\num{r_0}\bigr)
+            \land
+            \bigl(\num{r_0}<M(\num{d},\num{i})\bigr),
+        \]
+        so that $\psi_2'\equiv\exists q\,\theta_2$. Combining~\eqref{eq:beta-div} and~\eqref{eq:beta-rem} via Lemma~\ref{lem:intro-and} yields
+        \[
+            d_{\fun{conj}}
+            \defeq
+            \fun{intro}_\land(d_{\fun{div}},d_{\fun{rem}})
+            \colon
+            \fun{Der}\bigl(
+                (
+                    \num{c}
+                    \doteq
+                    \num{q_0}
+                        \cdot M(\num{d},\num{i})
+                        +
+                        \num{r_0}
+                )
+                \land
+                (\num{r_0}<M(\num{d},\num{i}))
+            \bigr).
+        \]
+        Because $\num{q_0}$ is closed and $\neg(q\eq{\fun{Var}}w)$, Definition~\ref{defn:free-for-in}, Remark~\ref{rem:atomic-formulas}~b), and Lemma~\ref{lem:isFreeFor-forall}~b) establish $\fun{isFreeFor}(\num{q_0},q,\theta_2)$.
+        
+        Moreover, parts~b) and~a)of Lemma~\ref{lem:iterated-subst} (at $k\equiv 1$), Lemma~\ref{lem:iterated-closed-<-subst}, Lemma~\ref{lem:constructor-congruence}, and Proposition~\ref{prop:derived-congruence}~a), d) yield a path
+        \[
+            p_{\theta_2}\colon
+            \theta_2[\num{q_0}/q]
+            \eq{\fun{Form}}
+            \bigl(\num{c}\doteq\num{q_0}\cdot M(\num{d},\num{i})+\num{r_0}\bigr)
+            \land
+            \bigl(\num{r_0}<M(\num{d},\num{i})\bigr).
+        \]
+        Transporting $d_{\fun{conj}}$ along $p_{\theta_2}^{-1}$ in $\fun{Der}$ and applying Lemma~\ref{lem:intro-exists} with witness $\num{q_0}$ produce an inhabitant of $\fun{Der}(\psi_2')$.
+
+        \textsc{Step~4:} Note first three propositional helpers for $\alpha\land\beta\equiv\neg(\alpha\imp\neg\beta)$, derivable in $\fun{Der}$ for any $\alpha,\beta\colon\fun{Form}$:
+        \begin{itemize}
+            \item $\fun{proj}_{\land 1}\colon\fun{Der}\bigl((\alpha\land\beta)\imp\alpha\bigr)$, obtained by applying Lemma~\ref{lem:contrapositive} to $\fun{expl}(\alpha,\neg\beta)$ (Lemma~\ref{lem:explosion}) and chaining with $\fun{dne}(\alpha)$ (Lemma~\ref{lem:double-negation}) via $\fun{trans}_{\imp}$;
+
+            \item $\fun{proj}_{\land 2}\colon\fun{Der}\bigl((\alpha\land\beta)\imp\beta\bigr)$, obtained by applying Lemma~\ref{lem:contrapositive} to $\fun{ax}_{\fun{L1}}(\neg\beta,\alpha)$ and chaining with $\fun{dne}(\beta)$ via $\fun{trans}_{\imp}$;
+
+            \item $\fun{pair}_{\land}\colon\fun{Der}\bigl(\alpha\imp(\beta\imp(\alpha\land\beta))\bigr)$, obtained by chaining $\fun{swap}\bigl(\fun{id}(\alpha\imp\neg\beta)\bigr)$ (Lemmas~\ref{lem:identity} and~\ref{lem:swap}) with Lemma~\ref{lem:contrapositive} and $\fun{mp}\bigl(\fun{suff}(\beta,\neg\neg\beta,\alpha\land\beta),\fun{dni}(\beta)\bigr)$ (Lemmas~\ref{lem:suffixing} and~\ref{lem:double-negation}) via $\fun{trans}_{\imp}$.
+        \end{itemize}
+        Set
+        \[
+            \theta
+            \defeq
+            \bigl(\num{c}\doteq q\cdot M(\num{d},\num{i})+y\bigr)
+            \land
+            \bigl(y<M(\num{d},\num{i})\bigr),
+        \]
+        so that $\psi_1'\equiv\exists q\,\theta$. Choose five pairwise distinct variables $b,q_1,q_2,r_1,r_2\colon\fun{Var}$ also distinct from $q$, $y$, and $w$, and instantiate Lemma~\ref{lem:pa-euclid-unique} (using $w$ as the bound variable of $<$) five successive times via Lemma~\ref{lem:universal-instantiation}~a) with the terms
+        \[
+            b\mapsto M(\num{d},\num{i}),\quad
+            q_1\mapsto q,\quad
+            q_2\mapsto\num{q_0},\quad
+            r_1\mapsto y,\quad
+            r_2\mapsto\num{r_0}.
+        \]
+        Because all free variables of these five terms lie in $\{q,y\}$, which is disjoint from $\{b,q_1,q_2,r_1,r_2,w\}$, each instantiation is admissible by Definition~\ref{defn:free-for-in}, Remark~\ref{rem:atomic-formulas}~b), and Lemma~\ref{lem:isFreeFor-forall}~b). At each step, Proposition~\ref{prop:substitution-properties}~c), Lemma~\ref{lem:term-substitution}~b), variable self-substitution, Lemma~\ref{lem:constructor-congruence}, and Proposition~\ref{prop:derived-congruence}~a), d) transport the instantiated formula in $\fun{Der}$, yielding
+        \begin{align*}
+            u_{\fun{eucl}}\colon\fun{Der}\Bigl(
+                \bigl(
+                    (q\cdot M(\num{d},\num{i})+y\doteq\num{q_0}\cdot M(\num{d},\num{i})+\num{r_0})
+                    &\land(y<M(\num{d},\num{i}))\\
+                    &\land(\num{r_0}<M(\num{d},\num{i}))
+                \bigr)
+                \imp(y\doteq\num{r_0})
+            \Bigr).
+        \end{align*}
+        Working in $\fun{HypDer}(\theta,\dummy)$, we now derive $y\doteq\num{r_0}$:
+        \begin{enumerate}[1)]
+            \item Applying $\fun{hyp\_mp}$ with $\fun{hyp\_ax}(\fun{proj}_{\land 1})$ and $\fun{hyp\_ax}(\fun{proj}_{\land 2})$ to $\fun{hyp\_assum}\colon\fun{HypDer}(\theta,\theta)$ yields
+            \begin{align*}
+                h_1&\colon\fun{HypDer}\bigl(\theta,\;\num{c}\doteq q\cdot M(\num{d},\num{i})+y\bigr),\\
+                h_2&\colon\fun{HypDer}\bigl(\theta,\;y<M(\num{d},\num{i})\bigr).
+            \end{align*}
+
+            \item Injecting $\fun{repl}_L\bigl(\num{c},\,q\cdot M(\num{d},\num{i})+y,\,\num{q_0}\cdot M(\num{d},\num{i})+\num{r_0}\bigr)$ (Lemma~\ref{lem:internal-equality}~a)) and $d_{\fun{div}}$ from~\eqref{eq:beta-div} via $\fun{hyp\_ax}$, two applications of $\fun{hyp\_mp}$ with $h_1$ and $\fun{hyp\_ax}(d_{\fun{div}})$ yield
+            \[
+                h_{\fun{eq}}\colon
+                \fun{HypDer}\bigl(
+                    \theta,\;
+                    q\cdot M(\num{d},\num{i})+y\doteq\num{q_0}\cdot M(\num{d},\num{i})+\num{r_0}
+                \bigr).
+            \]
+
+            \item Combining $h_{\fun{eq}}$, $h_2$, and $\fun{hyp\_ax}(d_{\fun{rem}})$ from~\eqref{eq:beta-rem} via two applications of $\fun{hyp\_ax}(\fun{pair}_\land)$ and $\fun{hyp\_mp}$ (matching the parenthesization of the antecedent of $u_{\fun{eucl}}$), and detaching $\fun{hyp\_ax}(u_{\fun{eucl}})$ via $\fun{hyp\_mp}$, produce an inhabitant
+            \[
+                h\colon\fun{HypDer}(\theta,\;y\doteq\num{r_0}).
+            \]
+        \end{enumerate}
+        Since $\neg(q\eq{\fun{Var}}y)$ and $\num{r_0}$ is closed, we have $\zeta\colon\neg\fun{FV}(y\doteq\num{r_0})(q)$. Applying Corollary~\ref{cor:existential-discharge} yields
+        \[
+            \fun{discharge}_\exists(h,\zeta)\colon
+            \fun{Der}\bigl(\psi_1'\imp(y\doteq\num{r_0})\bigr),
+        \]
+        and universal generalization $\fun{gen}(\dummy,y)$ inhabits $\fun{Der}\bigl(F(\psi_1')\bigr)$.
+
+        \item Fix $n\colon\N$ and $a\colon\N\to\N$. Define $B\colon\N\to\N$ recursively by
+        \[
+            B(0)\defeq a(0)
+            \quad\text{and}\quad
+            B(1+k)\defeq\max\bigl(B(k),a(1+k)\bigr).
+        \]
+        An immediate induction on $k\colon\N$ shows that $a(i)\le B(k)$ for every $i\le k$. Set
+        \[
+            M\defeq\max\bigl(n,B(n)\bigr),\qquad
+            d\defeq M!,\qquad
+            m(i)\defeq 1+(1+i)\cdot d.
+        \]
+        Then $n\le M$, and for every $i\le n$ we have $a(i)\le B(n)\le M$. By Lemma~\ref{lem:beta-moduli}~a), $m(i)\ge 1$ and $a(i)\le M<m(i)$ for all $i\le n$; by Lemma~\ref{lem:beta-moduli}~c), since $j\le n\le M$, we have $\fun{gcd}\bigl(m(i),m(j)\bigr)\eq\N 1$ for all $i<j\le n$. Applying Theorem~\ref{thm:crt} therefore yields $c\colon\N$ such that
+        \[
+            \beta(c,d,i)\equiv\fun{rem}\bigl(c,m(i)\bigr)\eq\N a(i)
+        \]
+        for every $i\le n$.
+    \end{enumerate}
+\end{proof}
+
+\begin{rem}[Asymmetry Between Encoding and Decoding]\label{rem:beta-asymmetry}
+applying    Comparing the two parts of Theorem~\ref{thm:beta-function} reveals why G\"odel's $\beta$-function works with such minimal resources. The \textsl{encoder} (part~b)) draws on full metatheoretic machinery---factorials, greatest common divisors, B\'ezout identities, and the Chinese Remainder Theorem---but is invoked strictly externally to supply concrete witness numerals $\num{c},\num{d}$ for a given finite trace. The \textsl{decoder} (part~a)), which is the only part formalized inside Peano Arithmetic, uses nothing beyond addition, multiplication, and uniqueness of Euclidean remainders (Lemma~\ref{lem:pa-euclid-unique}). Peano Arithmetic never needs to know how $c$ and $d$ were constructed or to prove that the moduli are coprime. Once Theorem~\ref{thm:PR-representable} is established via~$\beta$, exponentiation, prime factorization, and G\"odel numbering all become representable in turn, bootstrapping full syntactic coding out of $+$ and $\cdot$ alone.
+\end{rem}
 
 \subsection{Internalizing the Proof Predicate}
 
