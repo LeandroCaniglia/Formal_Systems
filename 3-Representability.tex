@@ -4071,6 +4071,7 @@ We now record the object-language order abbreviation and two basic arithmetic le
             )
         \bigr).
     \end{align*}
+    
     By Remark~\ref{rem:atomic-formulas}~a), $E[\vec{T}_{|j-1}/\vec{v}_{|j-1}]$ and $C[\vec{T}_{|j-1}/\vec{v}_{|j-1}]$ remain atomic, so $T_j$ is free for $v_j$ in both (Remark~\ref{rem:atomic-formulas}~b)).
     
     By Lemma~\ref{lem:iterated-<-subst}~c), $T_j$ is also free for $v_j$ in both $(r_1<b)[\vec{T}_{|j-1}/\vec{v}_{|j-1}]$ and $(r_2<b)[\vec{T}_{|j-1}/\vec{v}_{|j-1}]$.
@@ -4688,7 +4689,7 @@ In this section we show how to quantify over finite sequences of natural numbers
             \varphi_\beta(\num{c},\num{d},\num{i},\num{r_0}).
         \]
 
-        \item The admissibility condition\/ $\fun{isFreeFor}\bigl(\num{q_0},q,\theta_\beta(\num{c},\num{d},\num{i},\num{r_0},q)\bigr)$ holds, and there is a path
+        \item The condition\/ $\fun{isFreeFor}\bigl(\num{q_0},q,\theta_\beta(\num{c},\num{d},\num{i},\num{r_0},q)\bigr)$ holds, and there is a path
         \[
             \theta_\beta(\num{c},\num{d},\num{i},\num{r_0},q)[\num{q_0}/q]
             \eq{\fun{Form}}
@@ -4704,9 +4705,14 @@ In this section we show how to quantify over finite sequences of natural numbers
         \[
             \varphi_\beta[\vec{t}/\vec{x}]
             \eq{\fun{Form}}
-            \exists q\,\bigl(\theta_\beta(x_1,x_2,x_3,y,q)[\vec{t}/\vec{x}]\bigr).
+            \exists q\,(
+                \theta_\beta(x_1,x_2,x_3,y,q)
+                    [\vec{t}/\vec{x}]
+            ).
         \]
-        Applying Lemma~\ref{lem:beta-inner-subst}~b) (since $w$ is distinct from $x_1,x_2,x_3,y$) distributes $[\vec{t}/\vec{x}]$ onto the five arguments of $\theta_\beta$. By Lemma~\ref{lem:iterated-subst}~a), these five terms reduce to $\num{c},\num{d},\num{i},y,q$; applying $\fun{ap}$ to $\theta_\beta$ one coordinate at a time and concatenating yield
+        Since $w$ is distinct from $x_1,x_2,x_3,y$, Lemma~\ref{lem:beta-inner-subst}~b) distributes $[\vec{t}/\vec{x}]$ onto the five arguments of $\theta_\beta$. By Lemma~\ref{lem:iterated-subst}~a), these five terms reduce to $\num{c},\num{d},\num{i},y,q$.
+        
+        Applying $\fun{ap}$ to $\theta_\beta$ one argument at a time and concatenating yields
         \[
             \theta_\beta(x_1,x_2,x_3,y,q)[\vec{t}/\vec{x}]
             \eq{\fun{Form}}
@@ -4714,11 +4720,45 @@ In this section we show how to quantify over finite sequences of natural numbers
         \]
         Lifting this path through $\exists q$ via Proposition~\ref{prop:derived-congruence}~d) and concatenating with the first path give $\varphi_\beta[\vec{t}/\vec{x}]\eq{\fun{Form}}\varphi_\beta(\num{c},\num{d},\num{i},y)$.
 
-        \item Set $\vec{x}'\defeq(x_1,x_2,x_3,y)$ and $\vec{t}'\defeq(\num{c},\num{d},\num{i},\num{r_0})$, so that $\varphi_\beta[\vec{t}/\vec{x}][\num{r_0}/y]\equiv\varphi_\beta[\vec{t}'/\vec{x}']$. Repeating the argument of part~a) at $k\equiv 4$—using Lemma~\ref{lem:iterated-subst}~c) for $\exists q$, Lemma~\ref{lem:beta-inner-subst}~b) for $\theta_\beta$, Lemma~\ref{lem:iterated-subst}~a) to reduce the five arguments to $\num{c},\num{d},\num{i},\num{r_0},q$, and Proposition~\ref{prop:derived-congruence}~d) for $\exists q$—yields $\varphi_\beta[\vec{t}'/\vec{x}']\eq{\fun{Form}}\varphi_\beta(\num{c},\num{d},\num{i},\num{r_0})$.
+        \item Set $\vec x_\star\defeq(x_1,x_2,x_3,y)$ and $\vec{t}_\star\defeq(\num{c},\num{d},\num{i},\num{r_0})$, so that
+        \[
+            \varphi_\beta[\vec{t}/\vec{x}][\num{r_0}/y]
+            \equiv
+            \varphi_\beta[\vec{t}_\star/\vec x_\star].
+        \]
+        Repeating the argument of part~a) at $k\equiv 4$ yields
+        \[
+            \varphi_\beta[\vec{t}_\star/\vec x_\star]
+            \eq{\fun{Form}}
+            \varphi_\beta(\num{c},\num{d},\num{i},\num{r_0}).
+        \]
 
-        \item By Lemma~\ref{lem:closed-add-mult}, $M(\num{d},\num{i})$ is closed, so $w$ does not occur free in $\num{r_0}$, $M(\num{d},\num{i})$, or $\num{q_0}$, and $\theta_\beta(\num{c},\num{d},\num{i},\num{r_0},q)\equiv\bigl(\num{c}\doteq q\cdot M(\num{d},\num{i})+\num{r_0}\bigr)\land\bigl(\num{r_0}<M(\num{d},\num{i})\bigr)$. The left conjunct is atomic, so $\num{q_0}$ is free for $q$ in it by Remark~\ref{rem:atomic-formulas}~b); since $\neg(q\eq{\fun{Var}}w)$, Lemma~\ref{lem:single-<-subst}~a) gives $\fun{isFreeFor}\bigl(\num{q_0},q,\num{r_0}<M(\num{d},\num{i})\bigr)$ for the right conjunct. Since $\alpha\land\beta\equiv\neg(\alpha\imp\neg\beta)$, Definition~\ref{defn:free-for-in} combines both witnesses to inhabit $\fun{isFreeFor}\bigl(\num{q_0},q,\theta_\beta(\num{c},\num{d},\num{i},\num{r_0},q)\bigr)$.
+        \item By Lemma~\ref{lem:closed-add-mult}, $M(\num{d},\num{i})$ is closed, so $w$ does not occur free in $\num{r_0}$, $M(\num{d},\num{i})$, or $\num{q_0}$, and
+        \[
+            \theta_\beta(\num{c},\num{d},\num{i},\num{r_0},q)
+            \equiv\bigl(
+                \num{c}\doteq q\cdot M(\num{d},\num{i})+\num{r_0}
+            \bigr)
+            \land\bigl(
+                \num{r_0}<M(\num{d},\num{i})
+            \bigr).
+        \]
+        The left conjunct is atomic, so $\num{q_0}$ is free for $q$ in it by Remark~\ref{rem:atomic-formulas}~b). For the right conjunct, since $\neg(q\eq{\fun{Var}}w)$ and $w$ does not occur free in $\num{r_0}$, $M(\num{d},\num{i})$, or $\num{q_0}$, applying Lemma~\ref{lem:single-<-subst}~a) with $s_1\defeq\num{r_0}$, $s_2\defeq M(\num{d},\num{i})$, $t\defeq\num{q_0}$, and $x\defeq q$ gives $\fun{isFreeFor}\bigl(\num{q_0},q,\num{r_0}<M(\num{d},\num{i})\bigr)$.
+        
+        Since $\alpha\land\beta\equiv\neg(\alpha\imp\neg\beta)$, Definition~\ref{defn:free-for-in} combines both witnesses to inhabit $\fun{isFreeFor}(\num{q_0},q,\theta_\beta(\num{c},\num{d},\num{i},\num{r_0},q))$.
 
-        For the path, applying Lemma~\ref{lem:beta-inner-subst}~b) at $k\equiv 1$ with $z_1\equiv q$ and $\tau_1\equiv\num{q_0}$ distributes $[\num{q_0}/q]$ onto the five arguments of $\theta_\beta(\num{c},\num{d},\num{i},\num{r_0},q)$. By Lemma~\ref{lem:iterated-subst}~a), these reduce to $\num{c},\num{d},\num{i},\num{r_0},\num{q_0}$, and applying $\fun{ap}$ coordinatewise to $\theta_\beta$ produces $\theta_\beta(\num{c},\num{d},\num{i},\num{r_0},q)[\num{q_0}/q]\eq{\fun{Form}}\theta_\beta(\num{c},\num{d},\num{i},\num{r_0},\num{q_0})$.\qedhere
+        For the path, applying Lemma~\ref{lem:beta-inner-subst}~b) at $k\equiv 1$ with $z_1\equiv q$ and $\tau_1\equiv\num{q_0}$ distributes $[\num{q_0}/q]$ onto the five arguments of $\theta_\beta(\num{c},\num{d},\num{i},\num{r_0},q)$.
+        
+        By Lemma~\ref{lem:iterated-subst}~a), the arguments reduce to $\num{c},\num{d},\num{i},\num{r_0},\num{q_0}$, and applying $\fun{ap}$ one argument at a time to $\theta_\beta$ produces
+        \[
+            \theta_\beta(
+                \num{c},\num{d},\num{i},\num{r_0},q
+            )[\num{q_0}/q]
+            \eq{\fun{Form}}
+            \theta_\beta(
+                \num{c},\num{d},\num{i},\num{r_0},\num{q_0}
+            ).
+        \]
     \end{enumerate}
 \end{proof}
 
@@ -4736,322 +4776,212 @@ In this section we show how to quantify over finite sequences of natural numbers
 
 \begin{proof}\ 
     \begin{enumerate}[a)]
-        \item Fix pairwise distinct variables $x_1,x_2,x_3,y,q,w\colon\fun{Var}$, using $w$ as the bound variable in the strict order abbreviations of Notation~\ref{ntn:pa-order} below. Writing
-        \[
-            M(t_2,t_3)\defeq\num{1}+(\num{1}+t_3)\cdot t_2
-        \]
-        for any terms $t_2,t_3\colon\fun{Term}$, define
-        \[
-            \varphi_\beta
-            \defeq
-            \exists q\,\bigl(
-                (x_1\doteq q\cdot M(x_2,x_3)+y)
-                \land
-                (y<M(x_2,x_3))
-            \bigr).
-        \]
-        Since $q$ and $w$ are bound and $\num{1}$ is closed (Proposition~\ref{prop:num-gives-closed-terms}), all free variables of $\varphi_\beta$ lie among $x_1,x_2,x_3,y$.
-
-        Fix $c,d,i\colon\N$, and set
+        \item We show that the formula $\varphi_\beta$ of Definition~\ref{defn:beta-formula} (with pairwise distinct variables $x_1,x_2,x_3,y,q,w\colon\fun{Var}$) represents $\beta$. Fix $c,d,i\colon\N$, write $\vec{x}\defeq(x_1,x_2,x_3)$ and $\vec{t}\defeq(\num{c},\num{d},\num{i})$, and set
         \[
             m\defeq 1+(1+i)\cdot d\ge 1,\quad
             q_0\defeq\fun{quot}(c,m),\quad
             r_0\defeq\fun{rem}(c,m)\equiv\beta(c,d,i).
         \]
-        By Proposition~\ref{prop:euclidean-division}~a),
-        \[
-            c\eq\N q_0\cdot m+r_0
-            \quad\text{and}\quad
-            r_0<m.
-        \]
-        Write $\vec{x}\defeq(x_1,x_2,x_3)$ and $\vec{t}\defeq(\num{c},\num{d},\num{i})$, and set
-        \begin{align*}
-            \psi_1
-            &\defeq
-                \varphi_\beta[\vec{t}/\vec{x}],\\
-            \psi_1'
-            &\defeq
-                \exists q\,\bigl(
-                    (
-                        \num{c}
-                        \doteq
-                        q\cdot M(\num{d},\num{i})+y
-                    )
-                    \land
-                    (y<M(\num{d},\num{i}))
-                \bigr),\\
-            \psi_2
-            &\defeq
-                \psi_1[\num{r_0}/y],\\
-            \psi_2'
-            &\defeq
-                \exists q\,\bigl(
-                    (
-                        \num{c}
-                        \doteq
-                        q\cdot M(\num{d},\num{i})+\num{r_0}
-                    )
-                    \land
-                    (\num{r_0}<M(\num{d},\num{i}))
-                \bigr).
-        \end{align*}
-        By Proposition~\ref{prop:num-gives-closed-terms} and Lemma~\ref{lem:closed-add-mult}, the numerals $\num{1},\num{c},\num{d},\num{i},\num{r_0}$ and the term $M(\num{d},\num{i})$ are closed. Because $w$ is distinct from $x_2,x_3,y$, it does not occur free in any of $y$, $\num{r_0}$, $M(x_2,x_3)$, or $M(\num{d},\num{i})$, so $w$ is a valid bound variable in $\varphi_\beta$, $\psi_1'$, and $\psi_2'$.
+        By Proposition~\ref{prop:euclidean-division}~a), we have $c\eq\N q_0\cdot m+r_0$ and $r_0<m$.
 
-        \textsc{Step~1:} By Lemma~\ref{lem:iterated-subst}~b) and~a) (at $k\equiv 3$, using closedness of $\num{1}$) together with Lemma~\ref{lem:constructor-congruence} (for $+$ and ${}\cdot{}$), we obtain
-        \[
-            M(x_2,x_3)[\vec{t}/\vec{x}]
-            \eq{\fun{Term}}
-            M(\num{d},\num{i}),
-        \]
-        as well as
-        \[
-            x_1[\vec{t}/\vec{x}]\eq{\fun{Term}}\num{c},\quad
-            q[\vec{t}/\vec{x}]\eq{\fun{Term}}q,
-            \quad\text{and}\quad
-            y[\vec{t}/\vec{x}]\eq{\fun{Term}}y.
-        \]
-        To construct a path 
-        \[
-            p_1\colon\psi_1\eq{\fun{Form}}\psi_1',
-        \]
-        we push $[\vec{t}/\vec{x}]$ past $\exists q$ via Lemma~\ref{lem:iterated-subst}~c) and across $\land$ via part~b) of the same lemma (lifting through $\exists q$ via Proposition~\ref{prop:derived-congruence}~d)).
+        Fix the environment $\rho_0\defeq\lambda z.\,0\colon\fun{Env}$.
         
-        For the left conjunct, Lemmas~\ref{lem:iterated-subst}~b) and~\ref{lem:constructor-congruence} reduce
-        \[
-            \bigl(
-                x_1\doteq
-                q\cdot M(x_2,x_3)+y
-            \bigr)[\vec{t}/\vec{x}]
-        \]
-        to
-        \[
-            \num{c}
-            \doteq
-            q\cdot M(\num{d},\num{i})+y.
-        \]
-        For the right conjunct, Lemma~\ref{lem:iterated-closed-<-subst} gives
-        \[
-            \bigl(y<M(x_2,x_3)\bigr)[\vec{t}/\vec{x}]
-            \eq{\fun{Form}}
-            \bigl(y[\vec{t}/\vec{x}]<M(x_2,x_3)[\vec{t}/\vec{x}]\bigr),
-        \]
-        and lifting the term paths for $y[\vec{t}/\vec{x}]$ and $M(x_2,x_3)[\vec{t}/\vec{x}]$ through $+$ and~$\doteq$ via Lemma~\ref{lem:constructor-congruence}~b), c) and through $\exists w$ via Proposition~\ref{prop:derived-congruence}~d) yields $y<M(\num{d},\num{i})$. Combining the two conjunct paths via Proposition~\ref{prop:derived-congruence}~a) and lifting through $\exists q$ via Proposition~\ref{prop:derived-congruence}~d) produce
+        Recall that the numerals $\num{1},\num{c},\num{d},\num{i},\num{q_0},\num{r_0}$ and the terms $M(\num{d},\num{i})$ and $\num{q_0}\cdot M(\num{d},\num{i})+\num{r_0}$ are closed.
+        
+        By Definition~\ref{defn:evalT-evalF} and Lemmas~\ref{lem:closed-term-eval}~a) and~\ref{lem:binap}, we obtain paths
         \begin{align*}
-            p_1\colon\psi_1
-            &\eq{\fun{Form}}
-                \exists q\,\bigl(
-                    (
-                        x_1[\vec{t}/\vec{x}]
-                        \doteq
-                        q[\vec{t}/\vec{x}]
-                            \cdot
-                            M(x_2,x_3)[\vec{t}/\vec{x}]
-                            +
-                            y[\vec{t}/\vec{x}]
-                    )\\
-                    &\qquad\qquad\quad
-                    \land
-                    \bigl(
-                        y[\vec{t}/\vec{x}]<M(x_2,x_3)[\vec{t}/\vec{x}]
-                    \bigr)
-                \bigr)\\
-            &\eq{\fun{Form}}
-                \psi_1'.
+            \fun{evalT}\bigl(
+                M(\num{d},\num{i}),\rho_0
+            \bigr)
+                &\eq\N 1+(1+i)\cdot d\equiv m,\\
+            \fun{evalT}\bigl(
+                \num{q_0}\cdot M(\num{d},\num{i})+\num{r_0},\rho_0
+            \bigr)
+            &\eq\N q_0\cdot m+r_0\eq\N c.
         \end{align*}
-        Applying the same argument at $k\equiv 4$ to $(x_1,x_2,x_3,y)$ and $(\num{c},\num{d},\num{i},\num{r_0})$ (since $q$ and $w$ are also distinct from $y$, while $y$ maps to $\num{r_0}$ and $M(x_2,x_3)$ still reduces to $M(\num{d},\num{i})$) yields a path
+        Applying Lemma~\ref{lem:closed-term-eval}~b) to $\num{q_0}\cdot M(\num{d},\num{i})+\num{r_0}$ and Lemma~\ref{lem:symmetry-equality} via $\fun{mp}$ yields
         \[
-            p_2\colon\psi_2\eq{\fun{Form}}\psi_2'.
-        \]
-        Define $F\colon\fun{Form}\to\fun{Form}$ by $F(\chi)\defeq\forall y\,\bigl(\chi\imp(y\doteq\num{r_0})\bigr)$, and set $q_1\defeq\fun{ap}_F(p_1^{-1})\colon F(\psi_1')\eq{\fun{Form}}F(\psi_1)$. Because $r_0\equiv\beta(c,d,i)$, Definition~\ref{defn:representable-function} asks for inhabitants of $\fun{Der}(\psi_2)$ and $\fun{Der}\bigl(F(\psi_1)\bigr)$. Transporting in $\fun{Der}$ along $p_2^{-1}$ and $q_1$ reduces both obligations to inhabiting $\fun{Der}(\psi_2')$ and $\fun{Der}\bigl(F(\psi_1')\bigr)$.
-
-        \textsc{Step~2:} Using Lemmas~\ref{lem:numeral-addition}, \ref{lem:numeral-multiplication}, \ref{lem:term-congruence}~b), c), and~\ref{lem:transitivity-equality}, we derive $M(\num{d},\num{i})\doteq\num{m}$:
-        \begin{align*}
-            a_1&\colon\fun{Der}(\num{1}+\num{i}\doteq\num{1+i})
-                &&;\ \text{Lem.~\ref{lem:numeral-addition}}\\
-            d_1&\colon\fun{Der}\bigl((\num{1}+\num{i})\cdot\num{d}\doteq\num{1+i}\cdot\num{d}\bigr)
-                &&;\ \fun{cong}_{\,\cdot}\bigl(a_1,\fun{ax}_{\fun{Eq1}}(\num{d})\bigr)\\
-            a_2&\colon\fun{Der}\bigl(\num{1+i}\cdot\num{d}\doteq\num{(1+i)\cdot d}\bigr)
-                &&;\ \text{Lem.~\ref{lem:numeral-multiplication}}\\
-            d_2&\colon\fun{Der}\bigl((\num{1}+\num{i})\cdot\num{d}\doteq\num{(1+i)\cdot d}\bigr)
-                &&;\ \fun{trans}(d_1,a_2)\\
-            d_3&\colon\fun{Der}\bigl(M(\num{d},\num{i})\doteq\num{1}+\num{(1+i)\cdot d}\bigr)
-                &&;\ \fun{cong}_+\bigl(\fun{ax}_{\fun{Eq1}}(\num{1}),d_2\bigr)\\
-            a_3&\colon\fun{Der}\bigl(\num{1}+\num{(1+i)\cdot d}\doteq\num{m}\bigr)
-                &&;\ \text{Lem.~\ref{lem:numeral-addition}}\\
-            d_M&\colon\fun{Der}\bigl(M(\num{d},\num{i})\doteq\num{m}\bigr)
-                &&;\ \fun{trans}(d_3,a_3).
-        \end{align*}
-
-        \textsc{Step~3:} We first derive the division identity:
-        \begin{align*}
-            b_1&\colon\fun{Der}\bigl(\num{q_0}\cdot M(\num{d},\num{i})\doteq\num{q_0}\cdot\num{m}\bigr)
-                &&;\ \fun{cong}_{\,\cdot}\bigl(\fun{ax}_{\fun{Eq1}}(\num{q_0}),d_M\bigr)\\
-            b_2&\colon\fun{Der}\bigl(\num{q_0}\cdot\num{m}\doteq\num{q_0\cdot m}\bigr)
-                &&;\ \text{Lem.~\ref{lem:numeral-multiplication}}\\
-            b_3&\colon\fun{Der}\bigl(\num{q_0}\cdot M(\num{d},\num{i})\doteq\num{q_0\cdot m}\bigr)
-                &&;\ \fun{trans}(b_1,b_2)\\
-            b_4&\colon\fun{Der}\bigl(\num{q_0}\cdot M(\num{d},\num{i})+\num{r_0}\doteq\num{q_0\cdot m}+\num{r_0}\bigr)
-                &&;\ \fun{cong}_+\bigl(b_3,\fun{ax}_{\fun{Eq1}}(\num{r_0})\bigr)\\
-            b_5&\colon\fun{Der}\bigl(\num{q_0\cdot m}+\num{r_0}\doteq\num{q_0\cdot m+r_0}\bigr)
-                &&;\ \text{Lem.~\ref{lem:numeral-addition}}\\
-            b_6&\colon\fun{Der}\bigl(\num{q_0}\cdot M(\num{d},\num{i})+\num{r_0}\doteq\num{q_0\cdot m+r_0}\bigr)
-                &&;\ \fun{trans}(b_4,b_5).
-        \end{align*}
-        Applying $\fun{ap}_{\fun{num}}$ to the path $q_0\cdot m+r_0\eq\N c$ and lifting via Lemma~\ref{lem:constructor-congruence}~c) transports $b_6$ in $\fun{Der}$ to $\num{q_0}\cdot M(\num{d},\num{i})+\num{r_0}\doteq\num{c}$. Applying Lemma~\ref{lem:symmetry-equality} via $\fun{mp}$ yields
-        \begin{equation}\label{eq:beta-div}
             d_{\fun{div}}\colon
-            \fun{Der}\bigl(
-                \num{c}\doteq\num{q_0}\cdot M(\num{d},\num{i})+\num{r_0}
-            \bigr).
-        \end{equation}
-
-        Next, because $r_0<m$, there exist $k_0\colon\N$ and a path $q_r\colon(1+k_0)+r_0\eq\N m$. By Lemma~\ref{lem:numeral-addition}, Lemma~\ref{lem:term-congruence}~b), and Lemma~\ref{lem:transitivity-equality},
-        \begin{align*}
-            g_1&\colon\fun{Der}(\num{1}+\num{k_0}\doteq\num{1+k_0})
-                &&;\ \text{Lem.~\ref{lem:numeral-addition}}\\
-            g_2&\colon\fun{Der}\bigl((\num{1}+\num{k_0})+\num{r_0}\doteq\num{1+k_0}+\num{r_0}\bigr)
-                &&;\ \fun{cong}_+\bigl(g_1,\fun{ax}_{\fun{Eq1}}(\num{r_0})\bigr)\\
-            g_3&\colon\fun{Der}\bigl(\num{1+k_0}+\num{r_0}\doteq\num{(1+k_0)+r_0}\bigr)
-                &&;\ \text{Lem.~\ref{lem:numeral-addition}}\\
-            g_4&\colon\fun{Der}\bigl((\num{1}+\num{k_0})+\num{r_0}\doteq\num{(1+k_0)+r_0}\bigr)
-                &&;\ \fun{trans}(g_2,g_3).
-        \end{align*}
-        Transporting $g_4$ along $\fun{ap}_{\fun{num}}(q_r)$ lifted via Lemma~\ref{lem:constructor-congruence}~c) gives 
-        \[
-            g_5\colon\fun{Der}\bigl(
-                (\num{1}+\num{k_0})+\num{r_0}\doteq\num{m}
-            \bigr).
+            \fun{Der}\bigl(\num{c}\doteq\num{q_0}\cdot M(\num{d},\num{i})+\num{r_0}\bigr).
         \]
-        Applying Lemma~\ref{lem:symmetry-equality} to $d_M$ yields
+        Since $\fun{evalT}(\num{r_0},\rho_0)\eq\N r_0$ (Lemma~\ref{lem:closed-term-eval}~a)), transporting $r_0<m$ along the inverses of these evaluation paths gives
         \[
-            d_M'\colon\fun{Der}\bigl(
-                \num{m}\doteq M(\num{d},\num{i})
+            \fun{evalT}(\num{r_0},\rho_0)
+            <
+            \fun{evalT}\bigl(
+                M(\num{d},\num{i}),\rho_0
             \bigr),
         \]
-        and Lemma~\ref{lem:transitivity-equality} produces
+        and Lemma~\ref{lem:closed-term-order} yields
         \[
-            g_6\defeq\fun{trans}(g_5,d_M')\colon
-            \fun{Der}\bigl((\num{1}+\num{k_0})+\num{r_0}\doteq M(\num{d},\num{i})\bigr).
-        \]
-        Set $\alpha_w\defeq\bigl((\num{1}+w)+\num{r_0}\doteq M(\num{d},\num{i})\bigr)$. Since $\alpha_w$ is atomic, $\num{k_0}$ is free for~$w$ in~$\alpha_w$. Because $\num{1}$, $\num{k_0}$, $\num{r_0}$, and $M(\num{d},\num{i})$ are closed, Lemma~\ref{lem:iterated-subst}~a) (at $k\equiv 1$) and Lemma~\ref{lem:constructor-congruence}~b), c) yield a path
-        \[
-            \alpha_w[\num{k_0}/w]
-            \eq{\fun{Form}}
-            \bigl(
-                (\num{1}+\num{k_0})+\num{r_0}
-                \doteq
-                M(\num{d},\num{i})
-            \bigr).
-        \]
-        Transporting $g_6$ along its inverse and applying Lemma~\ref{lem:intro-exists} give
-        \begin{equation}\label{eq:beta-rem}
             d_{\fun{rem}}\colon
             \fun{Der}\bigl(\num{r_0}<M(\num{d},\num{i})\bigr).
-        \end{equation}
-
-        Now set
-        \[
-            \theta_2
-            \defeq
-            \bigl(\num{c}\doteq q\cdot M(\num{d},\num{i})+\num{r_0}\bigr)
-            \land
-            \bigl(\num{r_0}<M(\num{d},\num{i})\bigr),
         \]
-        so that $\psi_2'\equiv\exists q\,\theta_2$. Combining~\eqref{eq:beta-div} and~\eqref{eq:beta-rem} via Lemma~\ref{lem:intro-and} yields
+
+        \emph{First representability condition.} Because $\num{d},\num{i},\num{r_0}$ are closed,
         \[
-            d_{\fun{conj}}
-            \defeq
-            \fun{intro}_\land(d_{\fun{div}},d_{\fun{rem}})
-            \colon
-            \fun{Der}\bigl(
-                (
-                    \num{c}
-                    \doteq
-                    \num{q_0}
-                        \cdot M(\num{d},\num{i})
-                        +
-                        \num{r_0}
-                )
+            \theta_\beta(
+                \num{c},\num{d},\num{i},\num{r_0},\num{q_0}
+            )
+            \equiv
+                \bigl(
+                    \num{c}\doteq\num{q_0}
+                    \cdot
+                    M(\num{d},\num{i})+\num{r_0}
+                \bigr)
                 \land
-                (\num{r_0}<M(\num{d},\num{i}))
-            \bigr).
+                \bigl(
+                    \num{r_0}<M(\num{d},\num{i})
+                \bigr),
         \]
-        Because $\num{q_0}$ is closed and $\neg(q\eq{\fun{Var}}w)$, Definition~\ref{defn:free-for-in}, Remark~\ref{rem:atomic-formulas}~b), and Lemma~\ref{lem:isFreeFor-forall}~b) establish $\fun{isFreeFor}(\num{q_0},q,\theta_2)$.
-        
-        Moreover, parts~b) and~a)of Lemma~\ref{lem:iterated-subst} (at $k\equiv 1$), Lemma~\ref{lem:iterated-closed-<-subst}, Lemma~\ref{lem:constructor-congruence}, and Proposition~\ref{prop:derived-congruence}~a), d) yield a path
+        so Lemma~\ref{lem:intro-and} gives
         \[
-            p_{\theta_2}\colon
-            \theta_2[\num{q_0}/q]
-            \eq{\fun{Form}}
-            \bigl(\num{c}\doteq\num{q_0}\cdot M(\num{d},\num{i})+\num{r_0}\bigr)
-            \land
-            \bigl(\num{r_0}<M(\num{d},\num{i})\bigr).
+            d_{\fun{conj}}\defeq
+                \fun{intro}_\land(
+                    d_{\fun{div}},d_{\fun{rem}}
+                )\colon
+                \fun{Der}\bigl(
+                    \theta_\beta(
+                        \num{c},
+                        \num{d},
+                        \num{i},
+                        \num{r_0},
+                        \num{q_0}
+                    )
+                \bigr).
         \]
-        Transporting $d_{\fun{conj}}$ along $p_{\theta_2}^{-1}$ in $\fun{Der}$ and applying Lemma~\ref{lem:intro-exists} with witness $\num{q_0}$ produce an inhabitant of $\fun{Der}(\psi_2')$.
+        By Lemma~\ref{lem:beta-subst}~c), $\fun{isFreeFor}\bigl(\num{q_0},q,\theta_\beta(\num{c},\num{d},\num{i},\num{r_0},q)\bigr)$ holds and there is a path
+        \[
+            p_\theta\colon
+            \theta_\beta(\num{c},\num{d},\num{i},\num{r_0},q)[\num{q_0}/q]
+            \eq{\fun{Form}}
+            \theta_\beta(\num{c},\num{d},\num{i},\num{r_0},\num{q_0}).
+        \]
+        Transporting $d_{\fun{conj}}$ along $p_\theta^{-1}$ in $\fun{Der}$ and applying Lemma~\ref{lem:intro-exists} with witness $\num{q_0}$ inhabit $\fun{Der}\bigl(\varphi_\beta(\num{c},\num{d},\num{i},\num{r_0})\bigr)$. Transporting along the inverse of the path $p_2\colon\varphi_\beta[\vec{t}/\vec{x}][\num{r_0}/y]\eq{\fun{Form}}\varphi_\beta(\num{c},\num{d},\num{i},\num{r_0})$ from Lemma~\ref{lem:beta-subst}~b) yields an inhabitant of $\fun{Der}\bigl(\varphi_\beta[\vec{t}/\vec{x}][\num{r_0}/y]\bigr)$.
 
-        \textsc{Step~4:} Note first three propositional helpers for $\alpha\land\beta\equiv\neg(\alpha\imp\neg\beta)$, derivable in $\fun{Der}$ for any $\alpha,\beta\colon\fun{Form}$:
-        \begin{itemize}
-            \item $\fun{proj}_{\land 1}\colon\fun{Der}\bigl((\alpha\land\beta)\imp\alpha\bigr)$, obtained by applying Lemma~\ref{lem:contrapositive} to $\fun{expl}(\alpha,\neg\beta)$ (Lemma~\ref{lem:explosion}) and chaining with $\fun{dne}(\alpha)$ (Lemma~\ref{lem:double-negation}) via $\fun{trans}_{\imp}$;
+        \emph{Second representability condition.} Define 
+        \begin{equation}\label{eq:F(dummy)}\tag{$\dag$}
+            F(\chi)\defeq\forall y\,\bigl(
+                \chi\imp(y\doteq\num{r_0})
+            \bigr),
+        \end{equation}
+        and let $p_1\colon\varphi_\beta[\vec{t}/\vec{x}]\eq{\fun{Form}}\varphi_\beta(\num{c},\num{d},\num{i},y)$ be the path from Lemma~\ref{lem:beta-subst}~a). Transporting in $\fun{Der}$ along $\fun{ap}_F(p_1^{-1})$ reduces the goal $\fun{Der}\bigl(F(\varphi_\beta[\vec{t}/\vec{x}])\bigr)$ to inhabiting $\fun{Der}\bigl(F(\varphi_\beta(\num{c},\num{d},\num{i},y))\bigr)$.
 
-            \item $\fun{proj}_{\land 2}\colon\fun{Der}\bigl((\alpha\land\beta)\imp\beta\bigr)$, obtained by applying Lemma~\ref{lem:contrapositive} to $\fun{ax}_{\fun{L1}}(\neg\beta,\alpha)$ and chaining with $\fun{dne}(\beta)$ via $\fun{trans}_{\imp}$;
-
-            \item $\fun{pair}_{\land}\colon\fun{Der}\bigl(\alpha\imp(\beta\imp(\alpha\land\beta))\bigr)$, obtained by chaining $\fun{swap}\bigl(\fun{id}(\alpha\imp\neg\beta)\bigr)$ (Lemmas~\ref{lem:identity} and~\ref{lem:swap}) with Lemma~\ref{lem:contrapositive} and $\fun{mp}\bigl(\fun{suff}(\beta,\neg\neg\beta,\alpha\land\beta),\fun{dni}(\beta)\bigr)$ (Lemmas~\ref{lem:suffixing} and~\ref{lem:double-negation}) via $\fun{trans}_{\imp}$.
-        \end{itemize}
-        Set
+        Set $\theta\defeq\theta_\beta(\num{c},\num{d},\num{i},y,q)$, so that $\varphi_\beta(\num{c},\num{d},\num{i},y)\equiv\exists q\,\theta$ and
         \[
             \theta
-            \defeq
+            \equiv
             \bigl(\num{c}\doteq q\cdot M(\num{d},\num{i})+y\bigr)
             \land
-            \bigl(y<M(\num{d},\num{i})\bigr),
+            \bigl(y<M(\num{d},\num{i})\bigr).
         \]
-        so that $\psi_1'\equiv\exists q\,\theta$. Choose five pairwise distinct variables $b,q_1,q_2,r_1,r_2\colon\fun{Var}$ also distinct from $q$, $y$, and $w$, and instantiate Lemma~\ref{lem:pa-euclid-unique} (using $w$ as the bound variable of $<$) five successive times via Lemma~\ref{lem:universal-instantiation}~a) with the terms
-        \[
-            b\mapsto M(\num{d},\num{i}),\quad
-            q_1\mapsto q,\quad
-            q_2\mapsto\num{q_0},\quad
-            r_1\mapsto y,\quad
-            r_2\mapsto\num{r_0}.
-        \]
-        Because all free variables of these five terms lie in $\{q,y\}$, which is disjoint from $\{b,q_1,q_2,r_1,r_2,w\}$, each instantiation is admissible by Definition~\ref{defn:free-for-in}, Remark~\ref{rem:atomic-formulas}~b), and Lemma~\ref{lem:isFreeFor-forall}~b). At each step, Proposition~\ref{prop:substitution-properties}~c), Lemma~\ref{lem:term-substitution}~b), variable self-substitution, Lemma~\ref{lem:constructor-congruence}, and Proposition~\ref{prop:derived-congruence}~a), d) transport the instantiated formula in $\fun{Der}$, yielding
-        \begin{align*}
-            u_{\fun{eucl}}\colon\fun{Der}\Bigl(
-                \bigl(
-                    (q\cdot M(\num{d},\num{i})+y\doteq\num{q_0}\cdot M(\num{d},\num{i})+\num{r_0})
-                    &\land(y<M(\num{d},\num{i}))\\
-                    &\land(\num{r_0}<M(\num{d},\num{i}))
-                \bigr)
-                \imp(y\doteq\num{r_0})
-            \Bigr).
-        \end{align*}
-        Working in $\fun{HypDer}(\theta,\dummy)$, we now derive $y\doteq\num{r_0}$:
+        Because $w$ is distinct from $q$ and $y$, and $M(\num{d},\num{i})$, $\num{q_0}$, and $\num{r_0}$ are closed, Lemma~\ref{lem:pa-euclid-unique-terms} (applied to $B\defeq M(\num{d},\num{i})$, $Q_1\defeq q$, $Q_2\defeq\num{q_0}$, $R_1\defeq y$, and $R_2\defeq\num{r_0}$) supplies a derivation
+        \begin{equation}\label{eq:u_eucl}\tag{$\ddag$}
+        \begin{aligned}
+            u_{\fun{eucl}}\colon\fun{Der}\bigl(
+                (
+                    &q\cdot M(\num{d},\num{i})+y
+                    \doteq
+                    \num{q_0}\cdot M(\num{d},\num{i})+\num{r_0}
+                )\\
+                &\qquad\imp
+                (
+                    (y<M(\num{d},\num{i}))
+                    \imp(
+                        (\num{r_0}<M(\num{d},\num{i}))
+                        \imp
+                        (y\doteq\num{r_0})
+                    )
+                )
+            \bigr).
+        \end{aligned}
+        \end{equation}
+        Working in $\fun{HypDer}(\theta,\dummy)$:
         \begin{enumerate}[1)]
-            \item Applying $\fun{hyp\_mp}$ with $\fun{hyp\_ax}(\fun{proj}_{\land 1})$ and $\fun{hyp\_ax}(\fun{proj}_{\land 2})$ to $\fun{hyp\_assum}\colon\fun{HypDer}(\theta,\theta)$ yields
+            \item Using Definition~\ref{defn:HypDer} and Lemma~\ref{lem:elim-and}~a), we deduce
             \begin{align*}
-                h_1&\colon\fun{HypDer}\bigl(\theta,\;\num{c}\doteq q\cdot M(\num{d},\num{i})+y\bigr),\\
-                h_2&\colon\fun{HypDer}\bigl(\theta,\;y<M(\num{d},\num{i})\bigr).
+                h_0&\colon\fun{HypDer}(\theta,\theta)
+                    &&;\ \fun{hyp\_assum}\\
+                e_1&\colon\fun{HypDer}\bigl(
+                    \theta,\;\theta\imp(\num{c}\doteq q\cdot M(\num{d},\num{i})+y)
+                \bigr)
+                    &&;\ \fun{hyp\_ax}(\fun{proj}_{\land 1})\\
+                h_1&\colon\fun{HypDer}\bigl(
+                    \theta,\num{c}\doteq q\cdot M(\num{d},\num{i})+y
+                \bigr)
+                    &&;\ \fun{hyp\_mp}(e_1,h_0)\\
+                e_2&\colon\fun{HypDer}\bigl(
+                    \theta,\theta\imp(y<M(\num{d},\num{i}))
+                \bigr)
+                    &&;\ \fun{hyp\_ax}(\fun{proj}_{\land 2})\\
+                h_2&\colon\fun{HypDer}\bigl(
+                    \theta,y<M(\num{d},\num{i})
+                \bigr)
+                    &&;\ \fun{hyp\_mp}(e_2,h_0).
             \end{align*}
 
-            \item Injecting $\fun{repl}_L\bigl(\num{c},\,q\cdot M(\num{d},\num{i})+y,\,\num{q_0}\cdot M(\num{d},\num{i})+\num{r_0}\bigr)$ (Lemma~\ref{lem:internal-equality}~a)) and $d_{\fun{div}}$ from~\eqref{eq:beta-div} via $\fun{hyp\_ax}$, two applications of $\fun{hyp\_mp}$ with $h_1$ and $\fun{hyp\_ax}(d_{\fun{div}})$ yield
-            \[
-                h_{\fun{eq}}\colon
-                \fun{HypDer}\bigl(
-                    \theta,\;
-                    q\cdot M(\num{d},\num{i})+y\doteq\num{q_0}\cdot M(\num{d},\num{i})+\num{r_0}
-                \bigr).
-            \]
+            \item Abbreviate
+            \begin{align*}
+                \tau_1
+                    &\defeq q\cdot M(\num{d},\num{i})+y,\\
+                \tau_2
+                    &\defeq
+                        \num{q_0}
+                        \cdot
+                        M(\num{d},\num{i})
+                        +
+                        \num{r_0},\\
+                I_1
+                    &\defeq
+                        (\num{c}\doteq\tau_2)
+                        \imp
+                        (\tau_1\doteq\tau_2),\\
+                I_2
+                    &\defeq
+                        (\num{c}\doteq\tau_1)\imp I_1.
+            \end{align*}
+            Then, by Definition~\ref{defn:HypDer}:
+            \begin{align*}
+                h_1&\colon\fun{HypDer}(\theta,\num c\doteq\tau_1)
+                    &&;\ \text{part 1)}\\
+                e_3&\colon\fun{HypDer}(\theta,\,I_2)
+                    &&;\ \fun{hyp\_ax}(\fun{repl}_L(\num{c},\tau_1,\tau_2))\\
+                e_4&\colon\fun{HypDer}(\theta,\,I_1)
+                    &&;\ \fun{hyp\_mp}(e_3,h_1)\\
+                e_5&\colon\fun{HypDer}(\theta,\,\num{c}\doteq\tau_2)
+                    &&;\ \fun{hyp\_ax}(d_{\fun{div}})\\
+                h_{\fun{eq}}&\colon\fun{HypDer}(\theta,\,\tau_1\doteq\tau_2)
+                    &&;\ \fun{hyp\_mp}(e_4,e_5).
+            \end{align*}
 
-            \item Combining $h_{\fun{eq}}$, $h_2$, and $\fun{hyp\_ax}(d_{\fun{rem}})$ from~\eqref{eq:beta-rem} via two applications of $\fun{hyp\_ax}(\fun{pair}_\land)$ and $\fun{hyp\_mp}$ (matching the parenthesization of the antecedent of $u_{\fun{eucl}}$), and detaching $\fun{hyp\_ax}(u_{\fun{eucl}})$ via $\fun{hyp\_mp}$, produce an inhabitant
-            \[
-                h\colon\fun{HypDer}(\theta,\;y\doteq\num{r_0}).
-            \]
+            \item Keeping $\tau_1$ and $\tau_2$ from part~2), abbreviate
+            \begin{align*}
+                J_1&\defeq\bigl(\num{r_0}<M(\num{d},\num{i})\bigr)\imp(y\doteq\num{r_0}),\\
+                J_2&\defeq\bigl(y<M(\num{d},\num{i})\bigr)\imp J_1,\\
+                J_3&\defeq(\tau_1\doteq\tau_2)\imp J_2.
+            \end{align*}
+            Then, by Definition~\ref{defn:HypDer}:
+            \begin{align*}
+                u_{\fun{eucl}}&\colon\fun{Der}(J_3)
+                    &&;\ \eqref{eq:u_eucl}\\
+                e_6&\colon\fun{HypDer}(\theta,\,J_3)
+                    &&;\ \fun{hyp\_ax}(u_{\fun{eucl}})\\
+                e_7&\colon\fun{HypDer}(\theta,\,J_2)
+                    &&;\ \fun{hyp\_mp}(e_6,h_{\fun{eq}})\\
+                e_8&\colon\fun{HypDer}(\theta,\,J_1)
+                    &&;\ \fun{hyp\_mp}(e_7,h_2)\\
+                e_9&\colon\fun{HypDer}(\theta,\,\num{r_0}<M(\num{d},\num{i}))
+                    &&;\ \fun{hyp\_ax}(d_{\fun{rem}})\\
+                h&\colon\fun{HypDer}(\theta,\,y\doteq\num{r_0})
+                    &&;\ \fun{hyp\_mp}(e_8,e_9).
+            \end{align*}
         \end{enumerate}
-        Since $\neg(q\eq{\fun{Var}}y)$ and $\num{r_0}$ is closed, we have $\zeta\colon\neg\fun{FV}(y\doteq\num{r_0})(q)$. Applying Corollary~\ref{cor:existential-discharge} yields
+        Since $\neg(q\eq{\fun{Var}}y)$ and $\num{r_0}$ is closed, we have $\zeta\colon\neg\fun{FV}(y\doteq\num{r_0})(q)$. Corollary~\ref{cor:existential-discharge} yields
         \[
             \fun{discharge}_\exists(h,\zeta)\colon
-            \fun{Der}\bigl(\psi_1'\imp(y\doteq\num{r_0})\bigr),
+            \fun{Der}\bigl(\varphi_\beta(\num{c},\num{d},\num{i},y)\imp(y\doteq\num{r_0})\bigr),
         \]
-        and universal generalization $\fun{gen}(\dummy,y)$ inhabits $\fun{Der}\bigl(F(\psi_1')\bigr)$.
+        and universal generalization $\fun{gen}(\dummy,y)$ inhabits $\fun{Der}\bigl(F(\varphi_\beta(\num{c},\num{d},\num{i},y))\bigr)$, for $F$ defined in~\eqref{eq:F(dummy)}.
 
         \item Fix $n\colon\N$ and $a\colon\N\to\N$. Define $B\colon\N\to\N$ recursively by
         \[
@@ -5059,17 +4989,28 @@ In this section we show how to quantify over finite sequences of natural numbers
             \quad\text{and}\quad
             B(1+k)\defeq\max\bigl(B(k),a(1+k)\bigr).
         \]
-        An immediate induction on $k\colon\N$ shows that $a(i)\le B(k)$ for every $i\le k$. Set
+        An immediate induction on $k\colon\N$ shows that $a(i)\le B(k)$ for every $i\le k$.
+        
+        Next, set
         \[
-            M\defeq\max\bigl(n,B(n)\bigr),\qquad
-            d\defeq M!,\qquad
-            m(i)\defeq 1+(1+i)\cdot d.
+            L\defeq\max\bigl(n,B(n)\bigr),\quad
+            d\defeq L!,\quad
+            m(i)\defeq 1+(1+i)\cdot d
         \]
-        Then $n\le M$, and for every $i\le n$ we have $a(i)\le B(n)\le M$. By Lemma~\ref{lem:beta-moduli}~a), $m(i)\ge 1$ and $a(i)\le M<m(i)$ for all $i\le n$; by Lemma~\ref{lem:beta-moduli}~c), since $j\le n\le M$, we have $\fun{gcd}\bigl(m(i),m(j)\bigr)\eq\N 1$ for all $i<j\le n$. Applying Theorem~\ref{thm:crt} therefore yields $c\colon\N$ such that
-        \[
-            \beta(c,d,i)\equiv\fun{rem}\bigl(c,m(i)\bigr)\eq\N a(i)
-        \]
-        for every $i\le n$.
+        for each $i\colon\N$. Choosing $L$ as the maximum of $n$ and $B(n)$ ensures simultaneously that $n\le L$ (controlling the indices up to $n$) and that $B(n)\le L$ (controlling all target values $a(0),\dots,a(n)$).
+
+        We now check the three hypotheses needed to apply Theorem~\ref{thm:crt} to the moduli $m(0),\dots,m(n)$ and target remainders $a(0),\dots,a(n)$:
+        \begin{enumerate}[1.]
+            \item By Lemma~\ref{lem:beta-moduli}~a), we have $m(i)\ge 1$ for every $i\le n$.
+
+            \item For every $i\le n$, combining $a(i)\le B(n)$ (from the induction above), $B(n)\le L$ (by definition of $L$), and $L<m(i)$ (by Lemma~\ref{lem:beta-moduli}~a)) yields
+            \[
+                a(i)\le B(n)\le L<m(i),
+            \]
+            and hence $a(i)<m(i)$.
+
+            \item Let $i,j\colon\N$ satisfy $i<j\le n$. Since $n\le L$, we have $j\le L$, so Lemma~\ref{lem:beta-moduli}~c) gives $\fun{gcd}\bigl(m(i),m(j)\bigr)\eq\N 1$.
+        \end{enumerate}
     \end{enumerate}
 \end{proof}
 

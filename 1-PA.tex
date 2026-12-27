@@ -1713,7 +1713,7 @@ We begin with a set-theoretic approach to build intuition.
             \[
                 u[\vec t_{|h}/\vec x_{|h}]\eq{\fun{Term}}u.
             \]
-            Equation~\eqref{eq:subst2} and Lemma~\ref{lem:subst-equality}~a) for terms yield $u[\vec{t}/\vec{x}]\eq{\fun{Term}}u[t_k/x_k]$, and $\neg\fun{FV}(u)(x_k)$ together with Lemma~\ref{lem:term-substitution}~b) yields
+            Equation~\eqref{eq:subst2} and Lemma~\ref{lem:subst-equality}~a) yield $u[\vec{t}/\vec{x}]\eq{\fun{Term}}u[t_k/x_k]$, and $\neg\fun{FV}(u)(x_k)$ together with Lemma~\ref{lem:term-substitution}~b) yields
             \[
                 u[\vec{t}/\vec{x}]
                 \eq{\fun{Term}}
@@ -1737,7 +1737,13 @@ We begin with a set-theoretic approach to build intuition.
                 t_j.
             \]
 
-            \item For $j\eq\N k$, since $x_k$ is distinct from $x_1,\dots,x_h$, we have $\neg\fun{FV}(x_k)(x_i)\equiv\neg(x_i\eq{\fun{Var}}x_k)$ for all $1\le i\le h$. Applying the induction hypothesis from the first case to $u\defeq x_k$ gives $x_k[\vec t_{|h}/\vec x_{|h}]\eq{\fun{Term}}x_k$. Applying~\eqref{eq:subst2}, Lemma~\ref{lem:subst-equality}~a), and the opening observation gives
+            \item For $j\eq\N k$, since $x_k$ is distinct from $x_1,\dots,x_h$, we have
+            \[
+                \neg\fun{FV}(x_k)(x_i)
+                \equiv
+                \neg(x_i\eq{\fun{Var}}x_k)
+            \]
+            for all $1\le i\le h$. Applying the induction hypothesis from the first case to $u\defeq x_k$ gives $x_k[\vec t_{|h}/\vec x_{|h}]\eq{\fun{Term}}x_k$. Applying~\eqref{eq:subst2}, Lemma~\ref{lem:subst-equality}~a), and the opening observation gives
             \[
                 x_k[\vec{t}/\vec{x}]
                 \eq{\fun{Term}}

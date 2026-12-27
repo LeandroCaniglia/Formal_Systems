@@ -1459,7 +1459,7 @@ we would encounter a fundamental barrier because there is no structural inductio
 
 To resolve this, we must define an explicit inductive type representing the syntax tree of a derivation from an assumption. The last constructor in the following definition is where the restriction is enforced.
 
-\begin{defn}
+\begin{defn}\label{defn:HypDer}
     Given a fixed assumption $\varphi\colon\fun{Form}$, we define the \textsl{hypothetical derivation} type family
     \[
         \fun{HypDer}(\varphi,\dummy)\colon
