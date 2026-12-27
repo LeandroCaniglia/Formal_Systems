@@ -1145,67 +1145,96 @@ We begin with a set-theoretic approach to build intuition.
 \end{rem}
 
 \begin{xmpl}
-    The following examples illustrate the behavior of capture-avoiding substitution in universally quantified formulas.
+	The following examples illustrate the behavior of capture-avoiding substitution in universally quantified formulas.
 
-    \begin{description}[font=\normalfont\scshape]
-        \item[Case 1: $x\eq{\fun{Var}}y$.]
+	\begin{description}[font=\normalfont\scshape]
+		\item[Case 1: $x\eq{\fun{Var}}y$.]
         \[
             (\forall x\,(x\doteq z))[s(0)/x]
-                \equiv\forall x\,(x\doteq z).
+            \eq{\fun{Form}}\forall x\,(x\doteq z).
         \]
-        
-        \item[Case 2: $\neg(x\eq{\fun{Var}}y)$ and $\neg\fun{FV}(t)(y)$.]
+
+		\item[Case 2: $\neg(x\eq{\fun{Var}}y)$ and $\neg\fun{FV}(t)(y)$.]
+        Taking $x,y,z\colon\fun{Var}$ pairwise distinct and $t\defeq s(z)$,
         \[
             (\forall y\,(x\doteq y))[s(z)/x]
-                \equiv\forall y\,(s(z)\doteq y).
+            \eq{\fun{Form}}\forall y\,(s(z)\doteq y).
         \]
-        
-        \item[Case 3: $\neg(x\eq{\fun{Var}}y)$ and $\fun{FV}(t)(y)$.] Consider
+
+		\item[Case 3: $\neg(x\eq{\fun{Var}}y)$ and $\fun{FV}(t)(y)$.] Consider
         \[
             (\forall y\,(\explain[\varphi]{x\doteq y}))[\explain[t]{y+s(0)}/x].
         \]
         First note that for any variable $v\colon\fun{Var}$, we have the following equalities in $\fun{Prop}_\univ$:
         \begin{align*}
             \fun{FV}(y+s(0))(v)
-                &\equiv\lVert\fun{FV}(y)(v)+\fun{FV}(s(0))(v)\rVert\\
-                &\equiv\lVert\fun{FV}(y)(v)+\fun{FV}(0)(v)\rVert\\
-                &\equiv\lVert\fun{FV}(y)(v)+\fun0\rVert\\
-                &\eq{\fun{Prop}_\univ}\fun{FV}(y)(v)\\
-                &\equiv(v\eq{\fun{Var}}y).
+                &\equiv\lVert
+                    \fun{FV}(y)(v)+\fun{FV}(s(0))(v)
+                \rVert\\
+            &\equiv\lVert
+                \fun{FV}(y)(v)+\fun{FV}(0)(v)
+            \rVert\\
+            &\equiv\lVert
+                \fun{FV}(y)(v)+\fun0
+            \rVert\\
+            &\eq{\fun{Prop}_\univ}
+                \fun{FV}(y)(v)\\
+            &\equiv
+                v\eq{\fun{Var}}y.
         \end{align*}
         Consequently, evaluating this at $v\equiv y$ yields
         \[
             \fun{FV}(y+s(0))(y)
-                \eq{\fun{Prop}_\univ}
-                (y\eq{\fun{Var}}y),
+            \eq{\fun{Prop}_\univ}
+            (y\eq{\fun{Var}}y),
         \]
-        which is inhabited by $\fun{refl}_y$. Therefore, if we were to blindly substitute $x$ with $y+s(0)$, the free variable $y$ would be captured, i.e., it would become bound.
+        which is inhabited by $\fun{refl}_y$.
+        
+        Moreover, since $\neg(x\eq{\fun{Var}}y)$ holds, $\fun{FV}(\forall y\,(x\doteq y))(x)$ is inhabited as well. Therefore, if we were to blindly substitute $x$ with $y+s(0)$, the free variable $y$ would be captured, i.e., it would become bound.
 
         \needspace{2\baselineskip}
-        The definition tells us to proceed as follows:
+        Definition~\ref{defn:substitution} tells us to proceed as follows:
         \begin{enumerate}[1)]
-            \item Pick a fresh variable $z$ not present in the expressions, i.e., so that $\neg(z\eq{\fun{Var}}x)$ and $\neg\lVert\fun{FV}(t)(z)+\fun{FV}(\varphi)(z)\rVert$.
-            \item Rename the bound variable inside the subformula $\varphi$:
+            \item Compute the fresh variable
+            \begin{align*}
+                m&\defeq\max\bigl(
+                    x,
+                    \fun{maxVar}(y+s(0)),
+                    \fun{maxVar}(\forall y\,(x\doteq y))
+                \bigr)\\
+                z&\defeq\fun{fresh}(m).
+            \end{align*}
+            By Lemma~\ref{lem:freshness}, $z$ satisfies $\neg(z\eq{\fun{Var}}x)$, $\neg(z\eq{\fun{Var}}y)$, $\neg\fun{FV}(t)(z)$, and $\neg\fun{Occ}(\forall y\,\varphi)(z)$.
+
+            \item Rename the bound variable inside $\varphi$ via Definition~\ref{defn:ht-ren}~iii):
             \[
-                (x\doteq y)[z/y]\equiv x\doteq z.
+                \fun{ren}(x\doteq y,y,z)
+                \equiv\bigl(x[\fun{var}(z)/y]\doteq y[\fun{var}(z)/y]\bigr)
+                \eq{\fun{Form}}(x\doteq z).
             \]
-            \item Perform the original substitution on the renamed subformula:
-            \[
+
+            \item Perform the original substitution on the renamed subformula (using $\neg(x\eq{\fun{Var}}z)$):
+            \begin{align*}
                 (x\doteq z)[y+s(0)/x]
-                    \equiv(y+s(0)\doteq z).
-            \]
+                    &\equiv\bigl(
+                        x[y+s(0)/x]\doteq z[y+s(0)/x]
+                    \bigr)\\
+                    &\eq{\fun{Form}}
+                    (y+s(0)\doteq z).
+            \end{align*}
+
             \item Bind the fresh variable:
             \[
                 \forall z\,(y+s(0)\doteq z).
             \]
         \end{enumerate}
-        Thus, we obtain:
+        Combining these paths (lifting via action on paths and Lemma~\ref{lem:constructor-congruence}), we obtain
         \[
             (\forall y\,(x\doteq y))[y+s(0)/x]
-                \equiv\forall z\,(y+s(0)\doteq z).
+            \eq{\fun{Form}}\forall z\,(y+s(0)\doteq z).
         \]
         Note how the free $y$ in the term $y+s(0)$ remains free.
-    \end{description}
+	\end{description}
 \end{xmpl}
 
 \begin{defn}\label{defn:free-for-in}
@@ -1622,7 +1651,7 @@ We begin with a set-theoretic approach to build intuition.
                 \fun{isFreeFor}(u,y,\psi)
             \end{gathered}
         \]
-        yield.
+        hold.
         
         By Lemma~\ref{lem:term-substitution}~d), $\neg\fun{FV}(t[u/y])(z)$ also holds. Then,
         \begin{align*}
